@@ -26,9 +26,6 @@ const nextConfig: NextConfig = {
           : {}),
       }
     : {}),
-  env: {
-    NEXT_PUBLIC_BASE_PATH: githubPagesBasePath,
-  },
   images: {
     unoptimized: isGithubPagesBuild,
     remotePatterns: [

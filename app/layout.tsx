@@ -17,7 +17,7 @@ const lora = Lora({
   subsets: ["latin"],
 });
 
-const publicBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const publicBasePath = process.env.__NEXT_ROUTER_BASEPATH ?? "";
 const logoIconPath = `${publicBasePath}/logo/logo.png`;
 
 export const metadata: Metadata = {

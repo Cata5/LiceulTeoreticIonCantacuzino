@@ -17,7 +17,7 @@ import {
 import { mainNav } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-const publicBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const publicBasePath = process.env.__NEXT_ROUTER_BASEPATH ?? "";
 
 export default function Navbar() {
   const pathname = usePathname();
