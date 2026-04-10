@@ -17,6 +17,8 @@ import {
 import { mainNav } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
+const publicBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export default function Navbar() {
   const pathname = usePathname();
 
@@ -26,7 +28,7 @@ export default function Navbar() {
         <Link href="/" className="inline-flex items-center" aria-label="Liceul Teoretic Ion Cantacuzino">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/logo/logo_big.png"
+            src={`${publicBasePath}/logo/logo_big.png`}
             alt="Liceul Teoretic Ion Cantacuzino"
             width={210}
             height={40}

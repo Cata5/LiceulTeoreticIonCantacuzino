@@ -17,6 +17,9 @@ const lora = Lora({
   subsets: ["latin"],
 });
 
+const publicBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const logoIconPath = `${publicBasePath}/logo/logo.png`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
@@ -25,9 +28,9 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   icons: {
-    icon: "/logo/logo.png",
-    shortcut: "/logo/logo.png",
-    apple: "/logo/logo.png",
+    icon: logoIconPath,
+    shortcut: logoIconPath,
+    apple: logoIconPath,
   },
   openGraph: {
     type: "website",
