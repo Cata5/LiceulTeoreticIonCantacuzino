@@ -1,0 +1,54 @@
+import type { MetadataRoute } from "next";
+
+import { getAllClasses, getAllNews, getAllProjects } from "@/lib/content";
+import { siteConfig } from "@/lib/site";
+
+const staticRoutes = [
+  "",
+  "/oferta-educationala",
+  "/oferta-educationala/liceu",
+  "/oferta-educationala/postliceala",
+  "/smartlab",
+  "/proiecte",
+  "/noutati",
+  "/profesori",
+  "/galerie",
+  "/orar",
+  "/clase",
+  "/rezultate",
+  "/rezultate/bac",
+  "/rezultate/admitere",
+  "/rezultate/concursuri",
+  "/extrascolare",
+  "/documente",
+  "/revista",
+  "/elearning",
+  "/orientare",
+  "/contact",
+];
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const now = new Date();
+
+  const staticEntries = staticRoutes.map((route) => ({
+    url: `${siteConfig.url}${route}`,
+    lastModified: now,
+  }));
+
+  const newsEntries = getAllNews().map((item) => ({
+    url: `${siteConfig.url}/noutati/${item.slug}`,
+    lastModified: new Date(item.date),
+  }));
+
+  const projectEntries = getAllProjects().map((item) => ({
+    url: `${siteConfig.url}/proiecte/${item.slug}`,
+    lastModified: now,
+  }));
+
+  const classEntries = getAllClasses().map((item) => ({
+    url: `${siteConfig.url}/clase/${item.slug}`,
+    lastModified: now,
+  }));
+
+  return [...staticEntries, ...newsEntries, ...projectEntries, ...classEntries];
+}

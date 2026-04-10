@@ -1,0 +1,97 @@
+"use client";
+
+import { type FormEvent, useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+interface NewsFiltersFormProps {
+  query: string;
+  category: string;
+  categories: string[];
+}
+
+function buildNewsFiltersHref(query: string, category: string) {
+  const params = new URLSearchParams();
+  const trimmedQuery = query.trim();
+
+  if (trimmedQuery) {
+    params.set("q", trimmedQuery);
+  }
+
+  if (category && category !== "toate") {
+    params.set("category", category);
+  }
+
+  const serialized = params.toString();
+  return serialized ? `/noutati?${serialized}` : "/noutati";
+}
+
+export default function NewsFiltersForm({
+  query,
+  category,
+  categories,
+}: NewsFiltersFormProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [searchValue, setSearchValue] = useState(query);
+  const [selectedCategory, setSelectedCategory] = useState(category);
+
+  useEffect(() => {
+    setSearchValue(query);
+  }, [query]);
+
+  useEffect(() => {
+    setSelectedCategory(category);
+  }, [category]);
+
+  const applyFilters = (nextQuery: string, nextCategory: string) => {
+    const href = buildNewsFiltersHref(nextQuery, nextCategory);
+
+    startTransition(() => {
+      router.push(href);
+    });
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    applyFilters(searchValue, selectedCategory);
+  };
+
+  const handleCategoryChange = (value: string) => {
+    setSelectedCategory(value);
+    applyFilters(searchValue, value);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
+      <Input
+        name="q"
+        value={searchValue}
+        onChange={(event) => setSearchValue(event.target.value)}
+        placeholder="Cauta in noutati..."
+        aria-label="Cauta noutati"
+      />
+
+      <select
+        name="category"
+        value={selectedCategory}
+        onChange={(event) => handleCategoryChange(event.target.value)}
+        className="h-11 rounded-2xl border border-border bg-background/80 px-3 text-sm"
+        aria-label="Filtreaza dupa categorie"
+      >
+        <option value="toate">Toate categoriile</option>
+        {categories.map((item) => (
+          <option key={item} value={item}>
+            {item}
+          </option>
+        ))}
+      </select>
+
+      <Button type="submit" disabled={isPending}>
+        {isPending ? "Se aplica..." : "Filtreaza"}
+      </Button>
+    </form>
+  );
+}

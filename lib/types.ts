@@ -1,0 +1,124 @@
+export type NewsCategory =
+  | "Activitati"
+  | "Concursuri elevi"
+  | "Anunturi"
+  | "Proiecte"
+  | "Examene";
+
+export interface NewsArticle {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string[];
+  date: string;
+  category: NewsCategory;
+  image: string;
+  sourceUrl: string;
+}
+
+export interface ProjectItem {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  description: string[];
+  image: string;
+  tags: string[];
+  period: string;
+}
+
+export interface ClassItem {
+  id: string;
+  slug: string;
+  name: string;
+  grade: string;
+  profile: string;
+  specialization: string;
+  teacher: string;
+  room: string;
+  students: number;
+}
+
+export interface TeacherItem {
+  id: string;
+  name: string;
+  subject: string;
+  role?: string;
+  email?: string;
+  image?: string;
+}
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  image: string;
+  category: string;
+}
+
+export interface ResultEntry {
+  id?: string;
+  year: number;
+  promoted: string;
+  countyAverage: string;
+  details: string;
+}
+
+export interface DocumentItem {
+  id: string;
+  title: string;
+  href: string;
+  type: string;
+}
+
+export interface MagazineIssue {
+  id: string;
+  title: string;
+  pdfUrl: string;
+  cover: string;
+}
+
+export interface ScheduleBlock {
+  id: string;
+  interval: string;
+  note: string;
+}
+
+export interface DocumentsData {
+  documents: DocumentItem[];
+  magazineIssues: MagazineIssue[];
+  scheduleBlocks: ScheduleBlock[];
+}
+
+export interface ResultsData {
+  bacResults: ResultEntry[];
+  admitereResults: ResultEntry[];
+  contestResults: ResultEntry[];
+}
+
+export interface PagesData {
+  home: {
+    hero: {
+      badge: string;
+      title: string;
+      description: string;
+    };
+    aboutOverview: {
+      title: string;
+      subtitle: string;
+    };
+    stats: {
+      id: string;
+      label: string;
+      value: string;
+    }[];
+  };
+  contact: {
+    title: string;
+    description: string;
+  };
+  ofertaEducationala: {
+    title: string;
+    description: string;
+  };
+}

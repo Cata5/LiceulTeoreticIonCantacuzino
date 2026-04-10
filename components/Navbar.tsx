@@ -1,0 +1,97 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu } from "lucide-react";
+
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { mainNav } from "@/lib/site";
+import { cn } from "@/lib/utils";
+
+export default function Navbar() {
+  const pathname = usePathname();
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-white/20 bg-background/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="inline-flex items-center" aria-label="Liceul Teoretic Ion Cantacuzino">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo/logo_big.png"
+            alt="Liceul Teoretic Ion Cantacuzino"
+            width={210}
+            height={40}
+            className="h-9 w-auto sm:h-10"
+          />
+        </Link>
+
+        <nav className="hidden items-center gap-1 lg:flex">
+          {mainNav.map((item) => {
+            const active =
+              item.href === "/" ? pathname === item.href : pathname.startsWith(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground",
+                  active && "bg-accent text-foreground"
+                )}
+              >
+                {item.title}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Sheet>
+            <SheetTrigger asChild className="lg:hidden">
+              <Button variant="secondary" size="icon" aria-label="Meniu mobil">
+                <Menu className="size-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent>
+              <SheetHeader>
+                <SheetTitle>Navigation</SheetTitle>
+                <SheetDescription>Acceseaza rapid toate sectiunile website-ului.</SheetDescription>
+              </SheetHeader>
+              <div className="mt-8 flex flex-col gap-1">
+                {mainNav.map((item) => {
+                  const active =
+                    item.href === "/"
+                      ? pathname === item.href
+                      : pathname.startsWith(item.href);
+
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={cn(
+                        "rounded-2xl px-4 py-3 text-sm font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground",
+                        active && "bg-accent text-foreground"
+                      )}
+                    >
+                      {item.title}
+                    </Link>
+                  );
+                })}
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+    </header>
+  );
+}

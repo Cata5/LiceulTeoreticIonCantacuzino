@@ -1,0 +1,71 @@
+{
+  "bacResults": [
+    {
+      "id": "bac-2025",
+      "year": 2025,
+      "promoted": "91%",
+      "countyAverage": "84%",
+      "details": "Rezultate finale dupa contestatii."
+    },
+    {
+      "id": "bac-2024",
+      "year": 2024,
+      "promoted": "89%",
+      "countyAverage": "82%",
+      "details": "Crestere constanta a promovabilitatii in ultimii 3 ani."
+    },
+    {
+      "id": "bac-2023",
+      "year": 2023,
+      "promoted": "87%",
+      "countyAverage": "80%",
+      "details": "Rezultate bune la disciplinele de profil."
+    }
+  ],
+  "admitereResults": [
+    {
+      "id": "admitere-2025",
+      "year": 2025,
+      "promoted": "9.10",
+      "countyAverage": "8.45",
+      "details": "Ultima medie la stiinte ale naturii."
+    },
+    {
+      "id": "admitere-2024",
+      "year": 2024,
+      "promoted": "8.95",
+      "countyAverage": "8.22",
+      "details": "Cerere ridicata pentru specializarile liceale."
+    },
+    {
+      "id": "admitere-2023",
+      "year": 2023,
+      "promoted": "8.80",
+      "countyAverage": "8.10",
+      "details": "Trend pozitiv pentru admiterea la liceu."
+    }
+  ],
+  "contestResults": [
+    {
+      "id": "contest-2026-1",
+      "year": 2026,
+      "promoted": "Locul I",
+      "countyAverage": "Etapa judeteana",
+      "details": "Concurs judetean de prim ajutor."
+    },
+    {
+      "id": "contest-2025-1",
+      "year": 2025,
+      "promoted": "Locul II",
+      "countyAverage": "Etapa regionala",
+      "details": "Olimpiada de stiinte socio-umane."
+    },
+    {
+      "id": "contest-2025-2",
+      "year": 2025,
+      "promoted": "Mentiune",
+      "countyAverage": "Etapa nationala",
+      "details": "Concurs national de educatie pentru sanatate."
+    }
+  ]
+}
