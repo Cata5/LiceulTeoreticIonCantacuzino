@@ -2,6 +2,9 @@ import Image from "next/image";
 
 import { MotionReveal } from "@/components/MotionReveal";
 
+const publicBasePath = process.env.__NEXT_ROUTER_BASEPATH ?? "";
+const heroImagePath = `${publicBasePath}/images/liceu1_1.jpg`;
+
 interface HeroProps {
   badge?: string;
   title?: string;
@@ -17,7 +20,7 @@ export default function Hero({
   return (
     <section className="relative min-h-[calc(100svh-4rem)] overflow-hidden border-b border-white/20">
       <Image
-        src="/images/liceu1_1.jpg"
+        src={heroImagePath}
         alt="Liceul Teoretic Ion Cantacuzino"
         fill
         priority

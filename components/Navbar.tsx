@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -23,6 +24,11 @@ const publicBasePath = process.env.__NEXT_ROUTER_BASEPATH ?? "";
 export default function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const { resolvedTheme } = useTheme();
+  const logoPath =
+    resolvedTheme === "dark"
+      ? `${publicBasePath}/logo/logo_big_inv.png`
+      : `${publicBasePath}/logo/logo_big.png`;
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/20 bg-background/80 backdrop-blur-xl">
@@ -30,7 +36,7 @@ export default function Navbar() {
         <Link href="/" className="inline-flex items-center" aria-label="Liceul Teoretic Ion Cantacuzino">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`${publicBasePath}/logo/logo_big.png`}
+            src={logoPath}
             alt="Liceul Teoretic Ion Cantacuzino"
             width={210}
             height={40}

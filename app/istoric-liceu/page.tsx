@@ -4,6 +4,11 @@ import { Calendar, GraduationCap, Building2, BookOpen } from "lucide-react";
 
 import Layout from "@/components/Layout";
 
+const publicBasePath = process.env.__NEXT_ROUTER_BASEPATH ?? "";
+const ionCantacuzinoImagePath = `${publicBasePath}/images/ion-cantacuzino.png`;
+const nurseImagePath = `${publicBasePath}/images/nurse1_1.jpg`;
+const liceuImagePath = `${publicBasePath}/images/liceu1_1.jpg`;
+
 export const metadata: Metadata = {
   title: "Istoric Liceu | Liceul Teoretic Ion Cantacuzino",
   description: "Istoricul liceului, reperele învățământului sanitar din Argeș și evoluția instituției până la forma actuală.",
@@ -49,7 +54,7 @@ export default function IstoricLiceuPage() {
           
           <div className="order-1 lg:order-2 relative aspect-square w-full max-w-md mx-auto overflow-hidden rounded-full ring-4 ring-emerald-50 dark:ring-emerald-950/50 shadow-2xl">
             <Image
-              src="/images/ion-cantacuzino.png"
+              src={ionCantacuzinoImagePath}
               alt="Portret Ion Cantacuzino"
               fill
               className="object-cover hover:scale-105 transition-transform duration-700"
@@ -63,7 +68,7 @@ export default function IstoricLiceuPage() {
         <section className="grid gap-12 lg:grid-cols-2 lg:items-center">
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl shadow-2xl ring-1 ring-border/50">
             <Image
-              src="/images/nurse1_1.jpg"
+              src={nurseImagePath}
               alt="Începuturile învățământului sanitar"
               fill
               className="object-cover hover:scale-105 transition-transform duration-700"
@@ -144,7 +149,7 @@ export default function IstoricLiceuPage() {
           
           <div className="order-1 lg:order-2 relative aspect-[4/5] w-full overflow-hidden rounded-3xl shadow-2xl ring-1 ring-border/50">
             <Image
-              src="/images/liceu1_1.jpg"
+              src={liceuImagePath}
               alt="Clădirea Liceului Teoretic Ion Cantacuzino"
               fill
               className="object-cover hover:scale-105 transition-transform duration-700"

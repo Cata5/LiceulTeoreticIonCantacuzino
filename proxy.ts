@@ -16,12 +16,37 @@ const IMAGE_WIDTH_MIN = 16;
 const IMAGE_WIDTH_MAX = 3840;
 const IMAGE_QUALITY_MIN = 1;
 const IMAGE_QUALITY_MAX = 100;
+const publicBasePath = process.env.__NEXT_ROUTER_BASEPATH ?? "";
 const ALLOWED_UNSPLASH_SEARCH_VALUES = new Set([
   "?auto=format&fit=crop&w=1200&q=80",
   "?auto=format&fit=crop&w=1600&q=80",
 ]);
 const ALLOWED_LOCAL_IMAGE_PATHS = ["/favicon.ico", "/icon.png"];
 const ALLOWED_LOCAL_IMAGE_PREFIXES = ["/images/", "/uploads/", "/logo/"];
+
+function stripBasePath(pathname: string) {
+  if (!publicBasePath || publicBasePath === "/") {
+    return pathname;
+  }
+
+  if (pathname === publicBasePath) {
+    return "/";
+  }
+
+  if (pathname.startsWith(`${publicBasePath}/`)) {
+    return pathname.slice(publicBasePath.length);
+  }
+
+  return pathname;
+}
+
+function addBasePath(pathname: string) {
+  if (!publicBasePath || publicBasePath === "/") {
+    return pathname;
+  }
+
+  return `${publicBasePath}${pathname}`;
+}
 
 function isAdminApiRoute(pathname: string) {
   return pathname.startsWith("/api/admin/");
@@ -66,19 +91,21 @@ function isValidImageQuality(qualityValue: string | null) {
 }
 
 function isAllowedLocalImagePath(urlValue: string) {
-  if (!urlValue.startsWith("/") || urlValue.startsWith("//")) {
+  const normalizedUrlValue = stripBasePath(urlValue);
+
+  if (!normalizedUrlValue.startsWith("/") || normalizedUrlValue.startsWith("//")) {
     return false;
   }
 
-  if (urlValue.includes("..") || /%(2e|2f|5c)/i.test(urlValue)) {
+  if (normalizedUrlValue.includes("..") || /%(2e|2f|5c)/i.test(normalizedUrlValue)) {
     return false;
   }
 
-  if (ALLOWED_LOCAL_IMAGE_PATHS.includes(urlValue)) {
+  if (ALLOWED_LOCAL_IMAGE_PATHS.includes(normalizedUrlValue)) {
     return true;
   }
 
-  return ALLOWED_LOCAL_IMAGE_PREFIXES.some((prefix) => urlValue.startsWith(prefix));
+  return ALLOWED_LOCAL_IMAGE_PREFIXES.some((prefix) => normalizedUrlValue.startsWith(prefix));
 }
 
 function isAllowedImageOptimizerUrl(urlValue: string) {
@@ -139,13 +166,13 @@ function getUnauthorizedResponse(request: NextRequest, isApiRoute: boolean) {
     return response;
   }
 
-  const response = NextResponse.redirect(new URL(ADMIN_LOGIN_PAGE_PATH, request.url));
+  const response = NextResponse.redirect(new URL(addBasePath(ADMIN_LOGIN_PAGE_PATH), request.url));
   clearAdminSessionCookies(response);
   return response;
 }
 
 export async function proxy(request: NextRequest) {
-  const pathname = request.nextUrl.pathname;
+  const pathname = stripBasePath(request.nextUrl.pathname);
 
   if (isMalformedStaticAssetPath(pathname)) {
     return getStaticAssetNotFoundResponse();
@@ -191,7 +218,7 @@ export async function proxy(request: NextRequest) {
         return response;
       }
 
-      return NextResponse.redirect(new URL("/admin", request.url));
+      return NextResponse.redirect(new URL(addBasePath("/admin"), request.url));
     }
 
     return NextResponse.next();
