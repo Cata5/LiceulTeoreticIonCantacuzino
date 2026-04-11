@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatRoDate } from "@/lib/date";
+import { sanitizeNewsCategory, sanitizeNewsQuery } from "@/lib/news-filters";
 import type { NewsArticle } from "@/lib/types";
 
 const PAGE_SIZE = 6;
@@ -19,15 +20,22 @@ interface NewsListClientProps {
   categories: string[];
 }
 
-function buildPageHref(query: string, category: string, targetPage: number) {
+function buildPageHref(
+  query: string,
+  category: string,
+  targetPage: number,
+  categories: string[],
+) {
   const next = new URLSearchParams();
+  const normalizedQuery = sanitizeNewsQuery(query);
+  const normalizedCategory = sanitizeNewsCategory(category, categories);
 
-  if (query) {
-    next.set("q", query);
+  if (normalizedQuery) {
+    next.set("q", normalizedQuery);
   }
 
-  if (category && category !== "toate") {
-    next.set("category", category);
+  if (normalizedCategory !== "toate") {
+    next.set("category", normalizedCategory);
   }
 
   if (targetPage > 1) {
@@ -41,8 +49,8 @@ function buildPageHref(query: string, category: string, targetPage: number) {
 export default function NewsListClient({ allNews, categories }: NewsListClientProps) {
   const searchParams = useSearchParams();
 
-  const query = searchParams.get("q")?.trim() ?? "";
-  const category = searchParams.get("category") ?? "toate";
+  const query = sanitizeNewsQuery(searchParams.get("q") ?? "");
+  const category = sanitizeNewsCategory(searchParams.get("category"), categories);
   const pageParam = Number.parseInt(searchParams.get("page") ?? "1", 10);
   const requestedPage = Number.isFinite(pageParam) ? pageParam : 1;
 
@@ -130,7 +138,9 @@ export default function NewsListClient({ allNews, categories }: NewsListClientPr
         <div className="mt-8 flex flex-wrap items-center gap-2">
           {currentPage > 1 ? (
             <Button asChild variant="secondary" size="sm">
-              <Link href={buildPageHref(query, category, currentPage - 1)}>Anterior</Link>
+              <Link href={buildPageHref(query, category, currentPage - 1, categories)}>
+                Anterior
+              </Link>
             </Button>
           ) : null}
 
@@ -141,13 +151,17 @@ export default function NewsListClient({ allNews, categories }: NewsListClientPr
               size="sm"
               variant={pageNumber === currentPage ? "default" : "outline"}
             >
-              <Link href={buildPageHref(query, category, pageNumber)}>{pageNumber}</Link>
+              <Link href={buildPageHref(query, category, pageNumber, categories)}>
+                {pageNumber}
+              </Link>
             </Button>
           ))}
 
           {currentPage < totalPages ? (
             <Button asChild variant="secondary" size="sm">
-              <Link href={buildPageHref(query, category, currentPage + 1)}>Urmator</Link>
+              <Link href={buildPageHref(query, category, currentPage + 1, categories)}>
+                Urmator
+              </Link>
             </Button>
           ) : null}
         </div>

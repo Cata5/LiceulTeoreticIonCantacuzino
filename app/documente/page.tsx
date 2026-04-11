@@ -8,7 +8,7 @@ import { getDocuments } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Documente",
-  description: "Documente utile pentru elevi, parinti si cadre didactice.",
+  description: "Documente utile pentru elevi, părinți și cadre didactice.",
 };
 
 export default function DocumentePage() {
@@ -17,7 +17,7 @@ export default function DocumentePage() {
   return (
     <Layout
       title="Documente"
-      description="Regulamente, formulare si materiale administrative utile."
+      description="Regulamente, formulare și materiale administrative utile."
       breadcrumbs={[{ label: "Documente" }]}
     >
       <div className="space-y-3">
@@ -25,7 +25,7 @@ export default function DocumentePage() {
           <Card key={doc.title} className="flex items-center justify-between gap-4 p-4">
             <div>
               <h2 className="text-base font-semibold">{doc.title}</h2>
-              <p className="text-sm text-muted-foreground">Document oficial al unitatii.</p>
+              <p className="text-sm text-muted-foreground">Document oficial al unității.</p>
             </div>
             <div className="flex items-center gap-3">
               <Badge variant="outline">{doc.type}</Badge>
@@ -33,7 +33,7 @@ export default function DocumentePage() {
                 href={doc.href}
                 className="text-sm font-semibold text-emerald-700 dark:text-emerald-300"
               >
-                Descarca
+                Descarcă
               </Link>
             </div>
           </Card>

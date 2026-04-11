@@ -4,9 +4,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function NoutateLoading() {
   return (
     <Layout
-      title="Se incarca articolul"
-      description="Pregatim continutul articolului selectat."
-      breadcrumbs={[{ label: "Noutati", href: "/noutati" }, { label: "Articol" }]}
+      title="Se încarcă articolul"
+      description="Pregătim conținutul articolului selectat."
+      breadcrumbs={[{ label: "Noutăți", href: "/noutati" }, { label: "Articol" }]}
     >
       <div className="space-y-4">
         <Skeleton className="h-72 w-full" />

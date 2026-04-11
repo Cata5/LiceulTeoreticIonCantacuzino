@@ -1,8 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 
 import { MotionReveal } from "@/components/MotionReveal";
-import { Button } from "@/components/ui/button";
 
 interface HeroProps {
   badge?: string;
@@ -11,46 +9,45 @@ interface HeroProps {
 }
 
 export default function Hero({
-  badge = "Educatie moderna in Pitesti",
+  badge = "Educație modernă în Pitești",
   title = "Liceul Teoretic Ion Cantacuzino",
   description =
-    "Fii precum o stea, avand propria ta lege si propria ta traiectorie. Descopera oferta educationala, proiectele si noutatile comunitatii noastre.",
+    "Fii precum o stea, avand propria ta lege si propria ta traiectorie. Descoperă oferta educațională, proiectele și noutățile comunității noastre.",
 }: HeroProps) {
   return (
-    <section className="relative overflow-hidden border-b border-white/20">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.22),_transparent_60%),radial-gradient(circle_at_80%_20%,_rgba(14,165,233,0.16),_transparent_45%)]" />
-      <div className="relative mx-auto grid w-full max-w-7xl gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-20">
-        <MotionReveal className="order-2 lg:order-1" delay={0.05}>
-          <p className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
+    <section className="relative min-h-[calc(100svh-4rem)] overflow-hidden border-b border-white/20">
+      <Image
+        src="/images/liceu1_1.jpg"
+        alt="Liceul Teoretic Ion Cantacuzino"
+        fill
+        priority
+        className="object-cover"
+        sizes="100vw"
+      />
+      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(6,50,36,0.78),rgba(6,43,32,0.76))]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(16,185,129,0.28),transparent_58%)]" />
+
+      <div className="relative mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-7xl items-center px-4 py-16 sm:px-6 lg:px-8">
+        <MotionReveal className="mx-auto w-full max-w-4xl text-center" delay={0.05}>
+          <p className="inline-flex rounded-full border border-white/35 bg-white/10 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/90 sm:text-sm">
             {badge}
           </p>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-5xl">
+          <h1 className="mt-6 text-4xl font-black uppercase tracking-wide text-white sm:text-6xl lg:text-7xl">
             {title}
           </h1>
-          <p className="mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">
+          <p className="mx-auto mt-6 max-w-3xl text-base leading-7 text-white/90 sm:text-xl sm:leading-8">
             {description}
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link href="/oferta-educationala">Vezi oferta educationala</Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href="/noutati">Ultimele noutati</Link>
-            </Button>
-          </div>
-        </MotionReveal>
-
-        <MotionReveal className="order-1 lg:order-2" delay={0.15}>
-          <div className="relative h-[280px] overflow-hidden rounded-[2rem] border border-white/30 shadow-2xl shadow-emerald-500/20 sm:h-[380px]">
-            <Image
-              src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1600&q=80"
-              alt="Elevi intr-un campus modern"
-              fill
-              priority
-              className="object-cover"
-              sizes="(max-width: 1024px) 100vw, 50vw"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+          <p className="mt-3 text-sm font-semibold tracking-[0.08em] text-white/85 sm:text-base">
+            --Ion Cantacuzino--
+          </p>
+          <div className="mt-12 flex justify-center">
+            <div className="flex flex-col items-center gap-2 text-white/85">
+              <span className="text-xs uppercase tracking-[0.18em]">Scroll</span>
+              <div className="flex h-10 w-6 justify-center rounded-full border border-white/60 p-1">
+                <span className="h-2 w-2 animate-bounce rounded-full bg-white" />
+              </div>
+            </div>
           </div>
         </MotionReveal>
       </div>

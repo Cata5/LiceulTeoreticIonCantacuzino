@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 
 import {
   getAdminEntities,
@@ -6,111 +7,149 @@ import {
   readEntity,
   writeEntity,
 } from "@/lib/server/content-store";
+import { logAdminContentChange } from "@/lib/server/security/audit-log";
+import { MAX_JSON_BODY_BYTES } from "@/lib/server/security/constants";
+import { requireAdminSession } from "@/lib/server/security/guard";
+import { getClientIp, getUserAgent } from "@/lib/server/security/request";
+import { checkRateLimit } from "@/lib/server/security/rate-limit";
+import {
+  addRateLimitHeaders,
+  jsonError,
+  logServerError,
+  noStoreHeaders,
+} from "@/lib/server/security/response";
+import {
+  parseAdminUpdatePayload,
+  parseAndSanitizeEntityData,
+} from "@/lib/server/validation/admin-content";
 
 export const runtime = "nodejs";
 
-const ARRAY_ENTITIES = new Set([
-  "news",
-  "projects",
-  "classes",
-  "teachers",
-  "gallery",
-]);
+const CONTENT_WRITE_LIMIT = 30;
+const CONTENT_WRITE_WINDOW_MS = 5 * 60 * 1000;
 
-function responseHeaders() {
-  return {
-    "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
-  };
-}
+function isBodyTooLarge(request: NextRequest, maxBytes: number) {
+  const contentLengthHeader = request.headers.get("content-length");
 
-function isValidPayload(entity: string, data: unknown) {
-  if (ARRAY_ENTITIES.has(entity)) {
-    return Array.isArray(data);
+  if (!contentLengthHeader) {
+    return false;
   }
 
-  return typeof data === "object" && data !== null && !Array.isArray(data);
+  const contentLength = Number(contentLengthHeader);
+
+  if (!Number.isFinite(contentLength) || contentLength < 0) {
+    return true;
+  }
+
+  return contentLength > maxBytes;
 }
 
 export async function GET(request: NextRequest) {
+  const auth = await requireAdminSession(request);
+
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   const entity = request.nextUrl.searchParams.get("entity");
 
   if (!entity) {
     return Response.json(
       { entities: getAdminEntities() },
-      { headers: responseHeaders() }
+      { headers: noStoreHeaders() }
     );
   }
 
   if (!isAdminEntity(entity)) {
-    return Response.json(
-      { error: `Unknown entity: ${entity}` },
-      { status: 400, headers: responseHeaders() }
-    );
+    return jsonError(400, "Unknown entity");
   }
 
   try {
     const data = await readEntity<unknown>(entity);
 
-    return Response.json(
-      { entity, data },
-      { headers: responseHeaders() }
-    );
+    return Response.json({ entity, data }, { headers: noStoreHeaders() });
   } catch (error) {
-    console.error(`Failed to read ${entity}`, error);
-
-    return Response.json(
-      { error: `Unable to read entity ${entity}` },
-      { status: 500, headers: responseHeaders() }
-    );
+    logServerError(`admin-content-read:${entity}`, error);
+    return jsonError(500, "Unable to read content");
   }
 }
 
-type UpdatePayload = {
-  entity?: string;
-  data?: unknown;
-};
-
 export async function PUT(request: NextRequest) {
-  let payload: UpdatePayload;
+  const auth = await requireAdminSession(request, { requireCsrf: true });
+
+  if (!auth.ok) {
+    return auth.response;
+  }
+
+  const ip = getClientIp(request);
+  const userAgent = getUserAgent(request);
+
+  const rateLimit = checkRateLimit({
+    key: `admin:content:write:${auth.session.username}:${ip}`,
+    limit: CONTENT_WRITE_LIMIT,
+    windowMs: CONTENT_WRITE_WINDOW_MS,
+  });
+
+  if (!rateLimit.allowed) {
+    const response = NextResponse.json(
+      { error: "Too many requests. Try again later." },
+      { status: 429, headers: noStoreHeaders() }
+    );
+
+    addRateLimitHeaders(response, rateLimit);
+    return response;
+  }
+
+  if (isBodyTooLarge(request, MAX_JSON_BODY_BYTES)) {
+    return jsonError(413, "Request body too large");
+  }
+
+  let payload: unknown;
 
   try {
-    payload = (await request.json()) as UpdatePayload;
+    payload = await request.json();
   } catch {
-    return Response.json(
-      { error: "Invalid JSON body" },
-      { status: 400, headers: responseHeaders() }
-    );
+    return jsonError(400, "Invalid JSON body");
   }
 
-  const entity = payload.entity;
+  const parsedPayload = parseAdminUpdatePayload(payload);
 
-  if (!entity || !isAdminEntity(entity)) {
-    return Response.json(
-      { error: "Missing or invalid entity" },
-      { status: 400, headers: responseHeaders() }
-    );
+  if (!parsedPayload.success) {
+    return jsonError(400, "Invalid request payload");
   }
 
-  if (!isValidPayload(entity, payload.data)) {
-    return Response.json(
-      { error: "Payload shape does not match entity type" },
-      { status: 400, headers: responseHeaders() }
-    );
+  const { entity, data } = parsedPayload.data;
+
+  if (!isAdminEntity(entity)) {
+    return jsonError(400, "Missing or invalid entity");
+  }
+
+  const parsedData = parseAndSanitizeEntityData(entity, data);
+
+  if (!parsedData.success) {
+    return jsonError(400, "Payload does not match required schema");
   }
 
   try {
-    await writeEntity(entity, payload.data);
+    await writeEntity(entity, parsedData.data);
 
-    return Response.json(
+    await logAdminContentChange({
+      username: auth.session.username,
+      entity,
+      ip,
+      userAgent,
+    });
+
+    const response = NextResponse.json(
       { ok: true, entity },
-      { headers: responseHeaders() }
+      { headers: noStoreHeaders() }
     );
-  } catch (error) {
-    console.error(`Failed to write ${entity}`, error);
 
-    return Response.json(
-      { error: `Unable to save entity ${entity}` },
-      { status: 500, headers: responseHeaders() }
-    );
+    addRateLimitHeaders(response, rateLimit);
+
+    return response;
+  } catch (error) {
+    logServerError(`admin-content-write:${entity}`, error);
+    return jsonError(500, "Unable to save content");
   }
 }

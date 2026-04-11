@@ -57,7 +57,7 @@ export default async function NoutateDetaliuPage({ params }: NewsDetailPageProps
       title={article.title}
       description={article.excerpt}
       breadcrumbs={[
-        { label: "Noutati", href: "/noutati" },
+        { label: "Noutăți", href: "/noutati" },
         { label: article.title },
       ]}
     >
@@ -96,7 +96,7 @@ export default async function NoutateDetaliuPage({ params }: NewsDetailPageProps
 
         <div className="pt-2">
           <Button asChild variant="secondary">
-            <Link href="/noutati">Inapoi la toate noutatile</Link>
+            <Link href="/noutati">Înapoi la toate noutățile</Link>
           </Button>
         </div>
       </article>

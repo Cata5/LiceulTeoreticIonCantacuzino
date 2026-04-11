@@ -4,9 +4,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function NoutatiLoading() {
   return (
     <Layout
-      title="Se incarca noutatile"
-      description="Te rugam sa astepti cateva momente."
-      breadcrumbs={[{ label: "Noutati" }]}
+      title="Se încarcă noutățile"
+      description="Te rugăm să aștepți câteva momente."
+      breadcrumbs={[{ label: "Noutăți" }]}
     >
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 6 }).map((_, index) => (

@@ -1,0 +1,244 @@
+import "server-only";
+
+import { z } from "zod";
+
+import {
+  ADMIN_ENTITIES,
+  type AdminEntity,
+} from "@/lib/server/content-store";
+
+function sanitizeString(value: string) {
+  return value
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(/[<>]/g, "")
+    .trim();
+}
+
+const boundedString = (max: number) =>
+  z.string().max(max).transform((value) => sanitizeString(value));
+
+const requiredString = (max: number) =>
+  boundedString(max).refine((value) => value.length > 0, "Field is required");
+
+const idString = requiredString(120).refine(
+  (value) => /^[A-Za-z0-9_-]+$/.test(value),
+  "Invalid id format"
+);
+
+const slugString = requiredString(160).refine(
+  (value) => /^[a-z0-9-]+$/.test(value),
+  "Invalid slug format"
+);
+
+function isSafeUrl(value: string) {
+  if (value === "#") {
+    return true;
+  }
+
+  if (value.startsWith("/")) {
+    return true;
+  }
+
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+const safeUrl = boundedString(2048).refine((value) => isSafeUrl(value), "Invalid URL");
+
+const optionalEmail = boundedString(320).refine(
+  (value) => value.length === 0 || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+  "Invalid email"
+);
+
+const newsItemSchema = z
+  .object({
+    id: idString,
+    slug: slugString,
+    title: requiredString(220),
+    excerpt: requiredString(500),
+    content: z.array(requiredString(6000)).min(1).max(60),
+    date: requiredString(20).refine(
+      (value) => /^\d{4}-\d{2}-\d{2}$/.test(value),
+      "Invalid date format"
+    ),
+    category: z.enum([
+      "Activitati",
+      "Concursuri elevi",
+      "Anunturi",
+      "Proiecte",
+      "Examene",
+    ]),
+    image: safeUrl,
+    sourceUrl: safeUrl,
+  })
+  .strict();
+
+const projectItemSchema = z
+  .object({
+    id: idString,
+    slug: slugString,
+    title: requiredString(220),
+    summary: requiredString(800),
+    description: z.array(requiredString(6000)).min(1).max(80),
+    image: safeUrl,
+    tags: z.array(requiredString(80)).min(1).max(20),
+    period: requiredString(80),
+  })
+  .strict();
+
+const classItemSchema = z
+  .object({
+    id: idString,
+    slug: slugString,
+    name: requiredString(80),
+    grade: requiredString(40),
+    profile: requiredString(80),
+    specialization: requiredString(160),
+    teacher: requiredString(160),
+    room: requiredString(80),
+    students: z.number().int().min(0).max(1000),
+  })
+  .strict();
+
+const teacherItemSchema = z
+  .object({
+    id: idString,
+    name: requiredString(180),
+    subject: requiredString(180),
+    role: boundedString(180).optional(),
+    email: optionalEmail.optional(),
+    image: boundedString(2048).optional(),
+  })
+  .strict();
+
+const galleryItemSchema = z
+  .object({
+    id: idString,
+    title: requiredString(200),
+    image: safeUrl,
+    category: requiredString(120),
+  })
+  .strict();
+
+const documentItemSchema = z
+  .object({
+    id: idString,
+    title: requiredString(220),
+    href: safeUrl,
+    type: requiredString(40),
+  })
+  .strict();
+
+const magazineIssueSchema = z
+  .object({
+    id: idString,
+    title: requiredString(220),
+    pdfUrl: safeUrl,
+    cover: safeUrl,
+  })
+  .strict();
+
+const scheduleBlockSchema = z
+  .object({
+    id: idString,
+    interval: requiredString(60),
+    note: requiredString(160),
+  })
+  .strict();
+
+const resultEntrySchema = z
+  .object({
+    id: boundedString(120).optional(),
+    year: z.number().int().min(1900).max(2100),
+    promoted: requiredString(120),
+    countyAverage: requiredString(120),
+    details: requiredString(1200),
+  })
+  .strict();
+
+const pagesDataSchema = z
+  .object({
+    home: z
+      .object({
+        hero: z
+          .object({
+            badge: requiredString(160),
+            title: requiredString(220),
+            description: requiredString(2000),
+          })
+          .strict(),
+        aboutOverview: z
+          .object({
+            title: requiredString(220),
+            subtitle: requiredString(2000),
+          })
+          .strict(),
+        stats: z
+          .array(
+            z
+              .object({
+                id: idString,
+                label: requiredString(120),
+                value: requiredString(120),
+              })
+              .strict()
+          )
+          .max(40),
+      })
+      .strict(),
+    contact: z
+      .object({
+        title: requiredString(220),
+        description: requiredString(1200),
+      })
+      .strict(),
+    ofertaEducationala: z
+      .object({
+        title: requiredString(220),
+        description: requiredString(1200),
+      })
+      .strict(),
+  })
+  .strict();
+
+const entitySchemaMap: Record<AdminEntity, z.ZodTypeAny> = {
+  news: z.array(newsItemSchema).max(600),
+  projects: z.array(projectItemSchema).max(300),
+  classes: z.array(classItemSchema).max(400),
+  teachers: z.array(teacherItemSchema).max(1200),
+  gallery: z.array(galleryItemSchema).max(2000),
+  documents: z
+    .object({
+      documents: z.array(documentItemSchema).max(600),
+      magazineIssues: z.array(magazineIssueSchema).max(400),
+      scheduleBlocks: z.array(scheduleBlockSchema).max(600),
+    })
+    .strict(),
+  results: z
+    .object({
+      bacResults: z.array(resultEntrySchema).max(600),
+      admitereResults: z.array(resultEntrySchema).max(600),
+      contestResults: z.array(resultEntrySchema).max(600),
+    })
+    .strict(),
+  pages: pagesDataSchema,
+};
+
+const updatePayloadSchema = z
+  .object({
+    entity: z.enum(ADMIN_ENTITIES),
+    data: z.unknown(),
+  })
+  .strict();
+
+export function parseAdminUpdatePayload(payload: unknown) {
+  return updatePayloadSchema.safeParse(payload);
+}
+
+export function parseAndSanitizeEntityData(entity: AdminEntity, data: unknown) {
+  return entitySchemaMap[entity].safeParse(data);
+}

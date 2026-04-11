@@ -76,6 +76,17 @@ function truncateText(value: string, max = 80) {
   return value.length > max ? `${value.slice(0, max - 1)}...` : value;
 }
 
+function getCookieValue(name: string) {
+  const escapedName = name.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
+  const match = document.cookie.match(new RegExp(`(?:^|; )${escapedName}=([^;]*)`));
+
+  if (!match) {
+    return null;
+  }
+
+  return decodeURIComponent(match[1]);
+}
+
 function getCollectionItemPreview(item: JsonValue, index: number) {
   const fallbackTitle = `Element ${index + 1}`;
 
@@ -354,6 +365,7 @@ export default function AdminPage() {
   const [file, setFile] = useState<File | null>(null);
   const [uploadedUrl, setUploadedUrl] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const draftSnapshot = useMemo(() => (draftData === null ? "" : JSON.stringify(draftData)), [draftData]);
 
@@ -370,12 +382,18 @@ export default function AdminPage() {
     try {
       const response = await fetch(`/api/admin/content?entity=${targetEntity}`, {
         cache: "no-store",
+        credentials: "same-origin",
       });
 
       const payload = (await response.json()) as {
         data?: unknown;
         error?: string;
       };
+
+      if (response.status === 401 || response.status === 403) {
+        window.location.href = "/admin/login";
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(payload.error ?? "Nu am putut incarca datele.");
@@ -620,6 +638,8 @@ export default function AdminPage() {
       return;
     }
 
+    const csrfToken = getCookieValue("admin_csrf");
+
     setIsSaving(true);
     setError(null);
     setStatus(null);
@@ -627,8 +647,10 @@ export default function AdminPage() {
     try {
       const response = await fetch("/api/admin/content", {
         method: "PUT",
+        credentials: "same-origin",
         headers: {
           "Content-Type": "application/json",
+          ...(csrfToken ? { "x-csrf-token": csrfToken } : {}),
         },
         body: JSON.stringify({
           entity,
@@ -637,6 +659,11 @@ export default function AdminPage() {
       });
 
       const payload = (await response.json()) as { error?: string };
+
+      if (response.status === 401 || response.status === 403) {
+        window.location.href = "/admin/login";
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(payload.error ?? "Nu am putut salva modificarile.");
@@ -659,6 +686,8 @@ export default function AdminPage() {
       return;
     }
 
+    const csrfToken = getCookieValue("admin_csrf");
+
     setIsUploading(true);
     setError(null);
     setStatus(null);
@@ -670,6 +699,10 @@ export default function AdminPage() {
 
       const response = await fetch("/api/admin/upload", {
         method: "POST",
+        credentials: "same-origin",
+        headers: {
+          ...(csrfToken ? { "x-csrf-token": csrfToken } : {}),
+        },
         body: formData,
       });
 
@@ -677,6 +710,11 @@ export default function AdminPage() {
         url?: string;
         error?: string;
       };
+
+      if (response.status === 401 || response.status === 403) {
+        window.location.href = "/admin/login";
+        return;
+      }
 
       if (!response.ok || !payload.url) {
         throw new Error(payload.error ?? "Upload-ul a esuat.");
@@ -693,13 +731,49 @@ export default function AdminPage() {
     }
   };
 
+  const handleLogout = async () => {
+    const csrfToken = getCookieValue("admin_csrf");
+
+    setIsLoggingOut(true);
+    setError(null);
+    setStatus(null);
+
+    try {
+      const response = await fetch("/api/admin/logout", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          ...(csrfToken ? { "x-csrf-token": csrfToken } : {}),
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Nu am putut inchide sesiunea.");
+      }
+
+      window.location.href = "/admin/login";
+    } catch (logoutError) {
+      const message =
+        logoutError instanceof Error ? logoutError.message : "Eroare necunoscuta la delogare.";
+      setError(message);
+      setIsLoggingOut(false);
+    }
+  };
+
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold tracking-tight">Panou Admin</h1>
-      <p className="mt-2 max-w-3xl text-sm text-muted-foreground sm:text-base">
-        Modifica continutul website-ului prin formular. Schimbarile sunt persistate in
-        fisierele din data/ si devin vizibile dupa salvare si refresh.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Panou Admin</h1>
+          <p className="mt-2 max-w-3xl text-sm text-muted-foreground sm:text-base">
+            Modifica continutul website-ului prin formular. Schimbarile sunt persistate in
+            fisierele din data/ si devin vizibile dupa salvare si refresh.
+          </p>
+        </div>
+        <Button variant="outline" onClick={handleLogout} disabled={isLoggingOut}>
+          {isLoggingOut ? "Se delogheaza..." : "Logout"}
+        </Button>
+      </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[320px_1fr]">
         <div className="space-y-6">

@@ -13,7 +13,66 @@ const githubPagesBasePath =
     ? `/${repositoryName}`
     : "";
 
+const isProduction = process.env.NODE_ENV === "production";
+
+const scriptSrcDirective = isProduction
+  ? "script-src 'self' 'unsafe-inline'"
+  : "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
+
+const cspDirectives = [
+  "default-src 'self'",
+  scriptSrcDirective,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://images.unsplash.com https://mozilla.github.io",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "frame-src 'self' https://mozilla.github.io",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+];
+
+if (isProduction) {
+  cspDirectives.push("upgrade-insecure-requests");
+}
+
+const securityHeaders = [
+  {
+    key: "Content-Security-Policy",
+    value: cspDirectives.join("; "),
+  },
+  {
+    key: "X-Frame-Options",
+    value: "DENY",
+  },
+  {
+    key: "X-Content-Type-Options",
+    value: "nosniff",
+  },
+  {
+    key: "Referrer-Policy",
+    value: "strict-origin-when-cross-origin",
+  },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
+  {
+    key: "X-DNS-Prefetch-Control",
+    value: "off",
+  },
+];
+
+if (isProduction) {
+  securityHeaders.push({
+    key: "Strict-Transport-Security",
+    value: "max-age=31536000; includeSubDomains; preload",
+  });
+}
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   ...(isGithubPagesBuild
     ? {
         output: "export",
@@ -28,16 +87,29 @@ const nextConfig: NextConfig = {
     : {}),
   images: {
     unoptimized: isGithubPagesBuild,
+    maximumRedirects: 0,
     remotePatterns: [
       {
         protocol: "https",
         hostname: "images.unsplash.com",
+        pathname: "/photo-**",
+        search: "?auto=format&fit=crop&w=1200&q=80",
       },
       {
         protocol: "https",
-        hostname: "mozilla.github.io",
+        hostname: "images.unsplash.com",
+        pathname: "/photo-**",
+        search: "?auto=format&fit=crop&w=1600&q=80",
       },
     ],
+  },
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: securityHeaders,
+      },
+    ];
   },
 };
 

@@ -7,7 +7,7 @@ import { getAllClasses } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Clase",
-  description: "Clasele liceului: diriginti, specializari si sali.",
+  description: "Clasele liceului: diriginți, specializări și săli.",
 };
 
 export default function ClasePage() {
@@ -16,7 +16,7 @@ export default function ClasePage() {
   return (
     <Layout
       title="Clase"
-      description="Diriginti, sali si specializari pentru clasele de liceu si postliceala."
+      description="Diriginți, săli și specializări pentru clasele de liceu și postliceală."
       breadcrumbs={[{ label: "Clase" }]}
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -30,7 +30,7 @@ export default function ClasePage() {
               href={`/clase/${item.slug}`}
               className="mt-3 inline-block text-sm font-semibold text-emerald-700 dark:text-emerald-300"
             >
-              Detalii clasa
+              Detalii clasă
             </Link>
           </Card>
         ))}

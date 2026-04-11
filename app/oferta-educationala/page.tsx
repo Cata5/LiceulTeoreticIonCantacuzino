@@ -7,33 +7,33 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPagesData } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Oferta educationala",
-  description: "Descopera programele de invatamant liceal si postliceal.",
+  title: "Ofertă educațională",
+  description: "Descoperă programele de învățământ liceal și postliceal.",
 };
 
 const options = [
   {
-    title: "Invatamant liceal",
+    title: "Învățământ liceal",
     href: "/oferta-educationala/liceu",
     description:
-      "Specializari teoretice adaptate cerintelor actuale: stiinte ale naturii, filologie, stiinte sociale, matematica-informatica.",
+      "Specializări teoretice adaptate cerințelor actuale: științe ale naturii, filologie, științe sociale, matematică-informatică.",
     highlights: [
-      "Profiluri teoretice cu pregatire pentru BAC",
-      "Laboratoare moderne si proiecte interdisciplinare",
-      "Orientare academica si vocationala",
+      "Profiluri teoretice cu pregătire pentru BAC",
+      "Laboratoare moderne și proiecte interdisciplinare",
+      "Orientare academică și vocațională",
     ],
     icon: GraduationCap,
     accent: "from-sky-500/80 via-cyan-500/60 to-emerald-500/80",
   },
   {
-    title: "Invatamant postliceal",
+    title: "Învățământ postliceal",
     href: "/oferta-educationala/postliceala",
     description:
-      "Programe profesionale pentru sanatate si asistenta pedagogica (AMG si AMF), orientate spre practica.",
+      "Programe profesionale pentru sănătate și asistență pedagogică (AMG și AMF), orientate spre practică.",
     highlights: [
-      "Calificari cerute pe piata muncii",
-      "Stagii de practica in parteneriat cu institutii",
-      "Focus pe competente profesionale aplicate",
+      "Calificări cerute pe piața muncii",
+      "Stagii de practică în parteneriat cu instituții",
+      "Focus pe competențe profesionale aplicate",
     ],
     icon: HeartPulse,
     accent: "from-emerald-500/80 via-teal-500/60 to-sky-500/80",
@@ -47,7 +47,7 @@ export default function OfertaEducationalaPage() {
     <Layout
       title={pagesData.ofertaEducationala.title}
       description={pagesData.ofertaEducationala.description}
-      breadcrumbs={[{ label: "Oferta educationala" }]}
+      breadcrumbs={[{ label: "Ofertă educațională" }]}
     >
       <div className="grid gap-6 md:grid-cols-2">
         {options.map((option) => {

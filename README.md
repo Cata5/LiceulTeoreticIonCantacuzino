@@ -34,3 +34,24 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Admin Security Setup
+
+This project uses secure admin authentication for `/admin` and `/api/admin/*`.
+
+1. Copy `.env.example` to `.env.local`.
+2. Generate a bcrypt hash for your admin password:
+
+```bash
+npm run admin:hash -- "your-strong-password"
+```
+
+3. Set these required variables:
+
+```env
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD_HASH=$2b$12$replace_with_generated_hash
+ADMIN_JWT_SECRET=replace_with_a_long_random_secret_at_least_32_chars
+```
+
+Without these values, admin login is intentionally blocked.

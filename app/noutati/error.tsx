@@ -17,12 +17,12 @@ export default function NewsError({
 
   return (
     <div className="mx-auto max-w-xl px-4 py-16 text-center">
-      <h2 className="text-2xl font-bold">Noutatile nu pot fi incarcate momentan</h2>
+      <h2 className="text-2xl font-bold">Noutățile nu pot fi încărcate momentan</h2>
       <p className="mt-2 text-sm text-muted-foreground">
-        Incearca din nou in cateva secunde.
+        Încearcă din nou în câteva secunde.
       </p>
       <Button className="mt-6" onClick={() => reset()}>
-        Reincarca
+        Reîncarcă
       </Button>
     </div>
   );

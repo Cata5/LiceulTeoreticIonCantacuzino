@@ -42,10 +42,10 @@ const resultsFallback: ResultsData = {
 const pagesFallback: PagesData = {
   home: {
     hero: {
-      badge: "Educatie moderna in Pitesti",
+      badge: "Educație modernă în Pitești",
       title: "Liceul Teoretic Ion Cantacuzino",
       description:
-        "Fii precum o stea, avand propria ta lege si propria ta traiectorie. Descopera oferta educationala, proiectele si noutatile comunitatii noastre.",
+        "Fii precum o stea, avand propria ta lege si propria ta traiectorie. Descoperă oferta educațională, proiectele și noutățile comunității noastre.",
     },
     aboutOverview: {
       title: "Despre noi",
@@ -81,8 +81,8 @@ const pagesFallback: PagesData = {
       "Ne poti contacta telefonic, prin email sau direct la sediul liceului.",
   },
   ofertaEducationala: {
-    title: "Oferta educationala",
-    description: "Alege traseul educational potrivit: liceu sau postliceala.",
+    title: "Ofertă educațională",
+    description: "Alege traseul educațional potrivit: liceu sau postliceală.",
   },
 };
 

@@ -9,7 +9,7 @@ import { getAllProjects } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Proiecte",
-  description: "Proiectele educationale locale, nationale si internationale ale liceului.",
+  description: "Proiectele educaționale locale, naționale și internaționale ale liceului.",
 };
 
 export default function ProiectePage() {
@@ -18,7 +18,7 @@ export default function ProiectePage() {
   return (
     <Layout
       title="Proiecte"
-      description="In fiecare an desfasuram activitati extrascolare si proiecte care dezvolta competente reale."
+      description="În fiecare an desfășurăm activități extrașcolare și proiecte care dezvoltă competențe reale."
       breadcrumbs={[{ label: "Proiecte" }]}
     >
       <div className="grid gap-5 md:grid-cols-2">

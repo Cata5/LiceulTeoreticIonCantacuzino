@@ -31,14 +31,14 @@ export default function HomePage() {
 
       <SectionWrapper
         title="Acces rapid"
-        subtitle="Cele mai accesate pagini pentru elevi, parinti si profesori."
+        subtitle="Cele mai accesate pagini pentru elevi, părinți și profesori."
       >
         <QuickLinks />
       </SectionWrapper>
 
       <SectionWrapper
-        title="Ultimele noutati"
-        subtitle="Informatii actualizate despre activitati, examene si proiecte."
+        title="Ultimele noutăți"
+        subtitle="Informații actualizate despre activități, examene și proiecte."
       >
         <div className="grid gap-5 lg:grid-cols-3">
           {latestNews.map((article, index) => (
@@ -49,7 +49,7 @@ export default function HomePage() {
         </div>
         <div className="mt-8">
           <Button asChild>
-            <Link href="/noutati">Vezi toate noutatile</Link>
+            <Link href="/noutati">Vezi toate noutățile</Link>
           </Button>
         </div>
       </SectionWrapper>
@@ -57,25 +57,25 @@ export default function HomePage() {
       <SectionWrapper
         id="despre-liceu"
         title="Despre liceu"
-        subtitle="Cu o traditie puternica in educatie, liceul nostru formeaza generatii de elevi pregatiti pentru viitor."
+        subtitle="Cu o tradiție puternică în educație, liceul nostru formează generații de elevi pregătiți pentru viitor."
       >
         <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
           <div className="rounded-3xl border border-white/30 bg-white/70 p-6 shadow-xl shadow-black/5 backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
-            <h3 className="text-xl font-semibold">Excelenta academica si formare umana</h3>
+            <h3 className="text-xl font-semibold">Excelență academică și formare umană</h3>
             <p className="mt-3 text-sm text-muted-foreground sm:text-base">
-              Liceul Teoretic Ion Cantacuzino este fostul liceu sanitar din Arges si continua
-              sa ofere programe liceale si postliceale relevante pentru piata muncii.
+              Liceul Teoretic Ion Cantacuzino este fostul liceu sanitar din Argeș și continuă
+              să ofere programe liceale și postliceale relevante pentru piața muncii.
             </p>
             <p className="mt-3 text-sm text-muted-foreground sm:text-base">
-              Punem accent pe inovatie, orientare vocationala, digitalizare si parteneriate
-              educationale locale si internationale.
+              Punem accent pe inovație, orientare vocațională, digitalizare și parteneriate
+              educaționale locale și internaționale.
             </p>
           </div>
           <div className="rounded-3xl border border-white/30 bg-white/70 p-6 shadow-xl shadow-black/5 backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
             <h3 className="text-xl font-semibold">Misiune</h3>
             <p className="mt-3 text-sm text-muted-foreground sm:text-base">
-              Sustinem fiecare elev sa isi descopere traseul propriu prin educatie de
-              calitate, mentorat si experiente practice.
+              Susținem fiecare elev să își descopere traseul propriu prin educație de
+              calitate, mentorat și experiențe practice.
             </p>
           </div>
         </div>
@@ -83,7 +83,7 @@ export default function HomePage() {
 
       <SectionWrapper
         title="Statistici"
-        subtitle="Indicatori relevanti pentru performanta si dezvoltarea scolii."
+        subtitle="Indicatori relevanți pentru performanța și dezvoltarea școlii."
       >
         <StatsGrid items={pagesData.home.stats} />
       </SectionWrapper>

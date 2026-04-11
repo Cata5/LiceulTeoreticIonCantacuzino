@@ -21,9 +21,9 @@ export const siteConfig = {
 } as const;
 
 export const mainNav = [
-  { title: "Acasa", href: "/" },
-  { title: "Oferta educationala", href: "/oferta-educationala" },
-  { title: "Noutati", href: "/noutati" },
+  { title: "Acasă", href: "/" },
+  { title: "Ofertă educațională", href: "/oferta-educationala" },
+  { title: "Noutăți", href: "/noutati" },
   { title: "Proiecte", href: "/proiecte" },
   { title: "Profesori", href: "/profesori" },
   { title: "Contact", href: "/contact" },

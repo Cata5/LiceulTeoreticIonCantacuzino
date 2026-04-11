@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { sanitizeNewsCategory, sanitizeNewsQuery } from "@/lib/news-filters";
 
 interface NewsFiltersFormProps {
   query: string;
@@ -12,16 +13,17 @@ interface NewsFiltersFormProps {
   categories: string[];
 }
 
-function buildNewsFiltersHref(query: string, category: string) {
+function buildNewsFiltersHref(query: string, category: string, categories: string[]) {
   const params = new URLSearchParams();
-  const trimmedQuery = query.trim();
+  const normalizedQuery = sanitizeNewsQuery(query);
+  const normalizedCategory = sanitizeNewsCategory(category, categories);
 
-  if (trimmedQuery) {
-    params.set("q", trimmedQuery);
+  if (normalizedQuery) {
+    params.set("q", normalizedQuery);
   }
 
-  if (category && category !== "toate") {
-    params.set("category", category);
+  if (normalizedCategory !== "toate") {
+    params.set("category", normalizedCategory);
   }
 
   const serialized = params.toString();
@@ -47,7 +49,7 @@ export default function NewsFiltersForm({
   }, [category]);
 
   const applyFilters = (nextQuery: string, nextCategory: string) => {
-    const href = buildNewsFiltersHref(nextQuery, nextCategory);
+    const href = buildNewsFiltersHref(nextQuery, nextCategory, categories);
 
     startTransition(() => {
       router.push(href);

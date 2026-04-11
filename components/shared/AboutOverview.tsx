@@ -15,11 +15,11 @@ const overviewItems = [
     title: "Istoric liceu",
     description:
       "Este fostul liceu sanitar din Arges. O scurta prezentare a istoricului liceului iti ofera o imagine clara despre evolutia scolii in timp.",
-    href: "#despre-liceu",
+    href: "/istoric-liceu",
     icon: Bookmark,
   },
   {
-    title: "Oferta educationala",
+    title: "Ofertă educațională",
     description:
       "Aici poti vedea oferta pentru admiterea la liceu si postliceala, plus mediile de admitere din anul anterior.",
     href: "/oferta-educationala",
@@ -98,9 +98,10 @@ export default function AboutOverview({
             const Icon = item.icon;
 
             return (
-              <article
+              <Link
                 key={item.title}
-                className="group relative rounded-2xl border border-border/70 bg-background/70 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-amber-400/70 hover:shadow-lg hover:shadow-amber-500/10"
+                href={item.href}
+                className="group block rounded-2xl border border-border/70 bg-background/70 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-amber-400/70 hover:shadow-lg hover:shadow-amber-500/10"
               >
                 <div className="grid grid-cols-[3rem_1fr] items-start gap-4">
                   <span className="inline-flex size-12 items-center justify-center rounded-xl border border-amber-300/80 bg-amber-50 text-amber-600 shadow-sm shadow-amber-200/70 transition duration-300 group-hover:scale-105 group-hover:bg-amber-100 dark:border-amber-300/40 dark:bg-amber-300/10 dark:text-amber-300 dark:shadow-none dark:group-hover:bg-amber-300/15">
@@ -108,20 +109,15 @@ export default function AboutOverview({
                   </span>
 
                   <div className="border-l border-border/80 pl-4">
-                    <h3 className="text-lg font-semibold tracking-tight sm:text-xl">
-                      <Link
-                        href={item.href}
-                        className="outline-none transition-colors hover:text-amber-700 focus-visible:text-amber-700 dark:hover:text-amber-300 dark:focus-visible:text-amber-300"
-                      >
-                        {item.title}
-                      </Link>
+                    <h3 className="text-lg font-semibold tracking-tight transition-colors group-hover:text-amber-700 sm:text-xl dark:group-hover:text-amber-300">
+                      {item.title}
                     </h3>
                     <p className="mt-2 text-sm leading-7 text-muted-foreground sm:text-base">
                       {item.description}
                     </p>
                   </div>
                 </div>
-              </article>
+              </Link>
             );
           })}
         </div>

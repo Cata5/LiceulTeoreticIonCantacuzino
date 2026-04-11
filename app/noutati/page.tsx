@@ -5,8 +5,8 @@ import NewsListClient from "@/components/shared/NewsListClient";
 import { getAllNews, getNewsCategories } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Noutati",
-  description: "Noutatile liceului: anunturi, activitati, concursuri si proiecte.",
+  title: "Noutăți",
+  description: "Noutățile liceului: anunțuri, activități, concursuri și proiecte.",
 };
 
 export default function NoutatiPage() {
@@ -15,9 +15,9 @@ export default function NoutatiPage() {
 
   return (
     <Layout
-      title="Noutati"
-      description="Informatii actualizate despre activitatea scolii."
-      breadcrumbs={[{ label: "Noutati" }]}
+      title="Noutăți"
+      description="Informații actualizate despre activitatea școlii."
+      breadcrumbs={[{ label: "Noutăți" }]}
     >
       <NewsListClient allNews={allNews} categories={categories} />
     </Layout>

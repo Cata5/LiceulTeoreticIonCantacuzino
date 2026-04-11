@@ -4,35 +4,35 @@ import Layout from "@/components/Layout";
 import { Card } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "Extrascolare",
-  description: "Activitati extrascolare, proiecte locale, nationale si internationale.",
+  title: "Extrașcolare",
+  description: "Activități extrașcolare, proiecte locale, naționale și internaționale.",
 };
 
 const activities = [
   {
-    title: "Voluntariat pentru sanatate",
-    description: "Campanii locale de preventie si educatie pentru sanatate.",
+    title: "Voluntariat pentru sănătate",
+    description: "Campanii locale de prevenție și educație pentru sănătate.",
   },
   {
     title: "Club Eco School",
-    description: "Actiuni de reciclare, plantari si educatie pentru sustenabilitate.",
+    description: "Acțiuni de reciclare, plantări și educație pentru sustenabilitate.",
   },
   {
-    title: "Olimpiade si concursuri",
-    description: "Pregatire suplimentara si participare la competitii scolare.",
+    title: "Olimpiade și concursuri",
+    description: "Pregătire suplimentară și participare la competiții școlare.",
   },
   {
-    title: "Schimburi internationale",
-    description: "Parteneriate Erasmus+ pentru invatare colaborativa europeana.",
+    title: "Schimburi internaționale",
+    description: "Parteneriate Erasmus+ pentru învățare colaborativă europeană.",
   },
 ];
 
 export default function ExtrascolarePage() {
   return (
     <Layout
-      title="Extrascolare"
-      description="Activitati care completeaza formarea academica prin experiente practice si sociale."
-      breadcrumbs={[{ label: "Extrascolare" }]}
+      title="Extrașcolare"
+      description="Activități care completează formarea academică prin experiențe practice și sociale."
+      breadcrumbs={[{ label: "Extrașcolare" }]}
     >
       <div className="grid gap-4 md:grid-cols-2">
         {activities.map((activity) => (

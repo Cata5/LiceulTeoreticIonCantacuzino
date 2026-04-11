@@ -5,6 +5,7 @@ import { siteConfig } from "@/lib/site";
 
 const staticRoutes = [
   "",
+  "/istoric-liceu",
   "/oferta-educationala",
   "/oferta-educationala/liceu",
   "/oferta-educationala/postliceala",
