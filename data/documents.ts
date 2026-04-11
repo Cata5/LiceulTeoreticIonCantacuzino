@@ -32,7 +32,7 @@ export const magazineIssues = [
     title: "Revista Liceului - Editia Primavara 2026",
     pdfUrl: "https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf",
     cover:
-      "https://images.unsplash.com/photo-1455885666463-9c4b7fe27a8e?auto=format&fit=crop&w=1200&q=80"
+      "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80"
   },
   {
     id: "revista-2025",

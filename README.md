@@ -46,12 +46,16 @@ This project uses secure admin authentication for `/admin` and `/api/admin/*`.
 npm run admin:hash -- "your-strong-password"
 ```
 
+Use a password with at least 8 characters.
+
 3. Set these required variables:
 
 ```env
 ADMIN_USERNAME=admin
-ADMIN_PASSWORD_HASH=$2b$12$replace_with_generated_hash
+ADMIN_PASSWORD_HASH=\$2b\$12\$replace_with_generated_hash
 ADMIN_JWT_SECRET=replace_with_a_long_random_secret_at_least_32_chars
 ```
+
+Note: escape every `$` in the bcrypt hash with `\$`, otherwise env expansion can break the hash.
 
 Without these values, admin login is intentionally blocked.
