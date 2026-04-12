@@ -47,6 +47,8 @@ export default function OfertaEducationalaPage() {
     <Layout
       title={pagesData.ofertaEducationala.title}
       description={pagesData.ofertaEducationala.description}
+      image={pagesData.ofertaEducationala.image}
+      imageAlt={pagesData.ofertaEducationala.alt}
       breadcrumbs={[{ label: "Ofertă educațională" }]}
     >
       <div className="grid gap-6 md:grid-cols-2">

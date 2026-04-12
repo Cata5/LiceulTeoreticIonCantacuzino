@@ -19,6 +19,8 @@ export default function ContactPage() {
     <Layout
       title={pagesData.contact.title}
       description={pagesData.contact.description}
+      image={pagesData.contact.image}
+      imageAlt={pagesData.contact.alt}
       breadcrumbs={[{ label: "Contact" }]}
     >
       <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">

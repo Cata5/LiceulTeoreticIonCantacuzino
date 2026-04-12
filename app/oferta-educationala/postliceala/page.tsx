@@ -4,6 +4,7 @@ import { Users, Pill, HeartPulse, GraduationCap, Building2, BookOpen } from "luc
 
 import Layout from "@/components/Layout";
 import { Card } from "@/components/ui/card";
+import { getPagesData } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Ofertă Educațională Postliceală | Liceul Teoretic Ion Cantacuzino",
@@ -40,10 +41,14 @@ const oferte = [
 ];
 
 export default function OfertaPostlicealaPage() {
+  const pagesData = getPagesData();
+
   return (
     <Layout
       title="Învățământ Postliceal"
       description="Pentru anul școlar 2025-2026, școala noastră postliceală sanitară oferă specializări de top în domeniu, având clase atât la buget, cât și cu taxă."
+      image={pagesData.ofertaEducationala.image}
+      imageAlt={pagesData.ofertaEducationala.alt}
       breadcrumbs={[
         { label: "Oferta educațională", href: "/oferta-educationala" },
         { label: "Postliceală" },

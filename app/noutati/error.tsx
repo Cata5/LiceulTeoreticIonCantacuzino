@@ -16,7 +16,7 @@ export default function NewsError({
   }, [error]);
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-16 text-center">
+    <div className="mx-auto max-w-xl px-4 pb-16 pt-32 text-center sm:pt-40">
       <h2 className="text-2xl font-bold">Noutățile nu pot fi încărcate momentan</h2>
       <p className="mt-2 text-sm text-muted-foreground">
         Încearcă din nou în câteva secunde.

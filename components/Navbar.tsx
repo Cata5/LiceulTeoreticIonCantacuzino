@@ -31,8 +31,8 @@ export default function Navbar() {
       : `${publicBasePath}/logo/logo_big.png`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/20 bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="fixed left-1/2 top-3 z-50 w-[calc(100%-1rem)] max-w-6xl -translate-x-1/2 rounded-3xl border border-white/15 bg-background/60 shadow-[0_12px_35px_rgba(15,23,42,0.12)] backdrop-blur-2xl supports-[backdrop-filter]:bg-background/60 dark:border-white/10 dark:bg-background/50 sm:w-[calc(100%-2rem)] lg:top-4">
+      <div className="mx-auto flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="inline-flex items-center" aria-label="Liceul Teoretic Ion Cantacuzino">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

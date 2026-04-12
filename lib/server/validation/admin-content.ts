@@ -168,13 +168,18 @@ const pagesDataSchema = z
           .object({
             badge: requiredString(160),
             title: requiredString(220),
+            tagline: requiredString(220),
             description: requiredString(2000),
+            image: safeUrl,
+            alt: requiredString(220),
           })
           .strict(),
         aboutOverview: z
           .object({
             title: requiredString(220),
             subtitle: requiredString(2000),
+            image: safeUrl,
+            alt: requiredString(220),
           })
           .strict(),
         stats: z
@@ -194,12 +199,16 @@ const pagesDataSchema = z
       .object({
         title: requiredString(220),
         description: requiredString(1200),
+        image: safeUrl,
+        alt: requiredString(220),
       })
       .strict(),
     ofertaEducationala: z
       .object({
         title: requiredString(220),
         description: requiredString(1200),
+        image: safeUrl,
+        alt: requiredString(220),
       })
       .strict(),
   })

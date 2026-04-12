@@ -1,3 +1,5 @@
+/* eslint-disable @next/next/no-img-element */
+
 import Link from "next/link";
 import {
   Bookmark,
@@ -71,29 +73,48 @@ const overviewItems = [
 interface AboutOverviewProps {
   title?: string;
   subtitle?: string;
+  image?: string;
+  alt?: string;
 }
 
 export default function AboutOverview({
   title = "Despre noi",
   subtitle =
     "Exploreaza rapid cele mai importante sectiuni despre liceu, activitati si resurse pentru elevi si parinti.",
+  image,
+  alt = "Elevi și activități din liceu",
 }: AboutOverviewProps) {
   return (
     <section className="relative overflow-hidden rounded-[2rem] border border-white/30 bg-white/65 p-6 shadow-2xl shadow-black/5 backdrop-blur-xl sm:p-8 lg:p-10 dark:border-white/10 dark:bg-white/5">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_10%,rgba(251,191,36,0.18),transparent_36%),radial-gradient(circle_at_90%_0%,rgba(14,165,233,0.1),transparent_38%)]" />
 
       <div className="relative">
-        <div className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-600 dark:text-amber-300">
-            Portal informativ
-          </p>
-          <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h2>
-          <p className="mt-3 text-sm text-muted-foreground sm:text-base">
-            {subtitle}
-          </p>
+        <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+          <div className="mx-auto max-w-3xl text-center lg:mx-0 lg:text-left">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-600 dark:text-amber-300">
+              Portal informativ
+            </p>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h2>
+            <p className="mt-3 text-sm text-muted-foreground sm:text-base">
+              {subtitle}
+            </p>
+          </div>
+
+          {image ? (
+            <div className="relative min-h-56 overflow-hidden rounded-[1.75rem] border border-white/40 bg-black/5 shadow-xl shadow-black/10 dark:border-white/10">
+              <img src={image} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(6,95,70,0.58),transparent_60%)]" />
+              <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/80">
+                  Imagine reprezentativă
+                </p>
+                <p className="mt-1 text-lg font-semibold">{title}</p>
+              </div>
+            </div>
+          ) : null}
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
           {overviewItems.map((item) => {
             const Icon = item.icon;
 

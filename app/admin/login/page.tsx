@@ -51,7 +51,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-12rem)] w-full max-w-md items-center px-4 py-10">
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-md items-center px-4 pb-10 pt-32">
       <Card className="w-full p-6 sm:p-8">
         <h1 className="text-2xl font-bold tracking-tight">Autentificare Admin</h1>
         <p className="mt-2 text-sm text-muted-foreground">

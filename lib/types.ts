@@ -101,11 +101,16 @@ export interface PagesData {
     hero: {
       badge: string;
       title: string;
+      tagline: string;
       description: string;
+      image: string;
+      alt: string;
     };
     aboutOverview: {
       title: string;
       subtitle: string;
+      image: string;
+      alt: string;
     };
     stats: {
       id: string;
@@ -116,9 +121,13 @@ export interface PagesData {
   contact: {
     title: string;
     description: string;
+    image: string;
+    alt: string;
   };
   ofertaEducationala: {
     title: string;
     description: string;
+    image: string;
+    alt: string;
   };
 }

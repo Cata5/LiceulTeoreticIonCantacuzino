@@ -23,7 +23,7 @@ const cspDirectives = [
   "default-src 'self'",
   scriptSrcDirective,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://images.unsplash.com https://mozilla.github.io",
+  "img-src 'self' data: blob: http: https:",
   "font-src 'self' data:",
   "connect-src 'self'",
   "frame-src 'self' https://mozilla.github.io",

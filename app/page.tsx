@@ -19,13 +19,18 @@ export default function HomePage() {
       <Hero
         badge={pagesData.home.hero.badge}
         title={pagesData.home.hero.title}
+        tagline={pagesData.home.hero.tagline}
         description={pagesData.home.hero.description}
+        image={pagesData.home.hero.image}
+        alt={pagesData.home.hero.alt}
       />
 
       <SectionWrapper className="pt-10 sm:pt-12">
         <AboutOverview
           title={pagesData.home.aboutOverview.title}
           subtitle={pagesData.home.aboutOverview.subtitle}
+          image={pagesData.home.aboutOverview.image}
+          alt={pagesData.home.aboutOverview.alt}
         />
       </SectionWrapper>
 

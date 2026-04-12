@@ -16,7 +16,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col items-center justify-center px-4 text-center">
+    <div className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col items-center justify-center px-4 pt-32 text-center sm:pt-40">
       <h2 className="text-2xl font-bold">A aparut o eroare neasteptata</h2>
       <p className="mt-2 text-sm text-muted-foreground">
         Te rugam sa incerci din nou. Daca problema persista, contacteaza administratorul.

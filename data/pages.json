@@ -3,11 +3,16 @@
     "hero": {
       "badge": "Educație modernă în Pitești",
       "title": "Liceul Teoretic Ion Cantacuzino",
-      "description": "Fii precum o stea, avand propria ta lege si propria ta traiectorie. Descoperă oferta educațională, proiectele și noutățile comunității noastre."
+      "tagline": "--Ion Cantacuzino--",
+      "description": "Fii precum o stea, avand propria ta lege si propria ta traiectorie. Descoperă oferta educațională, proiectele și noutățile comunității noastre.",
+      "image": "/images/liceu1_1.jpg",
+      "alt": "Clădirea Liceului Teoretic Ion Cantacuzino"
     },
     "aboutOverview": {
       "title": "Despre noi",
-      "subtitle": "Exploreaza rapid cele mai importante sectiuni despre liceu, activitati si resurse pentru elevi si parinti."
+      "subtitle": "Exploreaza rapid cele mai importante sectiuni despre liceu, activitati si resurse pentru elevi si parinti.",
+      "image": "/images/nurse1_1.jpg",
+      "alt": "Elevi și activități din liceu"
     },
     "stats": [
       {
@@ -34,10 +39,14 @@
   },
   "contact": {
     "title": "Contact",
-    "description": "Ne poti contacta telefonic, prin email sau direct la sediul liceului."
+    "description": "Ne poti contacta telefonic, prin email sau direct la sediul liceului.",
+    "image": "/images/ion-cantacuzino.png",
+    "alt": "Sigla Liceului Teoretic Ion Cantacuzino"
   },
   "ofertaEducationala": {
     "title": "Ofertă educațională",
-    "description": "Alege traseul educațional potrivit: liceu sau postliceală."
+    "description": "Alege traseul educațional potrivit: liceu sau postliceală.",
+    "image": "/images/liceu1_1.jpg",
+    "alt": "Clădirea Liceului Teoretic Ion Cantacuzino"
   }
 }

@@ -4,6 +4,7 @@ import { Users, BookOpen, GraduationCap, TrendingUp, MonitorPlay, FlaskConical, 
 
 import Layout from "@/components/Layout";
 import { Card } from "@/components/ui/card";
+import { getPagesData } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Ofertă Educațională Liceu | Liceul Teoretic Ion Cantacuzino",
@@ -58,10 +59,14 @@ const oferte = [
 ];
 
 export default function OfertaLiceuPage() {
+  const pagesData = getPagesData();
+
   return (
     <Layout
       title="Învățământ Liceal"
       description="Pentru anul școlar 2025-2026, liceul nostru are în ofertă un număr de 6 clase a IX-a, acoperind atât profilul real, cât și cel uman."
+      image={pagesData.ofertaEducationala.image}
+      imageAlt={pagesData.ofertaEducationala.alt}
       breadcrumbs={[
         { label: "Oferta educațională", href: "/oferta-educationala" },
         { label: "Liceu" },
