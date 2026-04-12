@@ -19,12 +19,3 @@ export const siteConfig = {
     cisco: "https://www.netacad.com/",
   },
 } as const;
-
-export const mainNav = [
-  { title: "Acasă", href: "/" },
-  { title: "Ofertă educațională", href: "/oferta-educationala" },
-  { title: "Noutăți", href: "/noutati" },
-  { title: "Proiecte", href: "/proiecte" },
-  { title: "Profesori", href: "/profesori" },
-  { title: "Contact", href: "/contact" },
-] as const;

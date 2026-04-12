@@ -482,7 +482,7 @@ export default function AdminPage() {
           <p className="shrink-0 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
             Module editabile
           </p>
-          <div className="flex flex-1 flex-nowrap gap-2 overflow-x-auto pb-1">
+          <div className="flex flex-1 flex-wrap gap-2">
             {entities.map((item) => {
               const active = item === entity;
 

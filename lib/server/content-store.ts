@@ -5,6 +5,7 @@ import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 export const ADMIN_ENTITIES = [
+  "settings",
   "news",
   "projects",
   "classes",
@@ -17,8 +18,7 @@ export const ADMIN_ENTITIES = [
 
 export type AdminEntity = (typeof ADMIN_ENTITIES)[number];
 
-const ENTITY_FILES: Record<AdminEntity, string> = {
-  news: "news.json",
+const ENTITY_FILES: Record<AdminEntity, string> = {  settings: "settings.json",  news: "news.json",
   projects: "projects.json",
   classes: "classes.json",
   teachers: "teachers.json",

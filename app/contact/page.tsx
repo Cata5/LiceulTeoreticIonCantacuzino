@@ -4,16 +4,20 @@ import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { getPagesData } from "@/lib/content";
-import { siteConfig } from "@/lib/site";
+import { getPagesData, getSettingsData } from "@/lib/content";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Date de contact si formular pentru mesaje.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const pagesData = getPagesData();
+  return {
+    title: pagesData.contact.title,
+    description: pagesData.contact.description,
+  };
+}
 
 export default function ContactPage() {
   const pagesData = getPagesData();
+  const settingsData = getSettingsData();
+  const siteConfig = settingsData.site;
 
   return (
     <Layout

@@ -1,0 +1,85 @@
+{
+  "navbar": {
+    "logoDesktopLight": "/logo/logo_big.png",
+    "logoDesktopDark": "/logo/logo_big_inv.png",
+    "logoMobileLight": "/logo/logo.png",
+    "logoMobileDark": "/logo/logo_inversed.png",
+    "links": [
+      {
+        "title": "Acasă",
+        "href": "/"
+      },
+      {
+        "title": "Ofertă educațională",
+        "href": "/oferta-educationala"
+      },
+      {
+        "title": "Noutăți",
+        "href": "/noutati"
+      },
+      {
+        "title": "Proiecte",
+        "href": "/proiecte"
+      },
+      {
+        "title": "Profesori",
+        "href": "/profesori"
+      },
+      {
+        "title": "Contact",
+        "href": "/contact"
+      }
+    ]
+  },
+  "site": {
+    "name": "Liceul Teoretic Ion Cantacuzino",
+    "description": "Website oficial modern pentru prezentarea ofertei educationale, noutatilor si rezultatelor Liceului Teoretic Ion Cantacuzino.",
+    "url": "https://liceulteoreticioncantacuzino.ro",
+    "ogImage": "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=1600&q=80",
+    "contact": {
+      "address": "Str. Dr. Carol Davila, nr. 1, Cartier Gavana III, Pitesti, Arges",
+      "postalCode": "110286",
+      "phone": "(+40 248) 282 250",
+      "rds": "(40 348) 430 078",
+      "email": "liceulteoreticioncantacuzino@yahoo.com"
+    },
+    "social": {
+      "facebook": "https://www.facebook.com/Sanitar.Ion.Cantacuzino.Pitesti/",
+      "moodle": "https://liceulteoreticioncantacuzino.ro/moodlecantacuzino/",
+      "orientare": "https://osp.evolearn.info/",
+      "cisco": "https://www.netacad.com/"
+    }
+  },
+  "footer": {
+    "links": [
+      {
+        "label": "Clase",
+        "href": "/clase"
+      },
+      {
+        "label": "Rezultate",
+        "href": "/rezultate"
+      },
+      {
+        "label": "Extrascolare",
+        "href": "/extrascolare"
+      },
+      {
+        "label": "Documente",
+        "href": "/documente"
+      },
+      {
+        "label": "Revista",
+        "href": "/revista"
+      },
+      {
+        "label": "E-learning",
+        "href": "/elearning"
+      },
+      {
+        "label": "Orientare",
+        "href": "/orientare"
+      }
+    ]
+  }
+}

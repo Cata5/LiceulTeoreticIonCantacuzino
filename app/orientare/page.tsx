@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import Layout from "@/components/Layout";
 import { Card } from "@/components/ui/card";
-import { siteConfig } from "@/lib/site";
+import { getSettingsData } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Orientare",
@@ -11,6 +11,9 @@ export const metadata: Metadata = {
 };
 
 export default function OrientarePage() {
+  const settingsData = getSettingsData();
+  const siteConfig = settingsData.site;
+
   return (
     <Layout
       title="Orientare școlară"

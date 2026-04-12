@@ -7,8 +7,89 @@ import type {
   ProjectItem,
   ResultsData,
   TeacherItem,
+  SettingsData,
 } from "@/lib/types";
 import { readEntitySync } from "@/lib/server/content-store";
+
+const settingsFallback: SettingsData = {
+  site: {
+    name: "Liceul Teoretic Ion Cantacuzino",
+    description:
+      "Website oficial modern pentru prezentarea ofertei educationale, noutatilor si rezultatelor Liceului Teoretic Ion Cantacuzino.",
+    url: "https://liceulteoreticioncantacuzino.ro",
+    ogImage:
+      "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=1600&q=80",
+    contact: {
+      address: "Str. Dr. Carol Davila, nr. 1, Cartier Gavana III, Pitesti, Arges",
+      postalCode: "110286",
+      phone: "(+40 248) 282 250",
+      rds: "(40 348) 430 078",
+      email: "liceulteoreticioncantacuzino@yahoo.com",
+    },
+    social: {
+      facebook: "https://www.facebook.com/Sanitar.Ion.Cantacuzino.Pitesti/",
+      moodle: "https://liceulteoreticioncantacuzino.ro/moodlecantacuzino/",
+      orientare: "https://osp.evolearn.info/",
+      cisco: "https://www.netacad.com/",
+    },
+  },
+  navbar: {
+    logoDesktopLight: "/logo/logo_big.png",
+    logoDesktopDark: "/logo/logo_big_inv.png",
+    logoMobileLight: "/logo/logo.png",
+    logoMobileDark: "/logo/logo_inversed.png",
+    links: [
+      { title: "Acasă", href: "/" },
+      { title: "Ofertă educațională", href: "/oferta-educationala" },
+      { title: "Noutăți", href: "/noutati" },
+      { title: "Proiecte", href: "/proiecte" },
+      { title: "Profesori", href: "/profesori" },
+      { title: "Contact", href: "/contact" },
+    ],
+  },
+  footer: {
+    links: [
+      { label: "Clase", href: "/clase" },
+      { label: "Rezultate", href: "/rezultate" },
+      { label: "Extrascolare", href: "/extrascolare" },
+      { label: "Documente", href: "/documente" },
+      { label: "Revista", href: "/revista" },
+      { label: "E-learning", href: "/elearning" },
+      { label: "Orientare", href: "/orientare" },
+    ],
+  },
+};
+
+export function getSettingsData() {
+  return normalizeSettingsData(safeReadEntity<Partial<SettingsData>>("settings", settingsFallback));
+}
+
+function normalizeSettingsData(value: Partial<SettingsData>): SettingsData {
+  return {
+    site: {
+      ...settingsFallback.site,
+      ...value.site,
+      contact: {
+        ...settingsFallback.site.contact,
+        ...(value.site?.contact || {}),
+      },
+      social: {
+        ...settingsFallback.site.social,
+        ...(value.site?.social || {}),
+      },
+    },
+    navbar: {
+      ...settingsFallback.navbar,
+      ...value.navbar,
+      links: Array.isArray(value.navbar?.links) ? value.navbar.links : settingsFallback.navbar.links,
+    },
+    footer: {
+      ...settingsFallback.footer,
+      ...value.footer,
+      links: Array.isArray(value.footer?.links) ? value.footer.links : settingsFallback.footer.links,
+    },
+  };
+}
 
 function safeReadEntity<T>(
   entity: Parameters<typeof readEntitySync>[0],

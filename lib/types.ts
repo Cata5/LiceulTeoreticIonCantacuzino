@@ -96,6 +96,38 @@ export interface ResultsData {
   contestResults: ResultEntry[];
 }
 
+export interface SettingsData {
+  site: {
+    name: string;
+    description: string;
+    url: string;
+    ogImage: string;
+    contact: {
+      address: string;
+      postalCode: string;
+      phone: string;
+      rds: string;
+      email: string;
+    };
+    social: {
+      facebook: string;
+      moodle: string;
+      orientare: string;
+      cisco: string;
+    };
+  };
+  navbar: {
+    logoDesktopLight: string;
+    logoDesktopDark: string;
+    logoMobileLight: string;
+    logoMobileDark: string;
+    links: { title: string; href: string }[];
+  };
+  footer: {
+    links: { label: string; href: string }[];
+  };
+}
+
 export interface PagesData {
   home: {
     hero: {

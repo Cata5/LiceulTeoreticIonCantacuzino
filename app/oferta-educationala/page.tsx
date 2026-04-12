@@ -6,10 +6,13 @@ import Layout from "@/components/Layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPagesData } from "@/lib/content";
 
-export const metadata: Metadata = {
-  title: "Ofertă educațională",
-  description: "Descoperă programele de învățământ liceal și postliceal.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const pagesData = getPagesData();
+  return {
+    title: pagesData.ofertaEducationala.title,
+    description: pagesData.ofertaEducationala.description,
+  };
+}
 
 const options = [
   {

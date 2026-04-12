@@ -1,0 +1,38 @@
+{
+  "navbar": {
+    "logoDesktopLight": "/logo/logo_big.png",
+    "logoDesktopDark": "/logo/logo_big_inv.png",
+    "logoMobileLight": "/logo/logo.png",
+    "logoMobileDark": "/logo/logo_inversed.png",
+    "links": [
+      {
+        "title": "Acasă",
+        "href": "/"
+      },
+      {
+        "title": "Ofertă educațională",
+        "href": "/oferta-educationala"
+      },
+      {
+        "title": "Noutăți",
+        "href": "/noutati"
+      },
+      {
+        "title": "Proiecte",
+        "href": "/proiecte"
+      },
+      {
+        "title": "Profesori",
+        "href": "/profesori"
+      },
+      {
+        "title": "Contact",
+        "href": "/contact"
+      },
+      {
+        "title": "Home",
+        "href": "/asd"
+      }
+    ]
+  }
+}

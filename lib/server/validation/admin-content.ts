@@ -214,7 +214,70 @@ const pagesDataSchema = z
   })
   .strict();
 
+const settingsDataSchema = z
+  .object({
+    site: z
+      .object({
+        name: requiredString(100),
+        description: requiredString(400),
+        url: requiredString(200),
+        ogImage: requiredString(500),
+        contact: z
+          .object({
+            address: requiredString(200),
+            postalCode: boundedString(20),
+            phone: requiredString(50),
+            rds: boundedString(50),
+            email: requiredString(100),
+          })
+          .strict(),
+        social: z
+          .object({
+            facebook: boundedString(300),
+            moodle: boundedString(300),
+            orientare: boundedString(300),
+            cisco: boundedString(300),
+          })
+          .strict(),
+      })
+      .strict(),
+    navbar: z
+      .object({
+        logoDesktopLight: safeUrl,
+        logoDesktopDark: safeUrl,
+        logoMobileLight: safeUrl,
+        logoMobileDark: safeUrl,
+        links: z
+          .array(
+            z
+              .object({
+                title: requiredString(60),
+                href: requiredString(300),
+              })
+              .strict()
+          )
+          .max(20),
+      })
+      .strict(),
+    footer: z
+      .object({
+        links: z
+          .array(
+            z
+              .object({
+                label: requiredString(60),
+                href: requiredString(300),
+              })
+              .strict()
+          )
+          .max(20),
+      })
+      .strict(),
+  })
+  .strict();
+
 const entitySchemaMap: Record<AdminEntity, z.ZodTypeAny> = {
+  settings: settingsDataSchema,
   news: z.array(newsItemSchema).max(600),
   projects: z.array(projectItemSchema).max(300),
   classes: z.array(classItemSchema).max(400),

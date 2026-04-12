@@ -1,18 +1,11 @@
 import Link from "next/link";
-
-import { siteConfig } from "@/lib/site";
-
-const footerLinks = [
-  { label: "Clase", href: "/clase" },
-  { label: "Rezultate", href: "/rezultate" },
-  { label: "Extrascolare", href: "/extrascolare" },
-  { label: "Documente", href: "/documente" },
-  { label: "Revista", href: "/revista" },
-  { label: "E-learning", href: "/elearning" },
-  { label: "Orientare", href: "/orientare" },
-];
+import { getSettingsData } from "@/lib/content";
 
 export default function Footer() {
+  const settings = getSettingsData();
+  const siteConfig = settings.site;
+  const footerLinks = settings.footer.links;
+
   const schoolSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(siteConfig.name)}`;
   const mapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     siteConfig.contact.address

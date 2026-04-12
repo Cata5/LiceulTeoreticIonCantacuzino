@@ -59,8 +59,10 @@ export function AdminContentEditor({
   onFileBrowseUpload,
   isPathUploading,
 }: AdminContentEditorProps) {
+  const isCompactSettingsEditor = entity === "settings";
+
   return (
-    <Card className="p-5">
+    <Card className={isCompactSettingsEditor ? "p-4" : "p-5"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">Editor: {entityLabels[entity]}</h2>
         <div className="flex flex-wrap items-center gap-2">
@@ -76,8 +78,8 @@ export function AdminContentEditor({
       <div className="mt-4">
         {draftData !== null ? (
           Array.isArray(draftData) ? (
-            <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-              <div className="space-y-3 rounded-2xl border border-border bg-background/40 p-4">
+            <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
+              <div className="space-y-3 rounded-2xl border border-border bg-background/40 p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-base font-semibold">Galerie elemente</p>
                   <Button size="sm" variant="secondary" onClick={onAddRootItem}>
@@ -118,7 +120,7 @@ export function AdminContentEditor({
                 )}
               </div>
 
-              <div className="space-y-5 rounded-2xl border border-border bg-background/40 p-4 lg:p-6">
+              <div className="space-y-4 rounded-2xl border border-border bg-background/40 p-4 lg:p-5">
                 {selectedItemIndex !== null && draftData[selectedItemIndex] !== undefined ? (
                   <>
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -132,6 +134,7 @@ export function AdminContentEditor({
                       label={`${entityLabels[entity]} ${selectedItemIndex + 1}`}
                       value={draftData[selectedItemIndex]}
                       path={[selectedItemIndex]}
+                      entity={entity}
                       onValueChange={onValueChange}
                       onArrayAdd={onArrayAdd}
                       onArrayRemove={onArrayRemove}
@@ -147,7 +150,7 @@ export function AdminContentEditor({
               </div>
             </div>
           ) : isJsonObject(draftData) ? (
-            <div className="space-y-6">
+            <div className={isCompactSettingsEditor ? "space-y-4" : "space-y-6"}>
               <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-background/40 p-2">
                 {Object.keys(draftData).map((key) => {
                   const sectionValue = draftData[key];
@@ -174,7 +177,7 @@ export function AdminContentEditor({
                 })}
               </div>
 
-              <div className="space-y-6 rounded-2xl border border-border bg-background/40 p-5 lg:p-6">
+              <div className={isCompactSettingsEditor ? "space-y-4 rounded-2xl border border-border bg-background/40 p-4 lg:p-5" : "space-y-6 rounded-2xl border border-border bg-background/40 p-5 lg:p-6"}>
                 {selectedSectionKey ? (
                   (() => {
                     const sectionValue = draftData[selectedSectionKey];
@@ -245,6 +248,7 @@ export function AdminContentEditor({
                                     label={`${formatFieldLabel(selectedSectionKey)} ${selectedSectionItemIndex + 1}`}
                                     value={sectionValue[selectedSectionItemIndex]}
                                     path={[selectedSectionKey, selectedSectionItemIndex]}
+                                    entity={entity}
                                     onValueChange={onValueChange}
                                     onArrayAdd={onArrayAdd}
                                     onArrayRemove={onArrayRemove}
@@ -268,6 +272,7 @@ export function AdminContentEditor({
                         label={formatFieldLabel(selectedSectionKey)}
                         value={sectionValue}
                         path={[selectedSectionKey]}
+                        entity={entity}
                         onValueChange={onValueChange}
                         onArrayAdd={onArrayAdd}
                         onArrayRemove={onArrayRemove}
@@ -288,6 +293,7 @@ export function AdminContentEditor({
               label={entityLabels[entity]}
               value={draftData}
               path={[]}
+              entity={entity}
               onValueChange={onValueChange}
               onArrayAdd={onArrayAdd}
               onArrayRemove={onArrayRemove}

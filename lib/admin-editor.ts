@@ -1,4 +1,5 @@
 export const entities = [
+  "settings",
   "news",
   "projects",
   "classes",
@@ -17,6 +18,7 @@ export type JsonObject = { [key: string]: JsonValue };
 export type PathSegment = string | number;
 
 export const entityLabels: Record<AdminEntity, string> = {
+  settings: "Setări Globale",
   news: "Noutati",
   projects: "Proiecte",
   classes: "Clase",
@@ -108,8 +110,21 @@ export function isLikelyImageField(path: PathSegment[], label: string) {
   );
 }
 
-export function isLikelyPdfField(path: PathSegment[], label: string) {
+export function isLikelyPdfField(entity: AdminEntity, path: PathSegment[], label: string) {
   const key = getPathKey(path);
+
+  if (entity === "classes") {
+    return false;
+  }
+
+  if (entity === "settings" && path.includes("navbar")) {
+    return false;
+  }
+
+  if (entity === "documents" && key === "href") {
+    return true;
+  }
+
   return /(pdf|document|file|href|url)/i.test(`${key} ${label}`);
 }
 

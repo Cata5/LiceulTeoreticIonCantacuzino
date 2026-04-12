@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { getAllClasses, getAllNews, getAllProjects } from "@/lib/content";
-import { siteConfig } from "@/lib/site";
+import { getAllClasses, getAllNews, getAllProjects, getSettingsData } from "@/lib/content";      
 
 const staticRoutes = [
   "",
@@ -30,6 +29,8 @@ const staticRoutes = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
+  const settingsData = getSettingsData();
+  const siteConfig = settingsData.site;
 
   const staticEntries = staticRoutes.map((route) => ({
     url: `${siteConfig.url}${route}`,
