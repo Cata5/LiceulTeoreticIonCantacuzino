@@ -32,6 +32,7 @@ const MIME_TO_EXTENSION = {
   "image/jpeg": ".jpg",
   "image/webp": ".webp",
   "image/gif": ".gif",
+  "application/pdf": ".pdf",
 } as const;
 
 const EXTENSION_TO_MIME = new Map<string, keyof typeof MIME_TO_EXTENSION>([
@@ -40,6 +41,7 @@ const EXTENSION_TO_MIME = new Map<string, keyof typeof MIME_TO_EXTENSION>([
   [".jpeg", "image/jpeg"],
   [".webp", "image/webp"],
   [".gif", "image/gif"],
+  [".pdf", "application/pdf"],
 ]);
 
 const allowedUploadEntities = new Set<string>([...ADMIN_ENTITIES, "misc"]);
@@ -72,6 +74,16 @@ function sanitizeSegment(value: string) {
 }
 
 function hasValidMagicSignature(buffer: Buffer, mimeType: keyof typeof MIME_TO_EXTENSION) {
+  if (mimeType === "application/pdf") {
+    return (
+      buffer.length >= 4 &&
+      buffer[0] === 0x25 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x44 &&
+      buffer[3] === 0x46
+    );
+  }
+
   if (mimeType === "image/png") {
     return (
       buffer.length >= 8 &&
@@ -117,9 +129,9 @@ function isAllowedMimeType(mimeType: string): mimeType is keyof typeof MIME_TO_E
   return Object.hasOwn(MIME_TO_EXTENSION, mimeType);
 }
 
-function resolveSafeUploadDir(entitySegment: string) {
-  const baseUploadDir = path.resolve(process.cwd(), "public", "uploads");
-  const uploadDir = path.resolve(baseUploadDir, entitySegment);
+function resolveSafeUploadDir(entitySegment: string, isPdf: boolean) {
+  const baseUploadDir = path.resolve(process.cwd(), "public", isPdf ? "documents" : "uploads");
+  const uploadDir = isPdf ? baseUploadDir : path.resolve(baseUploadDir, entitySegment);
 
   if (uploadDir !== baseUploadDir && !uploadDir.startsWith(`${baseUploadDir}${path.sep}`)) {
     throw new Error("Invalid upload path");
@@ -170,7 +182,7 @@ export async function POST(request: NextRequest) {
   const mimeFromExtension = EXTENSION_TO_MIME.get(extension);
 
   if (!isAllowedMimeType(file.type)) {
-    return jsonError(400, "Unsupported image type");
+    return jsonError(400, "Unsupported upload type");
   }
 
   if (!mimeFromExtension || mimeFromExtension !== file.type) {
@@ -178,7 +190,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (file.size > MAX_IMAGE_SIZE_BYTES) {
-    return jsonError(400, "Image exceeds 5MB limit");
+    return jsonError(400, "File exceeds 5MB limit");
   }
 
   const entityRaw = formData.get("entity");
@@ -203,13 +215,14 @@ export async function POST(request: NextRequest) {
   const fileBuffer = Buffer.from(arrayBuffer);
 
   if (!hasValidMagicSignature(fileBuffer, file.type)) {
-    return jsonError(400, "File signature does not match image type");
+    return jsonError(400, "File signature does not match upload type");
   }
 
   let uploadDir: string;
+  const isPdf = file.type === "application/pdf";
 
   try {
-    uploadDir = resolveSafeUploadDir(entitySegment);
+    uploadDir = resolveSafeUploadDir(entitySegment, isPdf);
   } catch {
     return jsonError(400, "Invalid upload destination");
   }
@@ -232,7 +245,7 @@ export async function POST(request: NextRequest) {
     const response = NextResponse.json(
       {
         ok: true,
-        url: `/uploads/${entitySegment}/${fileName}`,
+        url: isPdf ? `/documents/${fileName}` : `/uploads/${entitySegment}/${fileName}`,
         size: file.size,
         mimeType: file.type,
       },

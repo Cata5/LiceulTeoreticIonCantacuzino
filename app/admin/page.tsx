@@ -416,7 +416,7 @@ export default function AdminPage() {
       try {
         const url = await uploadFileToAdminStorage(selectedFile);
         handleValueChange(path, url);
-        setStatus("Imagine urcata si completata in camp.");
+        setStatus("Fișier încărcat și completat în câmp.");
       } catch (uploadError) {
         const message =
           uploadError instanceof Error ? uploadError.message : "Eroare necunoscuta la upload.";

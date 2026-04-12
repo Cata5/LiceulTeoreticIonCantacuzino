@@ -29,12 +29,20 @@ export default function DocumentePage() {
             </div>
             <div className="flex items-center gap-3">
               <Badge variant="outline">{doc.type}</Badge>
-              <Link
-                href={doc.href}
-                className="text-sm font-semibold text-emerald-700 dark:text-emerald-300"
-              >
-                Descarcă
-              </Link>
+              {doc.href && doc.href !== "#" ? (
+                <Link
+                  href={doc.href}
+                  className="text-sm font-semibold text-emerald-700 dark:text-emerald-300"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Descarcă
+                </Link>
+              ) : (
+                <span className="text-sm font-semibold text-muted-foreground opacity-50 cursor-not-allowed">
+                  Nespecificat
+                </span>
+              )}
             </div>
           </Card>
         ))}

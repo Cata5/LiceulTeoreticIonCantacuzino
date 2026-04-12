@@ -45,7 +45,6 @@ const pagesFallback: PagesData = {
       badge: "Educație modernă în Pitești",
       title: "Liceul Teoretic Ion Cantacuzino",
       tagline: "--Ion Cantacuzino--",
-      tagline: "--Ion Cantacuzino--",
       description:
         "Fii precum o stea, avand propria ta lege si propria ta traiectorie. Descoperă oferta educațională, proiectele și noutățile comunității noastre.",
       image: "/images/liceu1_1.jpg",

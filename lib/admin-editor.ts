@@ -108,6 +108,11 @@ export function isLikelyImageField(path: PathSegment[], label: string) {
   );
 }
 
+export function isLikelyPdfField(path: PathSegment[], label: string) {
+  const key = getPathKey(path);
+  return /(pdf|document|file|href|url)/i.test(`${key} ${label}`);
+}
+
 export function collectInvalidUrlPaths(value: JsonValue, path: PathSegment[] = []): string[] {
   if (Array.isArray(value)) {
     return value.flatMap((item, index) => collectInvalidUrlPaths(item, [...path, index]));

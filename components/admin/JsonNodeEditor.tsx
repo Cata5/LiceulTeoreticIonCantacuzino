@@ -6,6 +6,7 @@ import {
   formatFieldLabel,
   isJsonObject,
   isLikelyImageField,
+  isLikelyPdfField,
   isLikelyUrlField,
   isSafeAdminUrl,
   pathToId,
@@ -158,8 +159,9 @@ export function JsonNodeEditor({
 
   if (typeof value === "string") {
     const showUrlValidation = isLikelyUrlField(path, label);
-    const showImageBrowse =
-      isLikelyImageField(path, label) && typeof onFileBrowseUpload === "function";
+    const isImage = isLikelyImageField(path, label);
+    const isPdf = isLikelyPdfField(path, label);
+    const showFileBrowse = (isImage || isPdf) && typeof onFileBrowseUpload === "function";
     const useTextarea = value.length > 60 || value.includes("\n") || showUrlValidation;
     const uploadBusy = isPathUploading ? isPathUploading(path) : false;
     const hasInvalidUrl = showUrlValidation && !isSafeAdminUrl(value);
@@ -181,14 +183,14 @@ export function JsonNodeEditor({
           />
         )}
 
-        {showImageBrowse ? (
+        {showFileBrowse ? (
           <div className="mt-3 flex flex-col gap-2 rounded-xl border border-border bg-background/50 p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Incarca imagine direct in camp
+              Incarca {isPdf ? "document PDF" : "imagine"} direct in camp
             </p>
             <Input
               type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif"
+              accept={isPdf ? "application/pdf" : "image/png,image/jpeg,image/webp,image/gif"}
               className="mt-1"
               disabled={uploadBusy}
               onChange={async (event) => {
@@ -202,7 +204,7 @@ export function JsonNodeEditor({
                 await onFileBrowseUpload(path, selectedFile);
               }}
             />
-            {uploadBusy ? <p className="text-xs text-muted-foreground">Se urca imaginea...</p> : null}
+            {uploadBusy ? <p className="text-xs text-muted-foreground">Se urca fisierul...</p> : null}
           </div>
         ) : null}
 

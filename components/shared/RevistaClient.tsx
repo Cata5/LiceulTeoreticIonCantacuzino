@@ -43,14 +43,20 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
                 >
                   Vizualizeaza
                 </Link>
-                <Link
-                  href={issue.pdfUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-sm text-muted-foreground hover:text-foreground"
-                >
-                  Deschide PDF
-                </Link>
+                {issue.pdfUrl && issue.pdfUrl !== "#" ? (
+                  <Link
+                    href={issue.pdfUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-sm text-muted-foreground hover:text-foreground"
+                  >
+                    Deschide PDF
+                  </Link>
+                ) : (
+                  <span className="text-sm text-muted-foreground opacity-50 cursor-not-allowed">
+                    Fără PDF
+                  </span>
+                )}
               </div>
             </div>
           </Card>
@@ -62,7 +68,13 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
           <h2 className="text-base font-semibold">Viewer PDF</h2>
           <p className="text-sm text-muted-foreground">{selected.title}</p>
         </div>
-        <iframe src={selected.pdfUrl} className="h-[620px] w-full" title={selected.title} />
+        {selected.pdfUrl && selected.pdfUrl !== "#" ? (
+          <iframe src={selected.pdfUrl} className="h-[620px] w-full" title={selected.title} />
+        ) : (
+          <div className="flex h-[620px] w-full items-center justify-center bg-muted/20 text-muted-foreground">
+            Nu este disponibil niciun PDF pentru această ediție.
+          </div>
+        )}
       </Card>
     </div>
   );
