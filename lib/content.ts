@@ -9,6 +9,7 @@ import type {
   TeacherItem,
   SettingsData,
 } from "@/lib/types";
+import { resolveRuntimeAssetPath } from "@/lib/asset-path";
 import { readEntitySync } from "@/lib/server/content-store";
 
 const settingsFallback: SettingsData = {
@@ -69,6 +70,7 @@ function normalizeSettingsData(value: Partial<SettingsData>): SettingsData {
     site: {
       ...settingsFallback.site,
       ...value.site,
+      ogImage: resolveRuntimeAssetPath(value.site?.ogImage ?? settingsFallback.site.ogImage),
       contact: {
         ...settingsFallback.site.contact,
         ...(value.site?.contact || {}),
@@ -81,6 +83,18 @@ function normalizeSettingsData(value: Partial<SettingsData>): SettingsData {
     navbar: {
       ...settingsFallback.navbar,
       ...value.navbar,
+      logoDesktopLight: resolveRuntimeAssetPath(
+        value.navbar?.logoDesktopLight ?? settingsFallback.navbar.logoDesktopLight
+      ),
+      logoDesktopDark: resolveRuntimeAssetPath(
+        value.navbar?.logoDesktopDark ?? settingsFallback.navbar.logoDesktopDark
+      ),
+      logoMobileLight: resolveRuntimeAssetPath(
+        value.navbar?.logoMobileLight ?? settingsFallback.navbar.logoMobileLight
+      ),
+      logoMobileDark: resolveRuntimeAssetPath(
+        value.navbar?.logoMobileDark ?? settingsFallback.navbar.logoMobileDark
+      ),
       links: Array.isArray(value.navbar?.links) ? value.navbar.links : settingsFallback.navbar.links,
     },
     footer: {
@@ -105,7 +119,12 @@ function safeReadEntity<T>(
 
 function getSortedNews() {
   const allNews = safeReadEntity<NewsArticle[]>("news", []);
-  return [...allNews].sort((a, b) => +new Date(b.date) - +new Date(a.date));
+  return [...allNews]
+    .map((item) => ({
+      ...item,
+      image: resolveRuntimeAssetPath(item.image),
+    }))
+    .sort((a, b) => +new Date(b.date) - +new Date(a.date));
 }
 
 const documentsFallback: DocumentsData = {
@@ -135,8 +154,6 @@ const pagesFallback: PagesData = {
       title: "Despre noi",
       subtitle:
         "Exploreaza rapid cele mai importante sectiuni despre liceu, activitati si resurse pentru elevi si parinti.",
-      image: "/images/nurse1_1.jpg",
-      alt: "Elevi și activități din liceu",
     },
     stats: [
       {
@@ -235,7 +252,10 @@ export function getFilteredNews({
 }
 
 export function getAllProjects() {
-  return safeReadEntity<ProjectItem[]>("projects", []);
+  return safeReadEntity<ProjectItem[]>("projects", []).map((item) => ({
+    ...item,
+    image: resolveRuntimeAssetPath(item.image),
+  }));
 }
 
 export function getProjectBySlug(slug: string) {
@@ -251,15 +271,34 @@ export function getClassBySlug(slug: string) {
 }
 
 export function getAllTeachers() {
-  return safeReadEntity<TeacherItem[]>("teachers", []);
+  return safeReadEntity<TeacherItem[]>("teachers", []).map((item) => ({
+    ...item,
+    image: item.image ? resolveRuntimeAssetPath(item.image) : item.image,
+  }));
 }
 
 export function getAllGallery() {
-  return safeReadEntity<GalleryItem[]>("gallery", []);
+  return safeReadEntity<GalleryItem[]>("gallery", []).map((item) => ({
+    ...item,
+    image: resolveRuntimeAssetPath(item.image),
+  }));
 }
 
 export function getDocumentsData() {
-  return safeReadEntity<DocumentsData>("documents", documentsFallback);
+  const data = safeReadEntity<DocumentsData>("documents", documentsFallback);
+
+  return {
+    ...data,
+    documents: data.documents.map((item) => ({
+      ...item,
+      href: resolveRuntimeAssetPath(item.href),
+    })),
+    magazineIssues: data.magazineIssues.map((item) => ({
+      ...item,
+      pdfUrl: resolveRuntimeAssetPath(item.pdfUrl),
+      cover: resolveRuntimeAssetPath(item.cover),
+    })),
+  };
 }
 
 export function getDocuments() {
@@ -291,5 +330,24 @@ export function getContestResults() {
 }
 
 export function getPagesData() {
-  return safeReadEntity<PagesData>("pages", pagesFallback);
+  const data = safeReadEntity<PagesData>("pages", pagesFallback);
+
+  return {
+    ...data,
+    home: {
+      ...data.home,
+      hero: {
+        ...data.home.hero,
+        image: resolveRuntimeAssetPath(data.home.hero.image),
+      },
+    },
+    contact: {
+      ...data.contact,
+      image: resolveRuntimeAssetPath(data.contact.image),
+    },
+    ofertaEducationala: {
+      ...data.ofertaEducationala,
+      image: resolveRuntimeAssetPath(data.ofertaEducationala.image),
+    },
+  };
 }

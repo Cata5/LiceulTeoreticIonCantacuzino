@@ -65,13 +65,19 @@ export function AdminContentEditor({
     <Card className={isCompactSettingsEditor ? "p-4" : "p-5"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">Editor: {entityLabels[entity]}</h2>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="secondary" onClick={onReload} disabled={isLoading}>
-            Reincarca
-          </Button>
-          <Button onClick={onSave} disabled={isLoading || isSaving || !dirty}>
-            {isSaving ? "Se salveaza..." : "Salveaza"}
-          </Button>
+        <div className="flex flex-col items-start gap-1 sm:items-end">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" onClick={onReload} disabled={isLoading}>
+              Reincarca
+            </Button>
+            <Button onClick={onSave} disabled={isLoading || isSaving || !dirty}>
+              {isSaving ? "Se salveaza..." : "Salveaza"}
+            </Button>
+          </div>
+          {status ? (
+            <p className="text-sm text-emerald-600 dark:text-emerald-300">{status}</p>
+          ) : null}
+          {error ? <p className="text-sm text-red-600 dark:text-red-300">{error}</p> : null}
         </div>
       </div>
 
@@ -104,8 +110,6 @@ export function AdminContentEditor({
         />
       </div>
 
-      {status ? <p className="mt-3 text-sm text-emerald-600 dark:text-emerald-300">{status}</p> : null}
-      {error ? <p className="mt-3 text-sm text-red-600 dark:text-red-300">{error}</p> : null}
     </Card>
   );
 }

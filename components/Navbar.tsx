@@ -15,10 +15,9 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { resolveRuntimeAssetPath } from "@/lib/asset-path";
 import { cn } from "@/lib/utils";
 import type { SettingsData } from "@/lib/types";
-
-const publicBasePath = process.env.__NEXT_ROUTER_BASEPATH ?? "";
 
 interface NavbarProps {
   data: SettingsData["navbar"];
@@ -36,7 +35,7 @@ export default function Navbar({ data }: NavbarProps) {
             <span className="hidden items-center sm:inline-flex">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`${publicBasePath}${data.logoDesktopLight}`}
+                src={resolveRuntimeAssetPath(data.logoDesktopLight)}
                 alt="Liceul Teoretic Ion Cantacuzino"
                 width={210}
                 height={40}
@@ -44,7 +43,7 @@ export default function Navbar({ data }: NavbarProps) {
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`${publicBasePath}${data.logoDesktopDark}`}
+                src={resolveRuntimeAssetPath(data.logoDesktopDark)}
                 alt=""
                 aria-hidden="true"
                 width={210}
@@ -55,7 +54,7 @@ export default function Navbar({ data }: NavbarProps) {
             <span className="inline-flex items-center sm:hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`${publicBasePath}${data.logoMobileLight}`}
+                src={resolveRuntimeAssetPath(data.logoMobileLight)}
                 alt="Liceul Teoretic Ion Cantacuzino"
                 width={170}
                 height={34}
@@ -63,7 +62,7 @@ export default function Navbar({ data }: NavbarProps) {
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`${publicBasePath}${data.logoMobileDark}`}
+                src={resolveRuntimeAssetPath(data.logoMobileDark)}
                 alt=""
                 aria-hidden="true"
                 width={170}

@@ -141,8 +141,6 @@ export interface PagesData {
     aboutOverview: {
       title: string;
       subtitle: string;
-      image: string;
-      alt: string;
     };
     stats: {
       id: string;

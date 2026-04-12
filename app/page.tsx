@@ -29,8 +29,6 @@ export default function HomePage() {
         <AboutOverview
           title={pagesData.home.aboutOverview.title}
           subtitle={pagesData.home.aboutOverview.subtitle}
-          image={pagesData.home.aboutOverview.image}
-          alt={pagesData.home.aboutOverview.alt}
         />
       </SectionWrapper>
 

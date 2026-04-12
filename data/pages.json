@@ -5,14 +5,12 @@
       "title": "Liceul Teoretic Ion Cantacuzino",
       "tagline": "--Ion Cantacuzino--",
       "description": "Fii precum o stea, avand propria ta lege si propria ta traiectorie. Descoperă oferta educațională, proiectele și noutățile comunității noastre.",
-      "image": "/images/liceu1_1.jpg",
+      "image": "/LiceulTeoreticIonCantacuzino/images/liceu1_1.jpg",
       "alt": "Clădirea Liceului Teoretic Ion Cantacuzino"
     },
     "aboutOverview": {
       "title": "Despre noi",
-      "subtitle": "Exploreaza rapid cele mai importante sectiuni despre liceu, activitati si resurse pentru elevi si parinti.",
-      "image": "/images/nurse1_1.jpg",
-      "alt": "Elevi și activități din liceu"
+      "subtitle": "Exploreaza rapid cele mai importante sectiuni despre liceu, activitati si resurse pentru elevi si parinti."
     },
     "stats": [
       {

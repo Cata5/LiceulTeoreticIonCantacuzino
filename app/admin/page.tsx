@@ -12,6 +12,10 @@ import {
   type PathSegment,
   buildTemplate,
   collectInvalidUrlPaths,
+  entities,
+  formatFieldLabel,
+  isLikelyImageField,
+  isLikelyUrlField,
   isJsonObject,
   isJsonValue,
   pathToId,
@@ -19,6 +23,11 @@ import {
 } from "@/lib/admin-editor";
 
 export const runtime = "nodejs";
+const ADMIN_ENTITY_STORAGE_KEY = "admin:selectedEntity";
+
+function isKnownAdminEntity(value: string | null): value is AdminEntity {
+  return typeof value === "string" && entities.includes(value as AdminEntity);
+}
 
 function getCookieValue(name: string) {
   const escapedName = name.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
@@ -31,8 +40,104 @@ function getCookieValue(name: string) {
   return decodeURIComponent(match[1]);
 }
 
+function getEmptyStringFallback(path: PathSegment[]) {
+  const lastSegment = path[path.length - 1];
+  const key = typeof lastSegment === "string" ? lastSegment.toLowerCase() : "";
+  const label = typeof lastSegment === "string" ? formatFieldLabel(lastSegment) : "Field";
+
+  if (key === "id") {
+    return "auto_id";
+  }
+
+  if (key === "slug") {
+    return "auto-slug";
+  }
+
+  if (key === "date") {
+    return "2000-01-01";
+  }
+
+  if (key === "category") {
+    return "Anunturi";
+  }
+
+  if (isLikelyImageField(path, label)) {
+    return "/images/transparent.svg";
+  }
+
+  if (isLikelyUrlField(path, label)) {
+    return "#";
+  }
+
+  // Zero-width char keeps schema non-empty but remains visually neutral.
+  return "\u200B";
+}
+
+function normalizeEmptyStringsForSave(
+  value: JsonValue,
+  previousValue: JsonValue | undefined,
+  path: PathSegment[] = []
+): JsonValue {
+  if (typeof value === "string") {
+    if (value.trim().length > 0) {
+      return value;
+    }
+
+    const lastSegment = path[path.length - 1];
+    const fieldLabel = typeof lastSegment === "string" ? formatFieldLabel(lastSegment) : "Field";
+    const isImageField = isLikelyImageField(path, fieldLabel);
+
+    // Explicitly keep image removals by avoiding old-value restoration for cleared image fields.
+    if (isImageField) {
+      return getEmptyStringFallback(path);
+    }
+
+    if (typeof previousValue === "string" && previousValue.trim().length > 0) {
+      return previousValue;
+    }
+
+    return getEmptyStringFallback(path);
+  }
+
+  if (Array.isArray(value)) {
+    const previousArray = Array.isArray(previousValue) ? previousValue : [];
+
+    return value.map((item, index) =>
+      normalizeEmptyStringsForSave(item, previousArray[index], [...path, index])
+    );
+  }
+
+  if (isJsonObject(value)) {
+    const previousObject = isJsonObject(previousValue) ? previousValue : {};
+    const result: Record<string, JsonValue> = {};
+
+    for (const [key, nestedValue] of Object.entries(value)) {
+      result[key] = normalizeEmptyStringsForSave(
+        nestedValue,
+        previousObject[key],
+        [...path, key]
+      );
+    }
+
+    return result;
+  }
+
+  return value;
+}
+
 export default function AdminPage() {
-  const [entity, setEntity] = useState<AdminEntity>("news");
+  const [entity, setEntity] = useState<AdminEntity>(() => {
+    if (typeof window === "undefined") {
+      return "news";
+    }
+
+    try {
+      const storedEntity = window.localStorage.getItem(ADMIN_ENTITY_STORAGE_KEY);
+      return isKnownAdminEntity(storedEntity) ? storedEntity : "news";
+    } catch {
+      return "news";
+    }
+  });
   const [draftData, setDraftData] = useState<JsonValue | null>(null);
 
   const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
@@ -122,6 +227,14 @@ export default function AdminPage() {
   useEffect(() => {
     loadEntity(entity);
   }, [entity, loadEntity]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(ADMIN_ENTITY_STORAGE_KEY, entity);
+    } catch {
+      // Ignore storage failures (private mode, disabled storage, etc.).
+    }
+  }, [entity]);
 
   useEffect(() => {
     if (!Array.isArray(draftData)) {
@@ -321,7 +434,21 @@ export default function AdminPage() {
       return;
     }
 
-    const invalidUrlPaths = collectInvalidUrlPaths(draftData);
+    let previousData: JsonValue | undefined;
+
+    try {
+      if (savedDataSnapshot) {
+        const parsed = JSON.parse(savedDataSnapshot);
+        if (isJsonValue(parsed)) {
+          previousData = parsed;
+        }
+      }
+    } catch {
+      previousData = undefined;
+    }
+
+    const normalizedDraftData = normalizeEmptyStringsForSave(draftData, previousData);
+    const invalidUrlPaths = collectInvalidUrlPaths(normalizedDraftData);
 
     if (invalidUrlPaths.length > 0) {
       setError(`Exista link-uri invalide: ${invalidUrlPaths.slice(0, 3).join(", ")}`);
@@ -345,7 +472,7 @@ export default function AdminPage() {
         },
         body: JSON.stringify({
           entity,
-          data: draftData,
+          data: normalizedDraftData,
         }),
       });
 
@@ -360,7 +487,8 @@ export default function AdminPage() {
         throw new Error(payload.error ?? "Nu am putut salva modificarile.");
       }
 
-      setSavedDataSnapshot(JSON.stringify(draftData));
+      setDraftData(normalizedDraftData);
+      setSavedDataSnapshot(JSON.stringify(normalizedDraftData));
       setStatus("Modificarile au fost salvate.");
     } catch (saveError) {
       const message = saveError instanceof Error ? saveError.message : "Eroare necunoscuta la salvare.";

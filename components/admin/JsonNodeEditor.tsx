@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { resolveRuntimeAssetPath } from "@/lib/asset-path";
 import {
   formatFieldLabel,
   isJsonObject,
@@ -14,8 +15,6 @@ import {
   type JsonValue,
   type PathSegment,
 } from "@/lib/admin-editor";
-
-const publicBasePath = process.env.__NEXT_ROUTER_BASEPATH ?? "";
 
 export interface JsonNodeEditorProps {
   label: string;
@@ -185,7 +184,7 @@ export function JsonNodeEditor({
     const useTextarea = (value.length > 60 || value.includes("\n") || (showUrlValidation && !isSettingsNavbarLinksField));
     const uploadBusy = isPathUploading ? isPathUploading(path) : false;
     const hasInvalidUrl = showUrlValidation && !isSafeAdminUrl(value);
-    const previewSrc = value.startsWith("/") ? `${publicBasePath}${value}` : value;
+    const previewSrc = resolveRuntimeAssetPath(value);
     const showImagePreview = isImage && value.trim().length > 0;
 
     return (

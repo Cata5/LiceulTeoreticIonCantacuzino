@@ -178,8 +178,6 @@ const pagesDataSchema = z
           .object({
             title: requiredString(220),
             subtitle: requiredString(2000),
-            image: safeUrl,
-            alt: requiredString(220),
           })
           .strict(),
         stats: z
