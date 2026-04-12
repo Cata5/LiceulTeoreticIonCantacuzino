@@ -41,7 +41,6 @@ export function JsonNodeEditor({
   isPathUploading,
 }: JsonNodeEditorProps) {
   const isSettingsNavbarField = entity === "settings" && path.includes("navbar");
-  const isSettingsNavbarLinksArray = isSettingsNavbarField && path[path.length - 1] === "links";
 
   if (Array.isArray(value)) {
     return (
