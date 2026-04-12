@@ -1,20 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
 import { resolveRuntimeAssetPath } from "@/lib/asset-path";
 import { cn } from "@/lib/utils";
 import type { SettingsData } from "@/lib/types";
@@ -26,9 +19,41 @@ interface NavbarProps {
 export default function Navbar({ data }: NavbarProps) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Close menu when clicking outside or scrolling
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+
+    function handleScroll() {
+      setIsOpen(false);
+    }
+
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      window.addEventListener("scroll", handleScroll, { passive: true });
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [isOpen]);
+
+  // Close menu when route changes
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsOpen(false);
+  }, [pathname]);
 
   return (
-    <header className="fixed left-1/2 top-3 z-50 w-[calc(100%-1rem)] max-w-6xl -translate-x-1/2 rounded-3xl border border-white/15 bg-background/60 shadow-[0_12px_35px_rgba(15,23,42,0.12)] backdrop-blur-2xl supports-[backdrop-filter]:bg-background/60 dark:border-white/10 dark:bg-background/50 sm:w-[calc(100%-2rem)] lg:top-4">
+    <header 
+      ref={menuRef}
+      className="fixed left-1/2 top-3 z-50 w-[calc(100%-1rem)] max-w-6xl -translate-x-1/2 rounded-3xl border border-white/15 bg-background/60 shadow-[0_12px_35px_rgba(15,23,42,0.12)] backdrop-blur-2xl supports-[backdrop-filter]:bg-background/60 dark:border-white/10 dark:bg-background/50 sm:w-[calc(100%-2rem)] lg:top-4"
+    >
       <div className="mx-auto flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="inline-flex items-center" aria-label="Liceul Teoretic Ion Cantacuzino">
           <span className="inline-flex items-center">
@@ -95,43 +120,64 @@ export default function Navbar({ data }: NavbarProps) {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Sheet open={isOpen} onOpenChange={setIsOpen}>
-            <SheetTrigger asChild className="lg:hidden">
-              <Button variant="secondary" size="icon" aria-label="Meniu mobil">
-                <Menu className="size-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent>
-              <SheetHeader>
-                <SheetTitle>Navigation</SheetTitle>
-                <SheetDescription>Acceseaza rapid toate sectiunile website-ului.</SheetDescription>
-              </SheetHeader>
-              <div className="mt-8 flex flex-col gap-1">
-                {data.links.map((item) => {
-                  const active =
-                    item.href === "/"
-                      ? pathname === item.href
-                      : pathname.startsWith(item.href);
+          <Button
+            variant="secondary"
+            size="icon"
+            aria-label={isOpen ? "Inchide Meniu" : "Meniu mobil"}
+            className="lg:hidden"
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            {isOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          </Button>
+        </div>
+      </div>
 
-                  return (
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="overflow-hidden border-t border-border/10 bg-background/5 lg:hidden"
+          >
+            <nav className="flex flex-col gap-1 px-4 pb-6 pt-4 sm:px-6">
+              {data.links.map((item, i) => {
+                const active =
+                  item.href === "/"
+                    ? pathname === item.href
+                    : pathname.startsWith(item.href);
+
+                return (
+                  <motion.div
+                    key={item.href}
+                    initial={{ opacity: 0, x: -15 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 15 }}
+                    transition={{ delay: i * 0.05, duration: 0.2 }}
+                  >
                     <Link
-                      key={item.href}
                       href={item.href}
                       onClick={() => setIsOpen(false)}
                       className={cn(
-                        "rounded-2xl px-4 py-3 text-sm font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground",
-                        active && "bg-accent text-foreground"
+                        "group relative flex items-center rounded-2xl px-5 py-3.5 text-base font-medium transition-all",
+                        active
+                          ? "bg-primary/10 text-primary"
+                          : "text-muted-foreground hover:bg-accent hover:text-foreground"
                       )}
                     >
                       {item.title}
+                      {active && (
+                        <span className="absolute left-0 top-1/2 h-1/2 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+                      )}
                     </Link>
-                  );
-                })}
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
-      </div>
+                  </motion.div>
+                );
+              })}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
