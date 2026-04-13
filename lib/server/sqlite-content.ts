@@ -1,0 +1,1400 @@
+import Database from "better-sqlite3";
+
+import type {
+  ClassItem,
+  DocumentsData,
+  GalleryItem,
+  NewsArticle,
+  PagesData,
+  ProjectItem,
+  ResultEntry,
+  ResultsData,
+  SettingsData,
+  TeacherItem,
+  TimetableRow,
+} from "@/lib/types";
+
+export const ADMIN_ENTITIES = [
+  "settings",
+  "news",
+  "projects",
+  "classes",
+  "teachers",
+  "gallery",
+  "documents",
+  "results",
+  "pages",
+] as const;
+
+export type AdminEntity = (typeof ADMIN_ENTITIES)[number];
+
+const EMPTY_DOCUMENTS_DATA: DocumentsData = {
+  documents: [],
+  magazineIssues: [],
+  scheduleBlocks: [],
+  schedulePdfUrl: "#",
+  timetableRows: [],
+};
+
+const EMPTY_RESULTS_DATA: ResultsData = {
+  bacResults: [],
+  admitereResults: [],
+  contestResults: [],
+};
+
+const EMPTY_PAGES_DATA: PagesData = {
+  home: {
+    hero: {
+      badge: "",
+      title: "",
+      tagline: "",
+      description: "",
+      image: "",
+      alt: "",
+    },
+    aboutOverview: {
+      title: "",
+      subtitle: "",
+    },
+    stats: [],
+  },
+  contact: {
+    title: "",
+    description: "",
+    image: "",
+    alt: "",
+  },
+  ofertaEducationala: {
+    title: "",
+    description: "",
+    image: "",
+    alt: "",
+  },
+};
+
+const statementCache = new Map<string, Database.Statement>();
+
+function prepare(db: Database.Database, key: string, sql: string) {
+  const cached = statementCache.get(key);
+
+  if (cached) {
+    return cached;
+  }
+
+  const next = db.prepare(sql);
+  statementCache.set(key, next);
+  return next;
+}
+
+function toObject(value: unknown): Record<string, unknown> {
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    return value as Record<string, unknown>;
+  }
+
+  return {};
+}
+
+function toArray<T>(value: unknown): T[] {
+  return Array.isArray(value) ? (value as T[]) : [];
+}
+
+function toString(value: unknown, fallback = "") {
+  return typeof value === "string" ? value : fallback;
+}
+
+function toOptionalString(value: unknown) {
+  if (typeof value !== "string") {
+    return undefined;
+  }
+
+  return value;
+}
+
+function toInteger(value: unknown, fallback = 0) {
+  const numericValue = typeof value === "number" ? value : Number(value);
+
+  if (!Number.isFinite(numericValue)) {
+    return fallback;
+  }
+
+  return Math.trunc(numericValue);
+}
+
+function parseJson<T>(raw: string, fallback: T) {
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function parseStringArray(raw: string) {
+  return parseJson<unknown[]>(raw, []).filter((item): item is string => typeof item === "string");
+}
+
+function parseNavbarLinks(raw: string): SettingsData["navbar"]["links"] {
+  return parseJson<unknown[]>(raw, [])
+    .map((item) => {
+      const source = toObject(item);
+      return {
+        title: toString(source.title),
+        href: toString(source.href),
+      };
+    })
+    .filter((item) => item.title.length > 0 || item.href.length > 0);
+}
+
+function parseFooterLinks(raw: string): SettingsData["footer"]["links"] {
+  return parseJson<unknown[]>(raw, [])
+    .map((item) => {
+      const source = toObject(item);
+      return {
+        label: toString(source.label),
+        href: toString(source.href),
+      };
+    })
+    .filter((item) => item.label.length > 0 || item.href.length > 0);
+}
+
+function parseHomeStats(raw: string): PagesData["home"]["stats"] {
+  return parseJson<unknown[]>(raw, [])
+    .map((item) => {
+      const source = toObject(item);
+      return {
+        id: toString(source.id),
+        label: toString(source.label),
+        value: toString(source.value),
+      };
+    })
+    .filter((item) => item.id.length > 0 || item.label.length > 0 || item.value.length > 0);
+}
+
+type SettingsRow = {
+  site_name: string;
+  site_description: string;
+  site_url: string;
+  site_og_image: string;
+  contact_address: string;
+  contact_postal_code: string;
+  contact_phone: string;
+  contact_rds: string;
+  contact_email: string;
+  social_facebook: string;
+  social_moodle: string;
+  social_orientare: string;
+  social_cisco: string;
+  logo_desktop_light: string;
+  logo_desktop_dark: string;
+  logo_mobile_light: string;
+  logo_mobile_dark: string;
+  navbar_links_json: string;
+  footer_links_json: string;
+};
+
+function readSettings(db: Database.Database): Partial<SettingsData> {
+  const row = prepare(
+    db,
+    "settings:select",
+    `
+      SELECT
+        site_name,
+        site_description,
+        site_url,
+        site_og_image,
+        contact_address,
+        contact_postal_code,
+        contact_phone,
+        contact_rds,
+        contact_email,
+        social_facebook,
+        social_moodle,
+        social_orientare,
+        social_cisco,
+        logo_desktop_light,
+        logo_desktop_dark,
+        logo_mobile_light,
+        logo_mobile_dark,
+        navbar_links_json,
+        footer_links_json
+      FROM settings
+      WHERE id = 1
+    `
+  ).get() as SettingsRow | undefined;
+
+  if (!row) {
+    return {};
+  }
+
+  return {
+    site: {
+      name: row.site_name,
+      description: row.site_description,
+      url: row.site_url,
+      ogImage: row.site_og_image,
+      contact: {
+        address: row.contact_address,
+        postalCode: row.contact_postal_code,
+        phone: row.contact_phone,
+        rds: row.contact_rds,
+        email: row.contact_email,
+      },
+      social: {
+        facebook: row.social_facebook,
+        moodle: row.social_moodle,
+        orientare: row.social_orientare,
+        cisco: row.social_cisco,
+      },
+    },
+    navbar: {
+      logoDesktopLight: row.logo_desktop_light,
+      logoDesktopDark: row.logo_desktop_dark,
+      logoMobileLight: row.logo_mobile_light,
+      logoMobileDark: row.logo_mobile_dark,
+      links: parseNavbarLinks(row.navbar_links_json),
+    },
+    footer: {
+      links: parseFooterLinks(row.footer_links_json),
+    },
+  };
+}
+
+function writeSettings(db: Database.Database, data: unknown) {
+  const source = toObject(data);
+  const site = toObject(source.site);
+  const siteContact = toObject(site.contact);
+  const siteSocial = toObject(site.social);
+  const navbar = toObject(source.navbar);
+  const footer = toObject(source.footer);
+
+  const navbarLinks = toArray<unknown>(navbar.links).map((item) => {
+    const value = toObject(item);
+    return {
+      title: toString(value.title),
+      href: toString(value.href),
+    };
+  });
+
+  const footerLinks = toArray<unknown>(footer.links).map((item) => {
+    const value = toObject(item);
+    return {
+      label: toString(value.label),
+      href: toString(value.href),
+    };
+  });
+
+  prepare(
+    db,
+    "settings:upsert",
+    `
+      INSERT INTO settings (
+        id,
+        site_name,
+        site_description,
+        site_url,
+        site_og_image,
+        contact_address,
+        contact_postal_code,
+        contact_phone,
+        contact_rds,
+        contact_email,
+        social_facebook,
+        social_moodle,
+        social_orientare,
+        social_cisco,
+        logo_desktop_light,
+        logo_desktop_dark,
+        logo_mobile_light,
+        logo_mobile_dark,
+        navbar_links_json,
+        footer_links_json
+      )
+      VALUES (
+        1,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?
+      )
+      ON CONFLICT(id) DO UPDATE SET
+        site_name = excluded.site_name,
+        site_description = excluded.site_description,
+        site_url = excluded.site_url,
+        site_og_image = excluded.site_og_image,
+        contact_address = excluded.contact_address,
+        contact_postal_code = excluded.contact_postal_code,
+        contact_phone = excluded.contact_phone,
+        contact_rds = excluded.contact_rds,
+        contact_email = excluded.contact_email,
+        social_facebook = excluded.social_facebook,
+        social_moodle = excluded.social_moodle,
+        social_orientare = excluded.social_orientare,
+        social_cisco = excluded.social_cisco,
+        logo_desktop_light = excluded.logo_desktop_light,
+        logo_desktop_dark = excluded.logo_desktop_dark,
+        logo_mobile_light = excluded.logo_mobile_light,
+        logo_mobile_dark = excluded.logo_mobile_dark,
+        navbar_links_json = excluded.navbar_links_json,
+        footer_links_json = excluded.footer_links_json
+    `
+  ).run(
+    toString(site.name),
+    toString(site.description),
+    toString(site.url),
+    toString(site.ogImage),
+    toString(siteContact.address),
+    toString(siteContact.postalCode),
+    toString(siteContact.phone),
+    toString(siteContact.rds),
+    toString(siteContact.email),
+    toString(siteSocial.facebook),
+    toString(siteSocial.moodle),
+    toString(siteSocial.orientare),
+    toString(siteSocial.cisco),
+    toString(navbar.logoDesktopLight),
+    toString(navbar.logoDesktopDark),
+    toString(navbar.logoMobileLight),
+    toString(navbar.logoMobileDark),
+    JSON.stringify(navbarLinks),
+    JSON.stringify(footerLinks)
+  );
+}
+
+type NewsRow = {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  content_json: string;
+  date: string;
+  category: string;
+  image: string;
+  source_url: string;
+};
+
+function readNews(db: Database.Database): NewsArticle[] {
+  const rows = prepare(
+    db,
+    "news:select-all",
+    `
+      SELECT
+        id,
+        slug,
+        title,
+        excerpt,
+        content_json,
+        date,
+        category,
+        image,
+        source_url
+      FROM news
+      ORDER BY sort_order ASC
+    `
+  ).all() as NewsRow[];
+
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    excerpt: row.excerpt,
+    content: parseStringArray(row.content_json),
+    date: row.date,
+    category: row.category as NewsArticle["category"],
+    image: row.image,
+    sourceUrl: row.source_url,
+  }));
+}
+
+function writeNews(db: Database.Database, data: unknown) {
+  const rows = toArray<unknown>(data);
+
+  const deleteStatement = prepare(db, "news:delete-all", "DELETE FROM news");
+  const insertStatement = prepare(
+    db,
+    "news:insert",
+    `
+      INSERT INTO news (
+        id,
+        slug,
+        title,
+        excerpt,
+        content_json,
+        date,
+        category,
+        image,
+        source_url,
+        sort_order
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `
+  );
+
+  const transaction = db.transaction((items: unknown[]) => {
+    deleteStatement.run();
+
+    items.forEach((item, index) => {
+      const value = toObject(item);
+      const content = toArray<unknown>(value.content)
+        .map((entry) => toString(entry))
+        .filter((entry) => entry.length > 0);
+
+      insertStatement.run(
+        toString(value.id),
+        toString(value.slug),
+        toString(value.title),
+        toString(value.excerpt),
+        JSON.stringify(content),
+        toString(value.date),
+        toString(value.category),
+        toString(value.image),
+        toString(value.sourceUrl),
+        index
+      );
+    });
+  });
+
+  transaction(rows);
+}
+
+type ProjectRow = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  description_json: string;
+  image: string;
+  tags_json: string;
+  period: string;
+};
+
+function readProjects(db: Database.Database): ProjectItem[] {
+  const rows = prepare(
+    db,
+    "projects:select-all",
+    `
+      SELECT
+        id,
+        slug,
+        title,
+        summary,
+        description_json,
+        image,
+        tags_json,
+        period
+      FROM projects
+      ORDER BY sort_order ASC
+    `
+  ).all() as ProjectRow[];
+
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    summary: row.summary,
+    description: parseStringArray(row.description_json),
+    image: row.image,
+    tags: parseStringArray(row.tags_json),
+    period: row.period,
+  }));
+}
+
+function writeProjects(db: Database.Database, data: unknown) {
+  const rows = toArray<unknown>(data);
+
+  const deleteStatement = prepare(db, "projects:delete-all", "DELETE FROM projects");
+  const insertStatement = prepare(
+    db,
+    "projects:insert",
+    `
+      INSERT INTO projects (
+        id,
+        slug,
+        title,
+        summary,
+        description_json,
+        image,
+        tags_json,
+        period,
+        sort_order
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `
+  );
+
+  const transaction = db.transaction((items: unknown[]) => {
+    deleteStatement.run();
+
+    items.forEach((item, index) => {
+      const value = toObject(item);
+      const description = toArray<unknown>(value.description)
+        .map((entry) => toString(entry))
+        .filter((entry) => entry.length > 0);
+      const tags = toArray<unknown>(value.tags)
+        .map((entry) => toString(entry))
+        .filter((entry) => entry.length > 0);
+
+      insertStatement.run(
+        toString(value.id),
+        toString(value.slug),
+        toString(value.title),
+        toString(value.summary),
+        JSON.stringify(description),
+        toString(value.image),
+        JSON.stringify(tags),
+        toString(value.period),
+        index
+      );
+    });
+  });
+
+  transaction(rows);
+}
+
+function readClasses(db: Database.Database): ClassItem[] {
+  return prepare(
+    db,
+    "classes:select-all",
+    `
+      SELECT id, slug, name, grade, profile, specialization, teacher, room, students
+      FROM classes
+      ORDER BY sort_order ASC
+    `
+  ).all() as ClassItem[];
+}
+
+function writeClasses(db: Database.Database, data: unknown) {
+  const rows = toArray<unknown>(data);
+
+  const deleteStatement = prepare(db, "classes:delete-all", "DELETE FROM classes");
+  const insertStatement = prepare(
+    db,
+    "classes:insert",
+    `
+      INSERT INTO classes (
+        id,
+        slug,
+        name,
+        grade,
+        profile,
+        specialization,
+        teacher,
+        room,
+        students,
+        sort_order
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `
+  );
+
+  const transaction = db.transaction((items: unknown[]) => {
+    deleteStatement.run();
+
+    items.forEach((item, index) => {
+      const value = toObject(item);
+
+      insertStatement.run(
+        toString(value.id),
+        toString(value.slug),
+        toString(value.name),
+        toString(value.grade),
+        toString(value.profile),
+        toString(value.specialization),
+        toString(value.teacher),
+        toString(value.room),
+        toInteger(value.students),
+        index
+      );
+    });
+  });
+
+  transaction(rows);
+}
+
+function readTeachers(db: Database.Database): TeacherItem[] {
+  return prepare(
+    db,
+    "teachers:select-all",
+    `
+      SELECT id, name, subject, role, email, image
+      FROM teachers
+      ORDER BY sort_order ASC
+    `
+  ).all() as TeacherItem[];
+}
+
+function writeTeachers(db: Database.Database, data: unknown) {
+  const rows = toArray<unknown>(data);
+
+  const deleteStatement = prepare(db, "teachers:delete-all", "DELETE FROM teachers");
+  const insertStatement = prepare(
+    db,
+    "teachers:insert",
+    `
+      INSERT INTO teachers (
+        id,
+        name,
+        subject,
+        role,
+        email,
+        image,
+        sort_order
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `
+  );
+
+  const transaction = db.transaction((items: unknown[]) => {
+    deleteStatement.run();
+
+    items.forEach((item, index) => {
+      const value = toObject(item);
+
+      insertStatement.run(
+        toString(value.id),
+        toString(value.name),
+        toString(value.subject),
+        toOptionalString(value.role) ?? null,
+        toOptionalString(value.email) ?? null,
+        toOptionalString(value.image) ?? null,
+        index
+      );
+    });
+  });
+
+  transaction(rows);
+}
+
+function readGallery(db: Database.Database): GalleryItem[] {
+  return prepare(
+    db,
+    "gallery:select-all",
+    `
+      SELECT id, title, image, category
+      FROM gallery
+      ORDER BY sort_order ASC
+    `
+  ).all() as GalleryItem[];
+}
+
+function writeGallery(db: Database.Database, data: unknown) {
+  const rows = toArray<unknown>(data);
+
+  const deleteStatement = prepare(db, "gallery:delete-all", "DELETE FROM gallery");
+  const insertStatement = prepare(
+    db,
+    "gallery:insert",
+    `
+      INSERT INTO gallery (
+        id,
+        title,
+        image,
+        category,
+        sort_order
+      )
+      VALUES (?, ?, ?, ?, ?)
+    `
+  );
+
+  const transaction = db.transaction((items: unknown[]) => {
+    deleteStatement.run();
+
+    items.forEach((item, index) => {
+      const value = toObject(item);
+      insertStatement.run(
+        toString(value.id),
+        toString(value.title),
+        toString(value.image),
+        toString(value.category),
+        index
+      );
+    });
+  });
+
+  transaction(rows);
+}
+
+type DocumentRow = {
+  id: string;
+  title: string;
+  href: string;
+  type: string;
+};
+
+type MagazineIssueRow = {
+  id: string;
+  title: string;
+  pdf_url: string;
+  cover: string;
+};
+
+type ScheduleBlockRow = {
+  id: string;
+  interval: string;
+  note: string;
+};
+
+type TimetableRowSql = {
+  id: string;
+  class_id: string;
+  class_name: string;
+  day: string;
+  interval: string;
+  subject: string;
+  teacher: string;
+  room: string | null;
+};
+
+function readDocuments(db: Database.Database): DocumentsData {
+  const documents = prepare(
+    db,
+    "documents:select-all",
+    `
+      SELECT id, title, href, type
+      FROM documents
+      ORDER BY sort_order ASC
+    `
+  ).all() as DocumentRow[];
+
+  const magazineIssues = prepare(
+    db,
+    "magazine-issues:select-all",
+    `
+      SELECT id, title, pdf_url, cover
+      FROM magazine_issues
+      ORDER BY sort_order ASC
+    `
+  ).all() as MagazineIssueRow[];
+
+  const scheduleBlocks = prepare(
+    db,
+    "schedule-blocks:select-all",
+    `
+      SELECT id, interval, note
+      FROM schedule_blocks
+      ORDER BY sort_order ASC
+    `
+  ).all() as ScheduleBlockRow[];
+
+  const timetableRows = prepare(
+    db,
+    "timetable-rows:select-all",
+    `
+      SELECT id, class_id, class_name, day, interval, subject, teacher, room
+      FROM timetable_rows
+      ORDER BY sort_order ASC
+    `
+  ).all() as TimetableRowSql[];
+
+  const meta = prepare(
+    db,
+    "documents-meta:select",
+    "SELECT schedule_pdf_url FROM documents_meta WHERE id = 1"
+  ).get() as { schedule_pdf_url: string } | undefined;
+
+  return {
+    documents: documents.map((item) => ({
+      id: item.id,
+      title: item.title,
+      href: item.href,
+      type: item.type,
+    })),
+    magazineIssues: magazineIssues.map((item) => ({
+      id: item.id,
+      title: item.title,
+      pdfUrl: item.pdf_url,
+      cover: item.cover,
+    })),
+    scheduleBlocks: scheduleBlocks.map((item) => ({
+      id: item.id,
+      interval: item.interval,
+      note: item.note,
+    })),
+    schedulePdfUrl: meta?.schedule_pdf_url ?? EMPTY_DOCUMENTS_DATA.schedulePdfUrl,
+    timetableRows: timetableRows.map((item) => ({
+      id: item.id,
+      classId: item.class_id,
+      className: item.class_name,
+      day: item.day as TimetableRow["day"],
+      interval: item.interval,
+      subject: item.subject,
+      teacher: item.teacher,
+      room: item.room ?? undefined,
+    })),
+  };
+}
+
+function writeDocuments(db: Database.Database, data: unknown) {
+  const source = toObject(data);
+
+  const documents = toArray<unknown>(source.documents);
+  const magazineIssues = toArray<unknown>(source.magazineIssues);
+  const scheduleBlocks = toArray<unknown>(source.scheduleBlocks);
+  const timetableRows = toArray<unknown>(source.timetableRows);
+
+  const deleteDocuments = prepare(db, "documents:delete-all", "DELETE FROM documents");
+  const deleteMagazineIssues = prepare(
+    db,
+    "magazine-issues:delete-all",
+    "DELETE FROM magazine_issues"
+  );
+  const deleteScheduleBlocks = prepare(
+    db,
+    "schedule-blocks:delete-all",
+    "DELETE FROM schedule_blocks"
+  );
+  const deleteTimetableRows = prepare(
+    db,
+    "timetable-rows:delete-all",
+    "DELETE FROM timetable_rows"
+  );
+
+  const insertDocument = prepare(
+    db,
+    "documents:insert",
+    `
+      INSERT INTO documents (id, title, href, type, sort_order)
+      VALUES (?, ?, ?, ?, ?)
+    `
+  );
+
+  const insertMagazineIssue = prepare(
+    db,
+    "magazine-issues:insert",
+    `
+      INSERT INTO magazine_issues (id, title, pdf_url, cover, sort_order)
+      VALUES (?, ?, ?, ?, ?)
+    `
+  );
+
+  const insertScheduleBlock = prepare(
+    db,
+    "schedule-blocks:insert",
+    `
+      INSERT INTO schedule_blocks (id, interval, note, sort_order)
+      VALUES (?, ?, ?, ?)
+    `
+  );
+
+  const insertTimetableRow = prepare(
+    db,
+    "timetable-rows:insert",
+    `
+      INSERT INTO timetable_rows (
+        id,
+        class_id,
+        class_name,
+        day,
+        interval,
+        subject,
+        teacher,
+        room,
+        sort_order
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `
+  );
+
+  const upsertMeta = prepare(
+    db,
+    "documents-meta:upsert",
+    `
+      INSERT INTO documents_meta (id, schedule_pdf_url)
+      VALUES (1, ?)
+      ON CONFLICT(id) DO UPDATE SET
+        schedule_pdf_url = excluded.schedule_pdf_url
+    `
+  );
+
+  const transaction = db.transaction(() => {
+    deleteDocuments.run();
+    deleteMagazineIssues.run();
+    deleteScheduleBlocks.run();
+    deleteTimetableRows.run();
+
+    documents.forEach((item, index) => {
+      const value = toObject(item);
+      insertDocument.run(
+        toString(value.id),
+        toString(value.title),
+        toString(value.href),
+        toString(value.type),
+        index
+      );
+    });
+
+    magazineIssues.forEach((item, index) => {
+      const value = toObject(item);
+      insertMagazineIssue.run(
+        toString(value.id),
+        toString(value.title),
+        toString(value.pdfUrl),
+        toString(value.cover),
+        index
+      );
+    });
+
+    scheduleBlocks.forEach((item, index) => {
+      const value = toObject(item);
+      insertScheduleBlock.run(
+        toString(value.id),
+        toString(value.interval),
+        toString(value.note),
+        index
+      );
+    });
+
+    timetableRows.forEach((item, index) => {
+      const value = toObject(item);
+      insertTimetableRow.run(
+        toString(value.id),
+        toString(value.classId),
+        toString(value.className),
+        toString(value.day),
+        toString(value.interval),
+        toString(value.subject),
+        toString(value.teacher),
+        toOptionalString(value.room) ?? null,
+        index
+      );
+    });
+
+    upsertMeta.run(toString(source.schedulePdfUrl, EMPTY_DOCUMENTS_DATA.schedulePdfUrl));
+  });
+
+  transaction();
+}
+
+type ResultEntryRow = {
+  result_group: "bac" | "admitere" | "contest";
+  id: string | null;
+  year: number;
+  promoted: string;
+  county_average: string;
+  details: string;
+};
+
+function readResults(db: Database.Database): ResultsData {
+  const rows = prepare(
+    db,
+    "results:select-all",
+    `
+      SELECT result_group, id, year, promoted, county_average, details
+      FROM results_entries
+      ORDER BY result_group ASC, sort_order ASC
+    `
+  ).all() as ResultEntryRow[];
+
+  const grouped: ResultsData = {
+    bacResults: [],
+    admitereResults: [],
+    contestResults: [],
+  };
+
+  rows.forEach((row) => {
+    const baseEntry: ResultEntry = {
+      year: row.year,
+      promoted: row.promoted,
+      countyAverage: row.county_average,
+      details: row.details,
+    };
+
+    if (row.id) {
+      baseEntry.id = row.id;
+    }
+
+    if (row.result_group === "bac") {
+      grouped.bacResults.push(baseEntry);
+      return;
+    }
+
+    if (row.result_group === "admitere") {
+      grouped.admitereResults.push(baseEntry);
+      return;
+    }
+
+    grouped.contestResults.push(baseEntry);
+  });
+
+  return grouped;
+}
+
+function writeResults(db: Database.Database, data: unknown) {
+  const source = toObject(data);
+
+  const bacResults = toArray<unknown>(source.bacResults);
+  const admitereResults = toArray<unknown>(source.admitereResults);
+  const contestResults = toArray<unknown>(source.contestResults);
+
+  const deleteStatement = prepare(db, "results:delete-all", "DELETE FROM results_entries");
+  const insertStatement = prepare(
+    db,
+    "results:insert",
+    `
+      INSERT INTO results_entries (
+        result_group,
+        sort_order,
+        id,
+        year,
+        promoted,
+        county_average,
+        details
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `
+  );
+
+  const transaction = db.transaction(() => {
+    deleteStatement.run();
+
+    const insertGroup = (
+      resultGroup: "bac" | "admitere" | "contest",
+      items: unknown[]
+    ) => {
+      items.forEach((item, index) => {
+        const value = toObject(item);
+
+        insertStatement.run(
+          resultGroup,
+          index,
+          toOptionalString(value.id) ?? null,
+          toInteger(value.year),
+          toString(value.promoted),
+          toString(value.countyAverage),
+          toString(value.details)
+        );
+      });
+    };
+
+    insertGroup("bac", bacResults);
+    insertGroup("admitere", admitereResults);
+    insertGroup("contest", contestResults);
+  });
+
+  transaction();
+}
+
+type PagesRow = {
+  home_hero_badge: string;
+  home_hero_title: string;
+  home_hero_tagline: string;
+  home_hero_description: string;
+  home_hero_image: string;
+  home_hero_alt: string;
+  home_about_title: string;
+  home_about_subtitle: string;
+  home_stats_json: string;
+  contact_title: string;
+  contact_description: string;
+  contact_image: string;
+  contact_alt: string;
+  oferta_title: string;
+  oferta_description: string;
+  oferta_image: string;
+  oferta_alt: string;
+};
+
+function readPages(db: Database.Database): PagesData {
+  const row = prepare(
+    db,
+    "pages:select",
+    `
+      SELECT
+        home_hero_badge,
+        home_hero_title,
+        home_hero_tagline,
+        home_hero_description,
+        home_hero_image,
+        home_hero_alt,
+        home_about_title,
+        home_about_subtitle,
+        home_stats_json,
+        contact_title,
+        contact_description,
+        contact_image,
+        contact_alt,
+        oferta_title,
+        oferta_description,
+        oferta_image,
+        oferta_alt
+      FROM pages
+      WHERE id = 1
+    `
+  ).get() as PagesRow | undefined;
+
+  if (!row) {
+    return EMPTY_PAGES_DATA;
+  }
+
+  return {
+    home: {
+      hero: {
+        badge: row.home_hero_badge,
+        title: row.home_hero_title,
+        tagline: row.home_hero_tagline,
+        description: row.home_hero_description,
+        image: row.home_hero_image,
+        alt: row.home_hero_alt,
+      },
+      aboutOverview: {
+        title: row.home_about_title,
+        subtitle: row.home_about_subtitle,
+      },
+      stats: parseHomeStats(row.home_stats_json),
+    },
+    contact: {
+      title: row.contact_title,
+      description: row.contact_description,
+      image: row.contact_image,
+      alt: row.contact_alt,
+    },
+    ofertaEducationala: {
+      title: row.oferta_title,
+      description: row.oferta_description,
+      image: row.oferta_image,
+      alt: row.oferta_alt,
+    },
+  };
+}
+
+function writePages(db: Database.Database, data: unknown) {
+  const source = toObject(data);
+  const home = toObject(source.home);
+  const hero = toObject(home.hero);
+  const aboutOverview = toObject(home.aboutOverview);
+  const contact = toObject(source.contact);
+  const ofertaEducationala = toObject(source.ofertaEducationala);
+
+  const homeStats = toArray<unknown>(home.stats).map((item) => {
+    const value = toObject(item);
+    return {
+      id: toString(value.id),
+      label: toString(value.label),
+      value: toString(value.value),
+    };
+  });
+
+  prepare(
+    db,
+    "pages:upsert",
+    `
+      INSERT INTO pages (
+        id,
+        home_hero_badge,
+        home_hero_title,
+        home_hero_tagline,
+        home_hero_description,
+        home_hero_image,
+        home_hero_alt,
+        home_about_title,
+        home_about_subtitle,
+        home_stats_json,
+        contact_title,
+        contact_description,
+        contact_image,
+        contact_alt,
+        oferta_title,
+        oferta_description,
+        oferta_image,
+        oferta_alt
+      )
+      VALUES (
+        1,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?
+      )
+      ON CONFLICT(id) DO UPDATE SET
+        home_hero_badge = excluded.home_hero_badge,
+        home_hero_title = excluded.home_hero_title,
+        home_hero_tagline = excluded.home_hero_tagline,
+        home_hero_description = excluded.home_hero_description,
+        home_hero_image = excluded.home_hero_image,
+        home_hero_alt = excluded.home_hero_alt,
+        home_about_title = excluded.home_about_title,
+        home_about_subtitle = excluded.home_about_subtitle,
+        home_stats_json = excluded.home_stats_json,
+        contact_title = excluded.contact_title,
+        contact_description = excluded.contact_description,
+        contact_image = excluded.contact_image,
+        contact_alt = excluded.contact_alt,
+        oferta_title = excluded.oferta_title,
+        oferta_description = excluded.oferta_description,
+        oferta_image = excluded.oferta_image,
+        oferta_alt = excluded.oferta_alt
+    `
+  ).run(
+    toString(hero.badge),
+    toString(hero.title),
+    toString(hero.tagline),
+    toString(hero.description),
+    toString(hero.image),
+    toString(hero.alt),
+    toString(aboutOverview.title),
+    toString(aboutOverview.subtitle),
+    JSON.stringify(homeStats),
+    toString(contact.title),
+    toString(contact.description),
+    toString(contact.image),
+    toString(contact.alt),
+    toString(ofertaEducationala.title),
+    toString(ofertaEducationala.description),
+    toString(ofertaEducationala.image),
+    toString(ofertaEducationala.alt)
+  );
+}
+
+export function isAdminEntity(value: string): value is AdminEntity {
+  return ADMIN_ENTITIES.includes(value as AdminEntity);
+}
+
+export function getAdminEntities() {
+  return [...ADMIN_ENTITIES];
+}
+
+export function readEntityFromDb(db: Database.Database, entity: AdminEntity): unknown {
+  switch (entity) {
+    case "settings":
+      return readSettings(db);
+    case "news":
+      return readNews(db);
+    case "projects":
+      return readProjects(db);
+    case "classes":
+      return readClasses(db);
+    case "teachers":
+      return readTeachers(db);
+    case "gallery":
+      return readGallery(db);
+    case "documents": {
+      const data = readDocuments(db);
+      return {
+        ...EMPTY_DOCUMENTS_DATA,
+        ...data,
+      };
+    }
+    case "results": {
+      const data = readResults(db);
+      return {
+        ...EMPTY_RESULTS_DATA,
+        ...data,
+      };
+    }
+    case "pages": {
+      const data = readPages(db);
+      return {
+        ...EMPTY_PAGES_DATA,
+        ...data,
+      };
+    }
+    default:
+      return null;
+  }
+}
+
+export function writeEntityToDb(db: Database.Database, entity: AdminEntity, data: unknown) {
+  switch (entity) {
+    case "settings":
+      writeSettings(db, data);
+      return;
+    case "news":
+      writeNews(db, data);
+      return;
+    case "projects":
+      writeProjects(db, data);
+      return;
+    case "classes":
+      writeClasses(db, data);
+      return;
+    case "teachers":
+      writeTeachers(db, data);
+      return;
+    case "gallery":
+      writeGallery(db, data);
+      return;
+    case "documents":
+      writeDocuments(db, data);
+      return;
+    case "results":
+      writeResults(db, data);
+      return;
+    case "pages":
+      writePages(db, data);
+      return;
+    default:
+      return;
+  }
+}
+
+export function hasAnyContentRows(db: Database.Database) {
+  const row = prepare(
+    db,
+    "content:has-any-rows",
+    `
+      SELECT
+        (
+          (SELECT COUNT(*) FROM settings) +
+          (SELECT COUNT(*) FROM news) +
+          (SELECT COUNT(*) FROM projects) +
+          (SELECT COUNT(*) FROM classes) +
+          (SELECT COUNT(*) FROM teachers) +
+          (SELECT COUNT(*) FROM gallery) +
+          (SELECT COUNT(*) FROM documents) +
+          (SELECT COUNT(*) FROM magazine_issues) +
+          (SELECT COUNT(*) FROM schedule_blocks) +
+          (SELECT COUNT(*) FROM timetable_rows) +
+          (SELECT COUNT(*) FROM documents_meta) +
+          (SELECT COUNT(*) FROM results_entries) +
+          (SELECT COUNT(*) FROM pages)
+        ) AS total
+    `
+  ).get() as { total: number } | undefined;
+
+  return (row?.total ?? 0) > 0;
+}
+
+export function getEntityCounts(db: Database.Database) {
+  const getCount = (tableName: string) => {
+    const row = db.prepare(`SELECT COUNT(*) as count FROM ${tableName}`).get() as { count: number };
+    return row.count;
+  };
+
+  return {
+    settings: getCount("settings"),
+    news: getCount("news"),
+    projects: getCount("projects"),
+    classes: getCount("classes"),
+    teachers: getCount("teachers"),
+    gallery: getCount("gallery"),
+    documents: getCount("documents") + getCount("magazine_issues") + getCount("schedule_blocks") + getCount("timetable_rows") + getCount("documents_meta"),
+    results: getCount("results_entries"),
+    pages: getCount("pages"),
+  } satisfies Record<AdminEntity, number>;
+}
