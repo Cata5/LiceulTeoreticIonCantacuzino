@@ -84,10 +84,25 @@ export interface ScheduleBlock {
   note: string;
 }
 
+export type TimetableDay = "Luni" | "Marti" | "Miercuri" | "Joi" | "Vineri";
+
+export interface TimetableRow {
+  id: string;
+  classId: string;
+  className: string;
+  day: TimetableDay;
+  interval: string;
+  subject: string;
+  teacher: string;
+  room?: string;
+}
+
 export interface DocumentsData {
   documents: DocumentItem[];
   magazineIssues: MagazineIssue[];
   scheduleBlocks: ScheduleBlock[];
+  schedulePdfUrl: string;
+  timetableRows: TimetableRow[];
 }
 
 export interface ResultsData {

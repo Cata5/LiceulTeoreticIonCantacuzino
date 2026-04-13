@@ -20,6 +20,7 @@ export interface AdminEntityTabProps {
   onRemoveSelectedSectionItem: () => void;
   onSelectSection: (key: string) => void;
   onSelectSectionItem: (index: number) => void;
+  hiddenSectionKeys?: string[];
   onValueChange: (path: PathSegment[], value: JsonValue) => void;
   onArrayAdd: (path: PathSegment[]) => void;
   onArrayRemove: (path: PathSegment[], index: number) => void;

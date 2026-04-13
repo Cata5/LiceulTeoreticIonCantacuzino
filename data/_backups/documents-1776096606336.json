@@ -1,0 +1,1223 @@
+{
+  "documents": [
+    {
+      "id": "doc-1",
+      "title": "Regulament intern 2025-2026",
+      "href": "#",
+      "type": "PDF"
+    },
+    {
+      "id": "doc-2",
+      "title": "Calendar scolar 2025-2026",
+      "href": "#",
+      "type": "PDF"
+    },
+    {
+      "id": "doc-3",
+      "title": "Cerere bursa sociala",
+      "href": "#",
+      "type": "DOCX"
+    },
+    {
+      "id": "doc-4",
+      "title": "Cerere transfer elev",
+      "href": "#",
+      "type": "DOCX"
+    },
+    {
+      "id": "doc-5",
+      "title": "Metodologie evaluare interna",
+      "href": "#",
+      "type": "PDF"
+    }
+  ],
+  "magazineIssues": [
+    {
+      "id": "revista-2026",
+      "title": "Revista Liceului - Editia Primavara 2026",
+      "pdfUrl": "#",
+      "cover": "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80"
+    },
+    {
+      "id": "revista-2025",
+      "title": "Revista Liceului - Editia Toamna 2025",
+      "pdfUrl": "https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf",
+      "cover": "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1200&q=80"
+    }
+  ],
+  "scheduleBlocks": [
+    {
+      "id": "schedule-1",
+      "interval": "08:00 - 08:50",
+      "note": "Ora 1"
+    },
+    {
+      "id": "schedule-2",
+      "interval": "09:00 - 09:50",
+      "note": "Ora 2"
+    },
+    {
+      "id": "schedule-3",
+      "interval": "10:00 - 10:50",
+      "note": "Ora 3"
+    },
+    {
+      "id": "schedule-4",
+      "interval": "11:10 - 12:00",
+      "note": "Ora 4"
+    },
+    {
+      "id": "schedule-5",
+      "interval": "12:10 - 13:00",
+      "note": "Ora 5"
+    },
+    {
+      "id": "schedule-6",
+      "interval": "13:10 - 14:00",
+      "note": "Ora 6"
+    }
+  ],
+  "schedulePdfUrl": "/documents/1776094812671-c2be8a07-45de-41fc-8ea1-f45113833f6b.pdf",
+  "timetableRows": [
+    {
+      "id": "row-1",
+      "classId": "class-pdf-ix-a",
+      "className": "IX A",
+      "day": "Luni",
+      "interval": "15:00 - 15:50",
+      "subject": "CHI",
+      "teacher": "Profesor Teodoreci Mihail",
+      "room": "Sala 8"
+    },
+    {
+      "id": "row-2",
+      "classId": "class-pdf-ix-a",
+      "className": "IX A",
+      "day": "Luni",
+      "interval": "17:00 - 17:50",
+      "subject": "EDF",
+      "teacher": "Oprea Rodica",
+      "room": "Sala 8"
+    },
+    {
+      "id": "row-3",
+      "classId": "class-pdf-ix-a",
+      "className": "IX A",
+      "day": "Luni",
+      "interval": "18:00 - 18:50",
+      "subject": "FIZ",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-4",
+      "classId": "class-pdf-ix-a",
+      "className": "IX A",
+      "day": "Luni",
+      "interval": "13:00 - 13:50",
+      "subject": "FRA",
+      "teacher": "Profesor Minescu Ileana",
+      "room": "Sala 8"
+    },
+    {
+      "id": "row-5",
+      "classId": "class-pdf-ix-a",
+      "className": "IX A",
+      "day": "Luni",
+      "interval": "16:00 - 16:45",
+      "subject": "GEO",
+      "teacher": "Profesor Marinescu Gabriel",
+      "room": "Sala de sport"
+    },
+    {
+      "id": "row-6",
+      "classId": "class-pdf-ix-a",
+      "className": "IX A",
+      "day": "Luni",
+      "interval": "14:00 - 14:50",
+      "subject": "MAT",
+      "teacher": "Profesor Militaru Laura",
+      "room": "Sala 8"
+    },
+    {
+      "id": "row-7",
+      "classId": "class-pdf-ix-b",
+      "className": "IX B",
+      "day": "Vineri",
+      "interval": "14:00 - 14:50",
+      "subject": "CHI",
+      "teacher": "Profesor Merișanu Alina",
+      "room": "Sala 6"
+    },
+    {
+      "id": "row-8",
+      "classId": "class-pdf-ix-b",
+      "className": "IX B",
+      "day": "Vineri",
+      "interval": "16:00 - 16:45",
+      "subject": "FIZ",
+      "teacher": "Oprea Rodica",
+      "room": "Sala 6"
+    },
+    {
+      "id": "row-9",
+      "classId": "class-pdf-ix-b",
+      "className": "IX B",
+      "day": "Vineri",
+      "interval": "17:00 - 17:50",
+      "subject": "FIZ",
+      "teacher": "Profesor Teodoreci Mihail",
+      "room": "Sala 6"
+    },
+    {
+      "id": "row-10",
+      "classId": "class-pdf-ix-b",
+      "className": "IX B",
+      "day": "Vineri",
+      "interval": "13:00 - 13:50",
+      "subject": "FRA",
+      "teacher": "Profesor Militaru Laura",
+      "room": "Sala 6"
+    },
+    {
+      "id": "row-11",
+      "classId": "class-pdf-ix-b",
+      "className": "IX B",
+      "day": "Vineri",
+      "interval": "18:00 - 18:50",
+      "subject": "GEO",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-12",
+      "classId": "class-pdf-ix-b",
+      "className": "IX B",
+      "day": "Vineri",
+      "interval": "15:00 - 15:50",
+      "subject": "RO",
+      "teacher": "Oprea Rodica",
+      "room": "Sala 6"
+    },
+    {
+      "id": "row-13",
+      "classId": "class-pdf-ix-c",
+      "className": "IX C",
+      "day": "Vineri",
+      "interval": "14:00 - 14:50",
+      "subject": "EDF",
+      "teacher": "Profesor Marinescu Gabriel",
+      "room": "Sala de sport"
+    },
+    {
+      "id": "row-14",
+      "classId": "class-pdf-ix-c",
+      "className": "IX C",
+      "day": "Vineri",
+      "interval": "13:00 - 13:50",
+      "subject": "ENG",
+      "teacher": "Profesor Andreescu Ancuța",
+      "room": "Sala 26"
+    },
+    {
+      "id": "row-15",
+      "classId": "class-pdf-ix-c",
+      "className": "IX C",
+      "day": "Vineri",
+      "interval": "17:00 - 17:50",
+      "subject": "GEO",
+      "teacher": "Profesor Teodoreci Mihail",
+      "room": "Sala 26"
+    },
+    {
+      "id": "row-16",
+      "classId": "class-pdf-ix-c",
+      "className": "IX C",
+      "day": "Vineri",
+      "interval": "16:00 - 16:45",
+      "subject": "INF",
+      "teacher": "Mincă Eduard",
+      "room": "Lab.info. 2"
+    },
+    {
+      "id": "row-17",
+      "classId": "class-pdf-ix-c",
+      "className": "IX C",
+      "day": "Vineri",
+      "interval": "15:00 - 15:50",
+      "subject": "MAT",
+      "teacher": "Profesor Comanescu Petruta",
+      "room": "Sala 26"
+    },
+    {
+      "id": "row-18",
+      "classId": "class-pdf-ix-c",
+      "className": "IX C",
+      "day": "Vineri",
+      "interval": "18:00 - 18:50",
+      "subject": "RO",
+      "teacher": "Profesor Merișanu Alina",
+      "room": "Sala 26"
+    },
+    {
+      "id": "row-19",
+      "classId": "class-pdf-ix-d",
+      "className": "IX D",
+      "day": "Vineri",
+      "interval": "13:00 - 13:50",
+      "subject": "EDF",
+      "teacher": "Profesor Marinescu Gabriel",
+      "room": "Sala de sport"
+    },
+    {
+      "id": "row-20",
+      "classId": "class-pdf-ix-d",
+      "className": "IX D",
+      "day": "Vineri",
+      "interval": "14:00 - 14:50",
+      "subject": "FRA",
+      "teacher": "Dumitrașcu Mădălina",
+      "room": "Sala 25"
+    },
+    {
+      "id": "row-21",
+      "classId": "class-pdf-ix-d",
+      "className": "IX D",
+      "day": "Vineri",
+      "interval": "15:00 - 15:50",
+      "subject": "IST",
+      "teacher": "Profesor Anghel Manuela",
+      "room": "Sala 25"
+    },
+    {
+      "id": "row-22",
+      "classId": "class-pdf-ix-d",
+      "className": "IX D",
+      "day": "Vineri",
+      "interval": "18:00 - 18:50",
+      "subject": "LOG",
+      "teacher": "Profesor Barabancia Ovidiu",
+      "room": "Sala 25"
+    },
+    {
+      "id": "row-23",
+      "classId": "class-pdf-ix-d",
+      "className": "IX D",
+      "day": "Vineri",
+      "interval": "16:00 - 16:45",
+      "subject": "RO",
+      "teacher": "Profesor Iancu Cristina",
+      "room": "Sala 25"
+    },
+    {
+      "id": "row-24",
+      "classId": "class-pdf-ix-d",
+      "className": "IX D",
+      "day": "Vineri",
+      "interval": "17:00 - 17:50",
+      "subject": "RO",
+      "teacher": "Profesor Iancu Cristina",
+      "room": "Sala 25"
+    },
+    {
+      "id": "row-25",
+      "classId": "class-pdf-ix-e",
+      "className": "IX E",
+      "day": "Vineri",
+      "interval": "15:00 - 15:50",
+      "subject": "EDF",
+      "teacher": "Profesor Anghel Manuela",
+      "room": "Sala 10"
+    },
+    {
+      "id": "row-26",
+      "classId": "class-pdf-ix-e",
+      "className": "IX E",
+      "day": "Vineri",
+      "interval": "13:00 - 13:50",
+      "subject": "FRA",
+      "teacher": "Profesor Filip Alina",
+      "room": "Sala 10"
+    },
+    {
+      "id": "row-27",
+      "classId": "class-pdf-ix-e",
+      "className": "IX E",
+      "day": "Vineri",
+      "interval": "16:00 - 16:45",
+      "subject": "IST",
+      "teacher": "Mincă Eduard",
+      "room": "Lab.info. 2"
+    },
+    {
+      "id": "row-28",
+      "classId": "class-pdf-ix-e",
+      "className": "IX E",
+      "day": "Vineri",
+      "interval": "18:00 - 18:50",
+      "subject": "LAT",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-29",
+      "classId": "class-pdf-ix-e",
+      "className": "IX E",
+      "day": "Vineri",
+      "interval": "14:00 - 14:50",
+      "subject": "RO",
+      "teacher": "Profesor Marinescu Gabriel",
+      "room": "Sala de sport"
+    },
+    {
+      "id": "row-30",
+      "classId": "class-pdf-ix-e",
+      "className": "IX E",
+      "day": "Vineri",
+      "interval": "17:00 - 17:50",
+      "subject": "TIC",
+      "teacher": "Profesor Diaconescu Cristian",
+      "room": "Sala 10"
+    },
+    {
+      "id": "row-31",
+      "classId": "class-pdf-ix-f",
+      "className": "IX F",
+      "day": "Vineri",
+      "interval": "18:00 - 18:50",
+      "subject": "EDF",
+      "teacher": "Profesor Marinescu Gabriel",
+      "room": "Sala de sport"
+    },
+    {
+      "id": "row-32",
+      "classId": "class-pdf-ix-f",
+      "className": "IX F",
+      "day": "Vineri",
+      "interval": "13:00 - 13:50",
+      "subject": "GER",
+      "teacher": "Sotiriu Florina",
+      "room": "Sala 27"
+    },
+    {
+      "id": "row-33",
+      "classId": "class-pdf-ix-f",
+      "className": "IX F",
+      "day": "Vineri",
+      "interval": "16:00 - 16:45",
+      "subject": "LAT",
+      "teacher": "Profesor Diaconescu Cristian",
+      "room": "Sala 27"
+    },
+    {
+      "id": "row-34",
+      "classId": "class-pdf-ix-f",
+      "className": "IX F",
+      "day": "Vineri",
+      "interval": "17:00 - 17:50",
+      "subject": "LOG",
+      "teacher": "Profesor Barabancia Ovidiu",
+      "room": "Sala 27"
+    },
+    {
+      "id": "row-35",
+      "classId": "class-pdf-ix-f",
+      "className": "IX F",
+      "day": "Vineri",
+      "interval": "14:00 - 14:50",
+      "subject": "TIC",
+      "teacher": "Mincă Eduard",
+      "room": "Lab.info. 2"
+    },
+    {
+      "id": "row-36",
+      "classId": "class-pdf-ix-f",
+      "className": "IX F",
+      "day": "Vineri",
+      "interval": "15:00 - 15:50",
+      "subject": "TIC",
+      "teacher": "Mincă Eduard",
+      "room": "Lab.info. 2"
+    },
+    {
+      "id": "row-37",
+      "classId": "class-pdf-x-a",
+      "className": "X A",
+      "day": "Vineri",
+      "interval": "08:00 - 08:50",
+      "subject": "EDA",
+      "teacher": "Profesor Topliceanu Amalia",
+      "room": "Sala 10"
+    },
+    {
+      "id": "row-38",
+      "classId": "class-pdf-x-a",
+      "className": "X A",
+      "day": "Vineri",
+      "interval": "09:00 - 09:50",
+      "subject": "ENG",
+      "teacher": "Profesor Andreescu Ancuța",
+      "room": "Sala 10"
+    },
+    {
+      "id": "row-39",
+      "classId": "class-pdf-x-a",
+      "className": "X A",
+      "day": "Vineri",
+      "interval": "11:00 - 11:50",
+      "subject": "FRA",
+      "teacher": "Costache Adina",
+      "room": "Sala 10"
+    },
+    {
+      "id": "row-40",
+      "classId": "class-pdf-x-a",
+      "className": "X A",
+      "day": "Vineri",
+      "interval": "12:00 - 12:50",
+      "subject": "GER",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-41",
+      "classId": "class-pdf-x-a",
+      "className": "X A",
+      "day": "Vineri",
+      "interval": "13:00 - 13:50",
+      "subject": "MAT",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-42",
+      "classId": "class-pdf-x-a",
+      "className": "X A",
+      "day": "Vineri",
+      "interval": "10:00 - 10:45",
+      "subject": "REL",
+      "teacher": "Profesor Minca Magdalena",
+      "room": "Sala 10"
+    },
+    {
+      "id": "row-43",
+      "classId": "class-pdf-x-b",
+      "className": "X B",
+      "day": "Vineri",
+      "interval": "08:00 - 08:50",
+      "subject": "DIR",
+      "teacher": "Damaschin Dorina",
+      "room": "Sala 36"
+    },
+    {
+      "id": "row-44",
+      "classId": "class-pdf-x-b",
+      "className": "X B",
+      "day": "Vineri",
+      "interval": "09:00 - 09:50",
+      "subject": "PSI",
+      "teacher": "Profesor Iordache Adrian",
+      "room": "Sala 36"
+    },
+    {
+      "id": "row-45",
+      "classId": "class-pdf-x-b",
+      "className": "X B",
+      "day": "Vineri",
+      "interval": "10:00 - 10:45",
+      "subject": "ENG",
+      "teacher": "Profesor Oprescu Mihaela",
+      "room": "Sala 36"
+    },
+    {
+      "id": "row-46",
+      "classId": "class-pdf-x-b",
+      "className": "X B",
+      "day": "Vineri",
+      "interval": "12:00 - 12:50",
+      "subject": "FRA",
+      "teacher": "Mincă Eduard",
+      "room": "Lab.info. 2"
+    },
+    {
+      "id": "row-47",
+      "classId": "class-pdf-x-b",
+      "className": "X B",
+      "day": "Vineri",
+      "interval": "11:00 - 11:50",
+      "subject": "GER",
+      "teacher": "Profesor Filip Alina",
+      "room": "Sala 36"
+    },
+    {
+      "id": "row-48",
+      "classId": "class-pdf-x-b",
+      "className": "X B",
+      "day": "Vineri",
+      "interval": "13:00 - 13:50",
+      "subject": "RO",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-49",
+      "classId": "class-pdf-x-b",
+      "className": "X B",
+      "day": "Vineri",
+      "interval": "14:00 - 14:50",
+      "subject": "TIC",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-50",
+      "classId": "class-pdf-x-c",
+      "className": "X C",
+      "day": "Vineri",
+      "interval": "08:00 - 08:50",
+      "subject": "EDV",
+      "teacher": "Profesor Andreescu Ancuța",
+      "room": "​"
+    },
+    {
+      "id": "row-51",
+      "classId": "class-pdf-x-c",
+      "className": "X C",
+      "day": "Vineri",
+      "interval": "09:00 - 09:50",
+      "subject": "BIOLOGIE",
+      "teacher": "Damaschin Dorina",
+      "room": "​"
+    },
+    {
+      "id": "row-52",
+      "classId": "class-pdf-x-c",
+      "className": "X C",
+      "day": "Vineri",
+      "interval": "11:00 - 11:50",
+      "subject": "BIOLOGIE",
+      "teacher": "Profesor Minescu Ileana",
+      "room": "​"
+    },
+    {
+      "id": "row-53",
+      "classId": "class-pdf-x-c",
+      "className": "X C",
+      "day": "Vineri",
+      "interval": "10:00 - 10:45",
+      "subject": "EDM",
+      "teacher": "Profesor Iordache Adrian",
+      "room": "​"
+    },
+    {
+      "id": "row-54",
+      "classId": "class-pdf-x-c",
+      "className": "X C",
+      "day": "Vineri",
+      "interval": "12:00 - 12:50",
+      "subject": "ENG",
+      "teacher": "Profesor Minescu Ileana",
+      "room": "​"
+    },
+    {
+      "id": "row-55",
+      "classId": "class-pdf-x-c",
+      "className": "X C",
+      "day": "Vineri",
+      "interval": "14:00 - 14:50",
+      "subject": "FRA",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-56",
+      "classId": "class-pdf-x-c",
+      "className": "X C",
+      "day": "Vineri",
+      "interval": "13:00 - 13:50",
+      "subject": "GER",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-57",
+      "classId": "class-pdf-x-d",
+      "className": "X D",
+      "day": "Vineri",
+      "interval": "17:00 - 17:50",
+      "subject": "EDF",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-58",
+      "classId": "class-pdf-x-d",
+      "className": "X D",
+      "day": "Vineri",
+      "interval": "16:00 - 16:45",
+      "subject": "GER",
+      "teacher": "Profesor Marinescu Gabriel",
+      "room": "Sala de sport"
+    },
+    {
+      "id": "row-59",
+      "classId": "class-pdf-x-d",
+      "className": "X D",
+      "day": "Vineri",
+      "interval": "13:00 - 13:50",
+      "subject": "MAT",
+      "teacher": "Profesor Comanescu Petruta",
+      "room": "Sala 15"
+    },
+    {
+      "id": "row-60",
+      "classId": "class-pdf-x-d",
+      "className": "X D",
+      "day": "Vineri",
+      "interval": "15:00 - 15:50",
+      "subject": "PSI",
+      "teacher": "Profesor Iordache Adrian",
+      "room": "Sala 7"
+    },
+    {
+      "id": "row-61",
+      "classId": "class-pdf-x-d",
+      "className": "X D",
+      "day": "Vineri",
+      "interval": "14:00 - 14:50",
+      "subject": "RO",
+      "teacher": "Profesor Nitu Carmen",
+      "room": "Sala 7"
+    },
+    {
+      "id": "row-62",
+      "classId": "class-pdf-x-e",
+      "className": "X E",
+      "day": "Vineri",
+      "interval": "17:00 - 17:50",
+      "subject": "FRA",
+      "teacher": "Profesor Merișanu Alina",
+      "room": "Sala 28"
+    },
+    {
+      "id": "row-63",
+      "classId": "class-pdf-x-e",
+      "className": "X E",
+      "day": "Vineri",
+      "interval": "16:00 - 16:45",
+      "subject": "GER",
+      "teacher": "Profesor Merișanu Alina",
+      "room": "Sala 28"
+    },
+    {
+      "id": "row-64",
+      "classId": "class-pdf-x-e",
+      "className": "X E",
+      "day": "Vineri",
+      "interval": "13:00 - 13:50",
+      "subject": "IST",
+      "teacher": "Tudor Magdalena",
+      "room": "Sala 26"
+    },
+    {
+      "id": "row-65",
+      "classId": "class-pdf-x-e",
+      "className": "X E",
+      "day": "Vineri",
+      "interval": "15:00 - 15:50",
+      "subject": "MAT",
+      "teacher": "Profesor Comanescu Petruta",
+      "room": "Sala 28"
+    },
+    {
+      "id": "row-66",
+      "classId": "class-pdf-x-e",
+      "className": "X E",
+      "day": "Vineri",
+      "interval": "14:00 - 14:50",
+      "subject": "PSI",
+      "teacher": "Profesor Iordache Adrian",
+      "room": "Sala 28"
+    },
+    {
+      "id": "row-67",
+      "classId": "class-pdf-x-e",
+      "className": "X E",
+      "day": "Vineri",
+      "interval": "18:00 - 18:50",
+      "subject": "RO",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-68",
+      "classId": "class-pdf-x-e",
+      "className": "X E",
+      "day": "Vineri",
+      "interval": "19:00 - 19:50",
+      "subject": "RO",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-69",
+      "classId": "class-pdf-x-f",
+      "className": "X F",
+      "day": "Vineri",
+      "interval": "13:00 - 13:50",
+      "subject": "ENG",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-70",
+      "classId": "class-pdf-xi-a",
+      "className": "XI A",
+      "day": "Vineri",
+      "interval": "08:00 - 08:50",
+      "subject": "DIR",
+      "teacher": "Profesor Enescu Cătălina",
+      "room": "Sala 37"
+    },
+    {
+      "id": "row-71",
+      "classId": "class-pdf-xi-a",
+      "className": "XI A",
+      "day": "Vineri",
+      "interval": "09:00 - 09:50",
+      "subject": "MAT",
+      "teacher": "Costache Adina",
+      "room": "Sala 37"
+    },
+    {
+      "id": "row-72",
+      "classId": "class-pdf-xi-a",
+      "className": "XI A",
+      "day": "Vineri",
+      "interval": "12:00 - 12:50",
+      "subject": "ENG",
+      "teacher": "Profesor Sămăreanu Mihaela",
+      "room": "Sala 37"
+    },
+    {
+      "id": "row-73",
+      "classId": "class-pdf-xi-a",
+      "className": "XI A",
+      "day": "Vineri",
+      "interval": "10:00 - 10:45",
+      "subject": "FRA",
+      "teacher": "Profesor Andreescu Ancuța",
+      "room": "Sala 37"
+    },
+    {
+      "id": "row-74",
+      "classId": "class-pdf-xi-a",
+      "className": "XI A",
+      "day": "Vineri",
+      "interval": "11:00 - 11:50",
+      "subject": "GER",
+      "teacher": "Profesor Nitu Carmen",
+      "room": "Sala 37"
+    },
+    {
+      "id": "row-75",
+      "classId": "class-pdf-xi-a",
+      "className": "XI A",
+      "day": "Vineri",
+      "interval": "14:00 - 14:50",
+      "subject": "ISTHO",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-76",
+      "classId": "class-pdf-xi-a",
+      "className": "XI A",
+      "day": "Vineri",
+      "interval": "13:00 - 13:50",
+      "subject": "RO",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-77",
+      "classId": "class-pdf-xi-b",
+      "className": "XI B",
+      "day": "Vineri",
+      "interval": "08:00 - 08:50",
+      "subject": "DIR",
+      "teacher": "Profesor Fugaru",
+      "room": "​"
+    },
+    {
+      "id": "row-78",
+      "classId": "class-pdf-xi-c",
+      "className": "XI C",
+      "day": "Vineri",
+      "interval": "08:00 - 08:50",
+      "subject": "BIO",
+      "teacher": "Damaschin Dorina",
+      "room": "Sala de sport"
+    },
+    {
+      "id": "row-79",
+      "classId": "class-pdf-xi-c",
+      "className": "XI C",
+      "day": "Vineri",
+      "interval": "09:00 - 09:50",
+      "subject": "DIR",
+      "teacher": "Profesor Topliceanu Amalia",
+      "room": "​"
+    },
+    {
+      "id": "row-80",
+      "classId": "class-pdf-xi-d",
+      "className": "XI D",
+      "day": "Vineri",
+      "interval": "08:00 - 08:50",
+      "subject": "FRA",
+      "teacher": "Angelescu Miralia",
+      "room": "Sala 35"
+    },
+    {
+      "id": "row-81",
+      "classId": "class-pdf-xi-d",
+      "className": "XI D",
+      "day": "Vineri",
+      "interval": "09:00 - 09:50",
+      "subject": "OPEDM",
+      "teacher": "Profesor Trana Marian",
+      "room": "Sala 35"
+    },
+    {
+      "id": "row-82",
+      "classId": "class-pdf-xi-d",
+      "className": "XI D",
+      "day": "Vineri",
+      "interval": "10:00 - 10:45",
+      "subject": "ENG",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-83",
+      "classId": "class-pdf-xi-e",
+      "className": "XI E",
+      "day": "Vineri",
+      "interval": "08:00 - 08:50",
+      "subject": "ENG",
+      "teacher": "Profesor Ghiță Claudia",
+      "room": "Sala 26"
+    },
+    {
+      "id": "row-84",
+      "classId": "class-pdf-xi-e",
+      "className": "XI E",
+      "day": "Vineri",
+      "interval": "09:00 - 09:50",
+      "subject": "ENG",
+      "teacher": "Profesor Ghiță Claudia",
+      "room": "Sala 26"
+    },
+    {
+      "id": "row-85",
+      "classId": "class-pdf-xi-e",
+      "className": "XI E",
+      "day": "Vineri",
+      "interval": "13:00 - 13:50",
+      "subject": "EDF",
+      "teacher": "Profesor Marinescu Gabriel",
+      "room": "Sala de sport"
+    },
+    {
+      "id": "row-86",
+      "classId": "class-pdf-xi-e",
+      "className": "XI E",
+      "day": "Vineri",
+      "interval": "10:00 - 10:45",
+      "subject": "IST",
+      "teacher": "Profesor Sămăreanu Mihaela",
+      "room": "Sala 26"
+    },
+    {
+      "id": "row-87",
+      "classId": "class-pdf-xi-e",
+      "className": "XI E",
+      "day": "Vineri",
+      "interval": "11:00 - 11:50",
+      "subject": "RO",
+      "teacher": "Profesor Nitu Carmen",
+      "room": "Sala 26"
+    },
+    {
+      "id": "row-88",
+      "classId": "class-pdf-xi-e",
+      "className": "XI E",
+      "day": "Vineri",
+      "interval": "12:00 - 12:50",
+      "subject": "RO",
+      "teacher": "Profesor Nitu Carmen",
+      "room": "Sala 26"
+    },
+    {
+      "id": "row-89",
+      "classId": "class-pdf-xi-f",
+      "className": "XI F",
+      "day": "Vineri",
+      "interval": "08:00 - 08:50",
+      "subject": "REL",
+      "teacher": "Profesor Minca Magdalena",
+      "room": "Sala 27"
+    },
+    {
+      "id": "row-90",
+      "classId": "class-pdf-xi-f",
+      "className": "XI F",
+      "day": "Vineri",
+      "interval": "09:00 - 09:50",
+      "subject": "OPBIO",
+      "teacher": "Profesor Dascălu Neli",
+      "room": "Sala 27"
+    },
+    {
+      "id": "row-91",
+      "classId": "class-pdf-xi-f",
+      "className": "XI F",
+      "day": "Vineri",
+      "interval": "10:00 - 10:45",
+      "subject": "ENG",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-92",
+      "classId": "class-pdf-xii-a",
+      "className": "XII A",
+      "day": "Vineri",
+      "interval": "08:00 - 08:50",
+      "subject": "INF",
+      "teacher": "Ionică Daniela",
+      "room": "Lab.info. 2"
+    },
+    {
+      "id": "row-93",
+      "classId": "class-pdf-xii-a",
+      "className": "XII A",
+      "day": "Vineri",
+      "interval": "09:00 - 09:50",
+      "subject": "INF",
+      "teacher": "Ionică Daniela",
+      "room": "Lab.info. 2"
+    },
+    {
+      "id": "row-94",
+      "classId": "class-pdf-xii-a",
+      "className": "XII A",
+      "day": "Vineri",
+      "interval": "13:00 - 13:50",
+      "subject": "ENG",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-95",
+      "classId": "class-pdf-xii-a",
+      "className": "XII A",
+      "day": "Vineri",
+      "interval": "10:00 - 10:45",
+      "subject": "FRA",
+      "teacher": "Costache Adina",
+      "room": "Sala 34"
+    },
+    {
+      "id": "row-96",
+      "classId": "class-pdf-xii-a",
+      "className": "XII A",
+      "day": "Vineri",
+      "interval": "11:00 - 11:50",
+      "subject": "GER",
+      "teacher": "Profesor Oprescu Mihaela",
+      "room": "Sala 34"
+    },
+    {
+      "id": "row-97",
+      "classId": "class-pdf-xii-a",
+      "className": "XII A",
+      "day": "Vineri",
+      "interval": "12:00 - 12:50",
+      "subject": "OPMAT",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-98",
+      "classId": "class-pdf-xii-b",
+      "className": "XII B",
+      "day": "Vineri",
+      "interval": "08:00 - 08:50",
+      "subject": "OPINF",
+      "teacher": "Profesor Enescu Cătălina",
+      "room": "Lab.info. 3"
+    },
+    {
+      "id": "row-99",
+      "classId": "class-pdf-xii-b",
+      "className": "XII B",
+      "day": "Vineri",
+      "interval": "09:00 - 09:50",
+      "subject": "OPIST",
+      "teacher": "Profesor Sămăreanu Mihaela",
+      "room": "Sala 6"
+    },
+    {
+      "id": "row-100",
+      "classId": "class-pdf-xii-b",
+      "className": "XII B",
+      "day": "Vineri",
+      "interval": "13:00 - 13:50",
+      "subject": "BIO",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-101",
+      "classId": "class-pdf-xii-b",
+      "className": "XII B",
+      "day": "Vineri",
+      "interval": "14:00 - 14:50",
+      "subject": "ENG",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-102",
+      "classId": "class-pdf-xii-b",
+      "className": "XII B",
+      "day": "Vineri",
+      "interval": "11:00 - 11:50",
+      "subject": "FRA",
+      "teacher": "Damaschin Dorina",
+      "room": "Sala 6"
+    },
+    {
+      "id": "row-103",
+      "classId": "class-pdf-xii-b",
+      "className": "XII B",
+      "day": "Vineri",
+      "interval": "10:00 - 10:45",
+      "subject": "GER",
+      "teacher": "Profesor Minescu Ileana",
+      "room": "Sala 6"
+    },
+    {
+      "id": "row-104",
+      "classId": "class-pdf-xii-b",
+      "className": "XII B",
+      "day": "Vineri",
+      "interval": "12:00 - 12:50",
+      "subject": "OPMAT",
+      "teacher": "Profesor Andreescu Ancuța",
+      "room": "Sala 6"
+    },
+    {
+      "id": "row-105",
+      "classId": "class-pdf-xii-c",
+      "className": "XII C",
+      "day": "Vineri",
+      "interval": "08:00 - 08:50",
+      "subject": "OPBIO",
+      "teacher": "Profesor Dascălu Neli",
+      "room": "Sala 9"
+    },
+    {
+      "id": "row-106",
+      "classId": "class-pdf-xii-c",
+      "className": "XII C",
+      "day": "Vineri",
+      "interval": "09:00 - 09:50",
+      "subject": "RO",
+      "teacher": "Profesor Nitu Carmen",
+      "room": "Sala 9"
+    },
+    {
+      "id": "row-107",
+      "classId": "class-pdf-xii-c",
+      "className": "XII C",
+      "day": "Vineri",
+      "interval": "11:00 - 11:50",
+      "subject": "FIZ",
+      "teacher": "Profesor Fugaru",
+      "room": "​"
+    },
+    {
+      "id": "row-108",
+      "classId": "class-pdf-xii-c",
+      "className": "XII C",
+      "day": "Vineri",
+      "interval": "10:00 - 10:45",
+      "subject": "RO",
+      "teacher": "Profesor Nitu Carmen",
+      "room": "Sala 9"
+    },
+    {
+      "id": "row-109",
+      "classId": "class-pdf-xii-d",
+      "className": "XII D",
+      "day": "Vineri",
+      "interval": "08:00 - 08:50",
+      "subject": "ENG",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-110",
+      "classId": "class-pdf-xii-e",
+      "className": "XII E",
+      "day": "Vineri",
+      "interval": "08:00 - 08:50",
+      "subject": "REL",
+      "teacher": "Profesor Minca Magdalena",
+      "room": "Sala 25"
+    },
+    {
+      "id": "row-111",
+      "classId": "class-pdf-xii-e",
+      "className": "XII E",
+      "day": "Vineri",
+      "interval": "09:00 - 09:50",
+      "subject": "ENG",
+      "teacher": "Profesor Ghiță Claudia",
+      "room": "Sala 25"
+    },
+    {
+      "id": "row-112",
+      "classId": "class-pdf-xii-e",
+      "className": "XII E",
+      "day": "Vineri",
+      "interval": "11:00 - 11:50",
+      "subject": "EDV",
+      "teacher": "Nespecificat",
+      "room": "​"
+    },
+    {
+      "id": "row-113",
+      "classId": "class-pdf-xii-e",
+      "className": "XII E",
+      "day": "Vineri",
+      "interval": "10:00 - 10:45",
+      "subject": "TIC",
+      "teacher": "Ionică Daniela",
+      "room": "Lab.info. 3"
+    },
+    {
+      "id": "row-114",
+      "classId": "class-pdf-xii-f",
+      "className": "XII F",
+      "day": "Vineri",
+      "interval": "08:00 - 08:50",
+      "subject": "EDV",
+      "teacher": "Nespecificat",
+      "room": "​"
+    }
+  ]
+}

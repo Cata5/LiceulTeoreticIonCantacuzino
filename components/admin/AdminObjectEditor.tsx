@@ -16,6 +16,7 @@ interface AdminObjectEditorProps {
   selectedSectionKey: string | null;
   selectedSectionItemIndex: number | null;
   onSelectSection: (key: string) => void;
+  hiddenSectionKeys?: string[];
   onSelectSectionItem: (index: number) => void;
   onAddSelectedSectionItem: () => void;
   onRemoveSelectedSectionItem: () => void;
@@ -32,6 +33,7 @@ export function AdminObjectEditor({
   selectedSectionKey,
   selectedSectionItemIndex,
   onSelectSection,
+  hiddenSectionKeys,
   onSelectSectionItem,
   onAddSelectedSectionItem,
   onRemoveSelectedSectionItem,
@@ -50,6 +52,7 @@ export function AdminObjectEditor({
         sections={data}
         selectedSectionKey={selectedSectionKey}
         onSelectSection={onSelectSection}
+        hiddenSectionKeys={hiddenSectionKeys}
       />
 
       <div

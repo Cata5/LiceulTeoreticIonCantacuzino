@@ -51,6 +51,9 @@ Use a password with at least 8 characters.
 3. Set these required variables:
 
 ```env
+# This file is a template only. Copy it to .env.local (or .env.production) for runtime.
+# Password used to generate ADMIN_PASSWORD_HASH must be at least 8 characters.
+# Escape all '$' characters in bcrypt hash values, example: \$2b\$12\$...
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD_HASH=\$2b\$12\$replace_with_generated_hash
 ADMIN_JWT_SECRET=replace_with_a_long_random_secret_at_least_32_chars

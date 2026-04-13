@@ -7,6 +7,7 @@ import type {
   ProjectItem,
   ResultsData,
   TeacherItem,
+  TimetableRow,
   SettingsData,
 } from "@/lib/types";
 import { resolveRuntimeAssetPath } from "@/lib/asset-path";
@@ -131,6 +132,8 @@ const documentsFallback: DocumentsData = {
   documents: [],
   magazineIssues: [],
   scheduleBlocks: [],
+  schedulePdfUrl: "#",
+  timetableRows: [],
 };
 
 const resultsFallback: ResultsData = {
@@ -262,8 +265,214 @@ export function getProjectBySlug(slug: string) {
   return getAllProjects().find((item) => item.slug === slug);
 }
 
+function normalizeClassNameForMatch(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toUpperCase();
+}
+
+function slugifyClassName(value: string) {
+  const slug = value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  return slug || "clasa-necunoscuta";
+}
+
+function inferGradeFromClassName(className: string) {
+  const normalized = normalizeClassNameForMatch(className);
+  const liceuMatch = normalized.match(/^(IX|X|XI|XII)\b/);
+
+  if (liceuMatch) {
+    return liceuMatch[1];
+  }
+
+  if (/^PL\b/.test(normalized)) {
+    return "Postliceala";
+  }
+
+  return "Nespecificat";
+}
+
+function inferProfileFromClassName(className: string) {
+  const normalized = normalizeClassNameForMatch(className);
+
+  if (/^PL\b/.test(normalized)) {
+    return "Postliceal";
+  }
+
+  if (/^(IX|X|XI|XII)\b/.test(normalized)) {
+    return "Teoretic";
+  }
+
+  return "Nespecificat";
+}
+
+function normalizeSubjectForMatch(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9/]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toUpperCase();
+}
+
+function isDirSubject(subject: string) {
+  const normalized = normalizeSubjectForMatch(subject);
+
+  if (!normalized) {
+    return false;
+  }
+
+  return normalized
+    .split(/[\s/+-]+/)
+    .some((token) => token === "DIR" || token === "OPDIR");
+}
+
+function pickMostFrequent(values: string[]) {
+  if (values.length === 0) {
+    return "";
+  }
+
+  const counts = new Map<string, number>();
+
+  for (const value of values) {
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+
+  let winner = "";
+  let bestCount = 0;
+
+  for (const [value, count] of counts.entries()) {
+    if (count > bestCount) {
+      winner = value;
+      bestCount = count;
+    }
+  }
+
+  return winner;
+}
+
+function buildClassAutoMetadata(rows: TimetableRow[]) {
+  const grouped = new Map<string, TimetableRow[]>();
+
+  for (const row of rows) {
+    const className = row.className?.trim();
+
+    if (!className) {
+      continue;
+    }
+
+    const key = normalizeClassNameForMatch(className);
+    const previous = grouped.get(key) ?? [];
+    previous.push(row);
+    grouped.set(key, previous);
+  }
+
+  const metadata = new Map<
+    string,
+    {
+      className: string;
+      inferredTeacher: string;
+      inferredRoom: string;
+      inferredGrade: string;
+      inferredProfile: string;
+    }
+  >();
+
+  for (const [key, classRows] of grouped.entries()) {
+    const className = classRows[0]?.className?.trim() ?? key;
+
+    const dirTeachers = classRows
+      .filter((row) => isDirSubject(row.subject))
+      .map((row) => row.teacher?.trim() ?? "")
+      .filter((teacher) => teacher.length > 0 && teacher !== "Nespecificat");
+
+    const rooms = classRows
+      .map((row) => row.room?.trim() ?? "")
+      .filter((room) => room.length > 0);
+
+    metadata.set(key, {
+      className,
+      inferredTeacher: pickMostFrequent(dirTeachers),
+      inferredRoom: pickMostFrequent(rooms),
+      inferredGrade: inferGradeFromClassName(className),
+      inferredProfile: inferProfileFromClassName(className),
+    });
+  }
+
+  return metadata;
+}
+
+function compareClassOrder(left: ClassItem, right: ClassItem) {
+  const gradeRank: Record<string, number> = {
+    IX: 9,
+    X: 10,
+    XI: 11,
+    XII: 12,
+    POSTLICEALA: 20,
+    NESPECIFICAT: 99,
+  };
+
+  const leftGrade = gradeRank[normalizeClassNameForMatch(left.grade)] ?? 99;
+  const rightGrade = gradeRank[normalizeClassNameForMatch(right.grade)] ?? 99;
+
+  if (leftGrade !== rightGrade) {
+    return leftGrade - rightGrade;
+  }
+
+  return left.name.localeCompare(right.name, "ro");
+}
+
 export function getAllClasses() {
-  return safeReadEntity<ClassItem[]>("classes", []);
+  const staticClasses = safeReadEntity<ClassItem[]>("classes", []);
+  const timetableRows = getDocumentsData().timetableRows;
+  const autoMetadata = buildClassAutoMetadata(timetableRows);
+  const staticByName = new Map(staticClasses.map((item) => [normalizeClassNameForMatch(item.name), item]));
+
+  const merged = staticClasses.map((item) => {
+    const key = normalizeClassNameForMatch(item.name);
+    const inferred = autoMetadata.get(key);
+
+    return {
+      ...item,
+      grade: inferred?.inferredGrade && inferred.inferredGrade !== "Nespecificat"
+        ? inferred.inferredGrade
+        : item.grade,
+      profile: inferred?.inferredProfile && inferred.inferredProfile !== "Nespecificat"
+        ? inferred.inferredProfile
+        : item.profile,
+      teacher: inferred?.inferredTeacher || item.teacher,
+      room: inferred?.inferredRoom || item.room,
+    };
+  });
+
+  for (const [key, inferred] of autoMetadata.entries()) {
+    if (staticByName.has(key)) {
+      continue;
+    }
+
+    merged.push({
+      id: `class-auto-${slugifyClassName(inferred.className)}`,
+      slug: slugifyClassName(inferred.className),
+      name: inferred.className,
+      grade: inferred.inferredGrade,
+      profile: inferred.inferredProfile,
+      specialization: inferred.inferredProfile === "Postliceal" ? "Postliceala" : "Nespecificata",
+      teacher: inferred.inferredTeacher || "Nespecificat",
+      room: inferred.inferredRoom || "-",
+      students: 0,
+    });
+  }
+
+  return merged.sort(compareClassOrder);
 }
 
 export function getClassBySlug(slug: string) {
@@ -298,6 +507,8 @@ export function getDocumentsData() {
       pdfUrl: resolveRuntimeAssetPath(item.pdfUrl),
       cover: resolveRuntimeAssetPath(item.cover),
     })),
+    schedulePdfUrl: resolveRuntimeAssetPath(data.schedulePdfUrl),
+    timetableRows: data.timetableRows.map((item) => ({ ...item })),
   };
 }
 
@@ -311,6 +522,14 @@ export function getMagazineIssues() {
 
 export function getScheduleBlocks() {
   return getDocumentsData().scheduleBlocks;
+}
+
+export function getSchedulePdfUrl() {
+  return getDocumentsData().schedulePdfUrl;
+}
+
+export function getTimetableRows(): TimetableRow[] {
+  return getDocumentsData().timetableRows;
 }
 
 export function getResultsData() {

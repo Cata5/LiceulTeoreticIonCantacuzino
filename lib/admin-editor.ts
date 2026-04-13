@@ -18,13 +18,13 @@ export type JsonObject = { [key: string]: JsonValue };
 export type PathSegment = string | number;
 
 export const entityLabels: Record<AdminEntity, string> = {
-  settings: "Setări Globale",
-  news: "Noutati",
+  settings: "Setări generale",
+  news: "Noutăți",
   projects: "Proiecte",
   classes: "Clase",
   teachers: "Profesori",
   gallery: "Galerie",
-  documents: "Documente + Revista + Orar",
+  documents: "Documente + Revistă + Orar",
   results: "Rezultate",
   pages: "Pagini statice",
 };
@@ -54,6 +54,29 @@ export function isJsonValue(value: unknown): value is JsonValue {
 }
 
 export function formatFieldLabel(key: string) {
+  const translatedLabels: Record<string, string> = {
+    documents: "Documente",
+    magazineIssues: "Numere revistei",
+    scheduleBlocks: "Orar",
+    timetableRows: "Rânduri orar",
+    schedulePdfUrl: "PDF orar",
+    bacResults: "Rezultate BAC",
+    admitereResults: "Rezultate admitere",
+    contestResults: "Rezultate concursuri",
+    navbar: "Bară de navigare",
+    footer: "Subsol",
+    logoDesktopLight: "Logo desktop deschis",
+    logoDesktopDark: "Logo desktop închis",
+    logoMobileLight: "Logo mobil deschis",
+    logoMobileDark: "Logo mobil închis",
+  };
+
+  const translated = translatedLabels[key];
+
+  if (translated) {
+    return translated;
+  }
+
   return key
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/[_-]/g, " ")

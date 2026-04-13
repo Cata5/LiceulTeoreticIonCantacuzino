@@ -24,6 +24,7 @@ export default function ClasePage() {
           <Card key={item.id} className="p-5">
             <h2 className="text-lg font-semibold">{item.name}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{item.specialization}</p>
+            <p className="text-sm text-muted-foreground">Tip: {item.profile}</p>
             <p className="text-sm text-muted-foreground">Diriginte: {item.teacher}</p>
             <p className="text-sm text-muted-foreground">Sala: {item.room}</p>
             <Link

@@ -150,6 +150,21 @@ const scheduleBlockSchema = z
   })
   .strict();
 
+const timetableDaySchema = z.enum(["Luni", "Marti", "Miercuri", "Joi", "Vineri"]);
+
+const timetableRowSchema = z
+  .object({
+    id: idString,
+    classId: idString,
+    className: requiredString(80),
+    day: timetableDaySchema,
+    interval: requiredString(60),
+    subject: requiredString(180),
+    teacher: requiredString(180),
+    room: boundedString(120).optional(),
+  })
+  .strict();
+
 const resultEntrySchema = z
   .object({
     id: boundedString(120).optional(),
@@ -286,6 +301,8 @@ const entitySchemaMap: Record<AdminEntity, z.ZodTypeAny> = {
       documents: z.array(documentItemSchema).max(600),
       magazineIssues: z.array(magazineIssueSchema).max(400),
       scheduleBlocks: z.array(scheduleBlockSchema).max(600),
+      schedulePdfUrl: safeUrl,
+      timetableRows: z.array(timetableRowSchema).max(20000),
     })
     .strict(),
   results: z
