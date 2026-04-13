@@ -576,6 +576,41 @@ function readClasses(db: Database.Database): ClassItem[] {
   ).all() as ClassItem[];
 }
 
+function inferLiceuSpecializationByClassName(className: string, fallback: string) {
+  const normalized = className
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toUpperCase();
+
+  const match = normalized.match(/^(IX|X|XI|XII)\s+([A-Z])\b/);
+
+  if (!match) {
+    return fallback;
+  }
+
+  const classLetter = match[2];
+
+  if (classLetter === "A") {
+    return "Matematica-Informatica";
+  }
+
+  if (classLetter === "B" || classLetter === "C") {
+    return "Stiinte ale naturii";
+  }
+
+  if (classLetter === "D" || classLetter === "E") {
+    return "Filologie";
+  }
+
+  if (classLetter === "F") {
+    return "Stiinte sociale";
+  }
+
+  return fallback;
+}
+
 function writeClasses(db: Database.Database, data: unknown) {
   const rows = toArray<unknown>(data);
 
@@ -605,14 +640,19 @@ function writeClasses(db: Database.Database, data: unknown) {
 
     items.forEach((item, index) => {
       const value = toObject(item);
+      const className = toString(value.name);
+      const specialization = inferLiceuSpecializationByClassName(
+        className,
+        toString(value.specialization)
+      );
 
       insertStatement.run(
         toString(value.id),
         toString(value.slug),
-        toString(value.name),
+        className,
         toString(value.grade),
         toString(value.profile),
-        toString(value.specialization),
+        specialization,
         toString(value.teacher),
         toString(value.room),
         toInteger(value.students),

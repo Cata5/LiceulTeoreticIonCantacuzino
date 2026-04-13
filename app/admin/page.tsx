@@ -128,30 +128,9 @@ function normalizeEmptyStringsForSave(
 }
 
 export default function AdminPage() {
-  const [entity, setEntity] = useState<AdminEntity>(() => {
-    if (typeof window === "undefined") {
-      return "news";
-    }
-
-    try {
-      const storedEntity = window.localStorage.getItem(ADMIN_ENTITY_STORAGE_KEY);
-      return isKnownAdminEntity(storedEntity) ? storedEntity : "news";
-    } catch {
-      return "news";
-    }
-  });
-  const [documentView, setDocumentView] = useState<DocumentsAdminView>(() => {
-    if (typeof window === "undefined") {
-      return "docs";
-    }
-
-    try {
-      const storedView = window.localStorage.getItem(ADMIN_DOCUMENT_VIEW_STORAGE_KEY);
-      return storedView === "reviste" || storedView === "orar" ? storedView : "docs";
-    } catch {
-      return "docs";
-    }
-  });
+  const [entity, setEntity] = useState<AdminEntity>("news");
+  const [documentView, setDocumentView] = useState<DocumentsAdminView>("docs");
+  const [preferencesHydrated, setPreferencesHydrated] = useState(false);
   const [draftData, setDraftData] = useState<JsonValue | null>(null);
 
   const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
@@ -239,24 +218,54 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
-    loadEntity(entity);
-  }, [entity, loadEntity]);
+    try {
+      const storedEntity = window.localStorage.getItem(ADMIN_ENTITY_STORAGE_KEY);
+      if (isKnownAdminEntity(storedEntity)) {
+        setEntity(storedEntity);
+      }
+
+      const storedView = window.localStorage.getItem(ADMIN_DOCUMENT_VIEW_STORAGE_KEY);
+      if (storedView === "reviste" || storedView === "orar") {
+        setDocumentView(storedView);
+      }
+    } catch {
+      // Ignore storage failures (private mode, disabled storage, etc.).
+    } finally {
+      setPreferencesHydrated(true);
+    }
+  }, []);
 
   useEffect(() => {
+    if (!preferencesHydrated) {
+      return;
+    }
+
+    loadEntity(entity);
+  }, [entity, loadEntity, preferencesHydrated]);
+
+  useEffect(() => {
+    if (!preferencesHydrated) {
+      return;
+    }
+
     try {
       window.localStorage.setItem(ADMIN_ENTITY_STORAGE_KEY, entity);
     } catch {
       // Ignore storage failures (private mode, disabled storage, etc.).
     }
-  }, [entity]);
+  }, [entity, preferencesHydrated]);
 
   useEffect(() => {
+    if (!preferencesHydrated) {
+      return;
+    }
+
     try {
       window.localStorage.setItem(ADMIN_DOCUMENT_VIEW_STORAGE_KEY, documentView);
     } catch {
       // Ignore storage failures (private mode, disabled storage, etc.).
     }
-  }, [documentView]);
+  }, [documentView, preferencesHydrated]);
 
   useEffect(() => {
     if (!Array.isArray(draftData)) {

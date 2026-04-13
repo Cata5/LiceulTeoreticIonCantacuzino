@@ -314,6 +314,40 @@ function inferProfileFromClassName(className: string) {
   return "Nespecificat";
 }
 
+function inferSpecializationFromClassName(className: string) {
+  const normalized = normalizeClassNameForMatch(className);
+
+  if (/^PL\b/.test(normalized)) {
+    return "Nespecificata";
+  }
+
+  const match = normalized.match(/^(IX|X|XI|XII)\s+([A-Z])\b/);
+
+  if (!match) {
+    return "Nespecificata";
+  }
+
+  const classLetter = match[2];
+
+  if (classLetter === "A") {
+    return "Matematica-Informatica";
+  }
+
+  if (classLetter === "B" || classLetter === "C") {
+    return "Stiinte ale naturii";
+  }
+
+  if (classLetter === "D" || classLetter === "E") {
+    return "Filologie";
+  }
+
+  if (classLetter === "F") {
+    return "Stiinte sociale";
+  }
+
+  return "Nespecificata";
+}
+
 function normalizeSubjectForMatch(value: string) {
   return value
     .normalize("NFD")
@@ -384,6 +418,7 @@ function buildClassAutoMetadata(rows: TimetableRow[]) {
       inferredRoom: string;
       inferredGrade: string;
       inferredProfile: string;
+      inferredSpecialization: string;
     }
   >();
 
@@ -405,6 +440,7 @@ function buildClassAutoMetadata(rows: TimetableRow[]) {
       inferredRoom: pickMostFrequent(rooms),
       inferredGrade: inferGradeFromClassName(className),
       inferredProfile: inferProfileFromClassName(className),
+      inferredSpecialization: inferSpecializationFromClassName(className),
     });
   }
 
@@ -449,6 +485,7 @@ export function getAllClasses() {
       profile: inferred?.inferredProfile && inferred.inferredProfile !== "Nespecificat"
         ? inferred.inferredProfile
         : item.profile,
+      specialization: item.specialization,
       teacher: inferred?.inferredTeacher || item.teacher,
       room: inferred?.inferredRoom || item.room,
     };
@@ -465,7 +502,12 @@ export function getAllClasses() {
       name: inferred.className,
       grade: inferred.inferredGrade,
       profile: inferred.inferredProfile,
-      specialization: inferred.inferredProfile === "Postliceal" ? "Postliceala" : "Nespecificata",
+      specialization:
+        inferred.inferredSpecialization !== "Nespecificata"
+          ? inferred.inferredSpecialization
+          : inferred.inferredProfile === "Postliceal"
+            ? "Postliceala"
+            : "Nespecificata",
       teacher: inferred.inferredTeacher || "Nespecificat",
       room: inferred.inferredRoom || "-",
       students: 0,
