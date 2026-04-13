@@ -52,6 +52,8 @@ export function AdminContentEditor({
   onRemoveSelectedSectionItem,
   onSelectSection,
   onSelectSectionItem,
+  documentView,
+  onSelectDocumentView,
   onValueChange,
   onArrayAdd,
   onArrayRemove,
@@ -102,6 +104,8 @@ export function AdminContentEditor({
           onRemoveSelectedSectionItem={onRemoveSelectedSectionItem}
           onSelectSection={onSelectSection}
           onSelectSectionItem={onSelectSectionItem}
+          documentView={documentView}
+          onSelectDocumentView={onSelectDocumentView}
           onValueChange={onValueChange}
           onArrayAdd={onArrayAdd}
           onArrayRemove={onArrayRemove}

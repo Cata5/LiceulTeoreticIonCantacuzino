@@ -8,6 +8,7 @@ import { AdminContentEditor } from "@/components/admin/AdminContentEditor";
 import { AdminEntityTabs } from "@/components/admin/AdminEntityTabs";
 import {
   type AdminEntity,
+  type DocumentsAdminView,
   type JsonValue,
   type PathSegment,
   buildTemplate,
@@ -24,6 +25,7 @@ import {
 
 export const runtime = "nodejs";
 const ADMIN_ENTITY_STORAGE_KEY = "admin:selectedEntity";
+const ADMIN_DOCUMENT_VIEW_STORAGE_KEY = "admin:selectedDocumentsView";
 
 function isKnownAdminEntity(value: string | null): value is AdminEntity {
   return typeof value === "string" && entities.includes(value as AdminEntity);
@@ -138,6 +140,18 @@ export default function AdminPage() {
       return "news";
     }
   });
+  const [documentView, setDocumentView] = useState<DocumentsAdminView>(() => {
+    if (typeof window === "undefined") {
+      return "docs";
+    }
+
+    try {
+      const storedView = window.localStorage.getItem(ADMIN_DOCUMENT_VIEW_STORAGE_KEY);
+      return storedView === "reviste" || storedView === "orar" ? storedView : "docs";
+    } catch {
+      return "docs";
+    }
+  });
   const [draftData, setDraftData] = useState<JsonValue | null>(null);
 
   const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
@@ -235,6 +249,14 @@ export default function AdminPage() {
       // Ignore storage failures (private mode, disabled storage, etc.).
     }
   }, [entity]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(ADMIN_DOCUMENT_VIEW_STORAGE_KEY, documentView);
+    } catch {
+      // Ignore storage failures (private mode, disabled storage, etc.).
+    }
+  }, [documentView]);
 
   useEffect(() => {
     if (!Array.isArray(draftData)) {
@@ -605,7 +627,12 @@ export default function AdminPage() {
       </div>
 
       <Card className="mt-6 p-3 sm:p-4">
-        <AdminEntityTabs entity={entity} onChange={setEntity} />
+        <AdminEntityTabs
+          entity={entity}
+          onChange={setEntity}
+          documentView={documentView}
+          onChangeDocumentView={setDocumentView}
+        />
       </Card>
 
       <div className="mt-6">
@@ -629,6 +656,8 @@ export default function AdminPage() {
           onRemoveSelectedSectionItem={handleRemoveSelectedSectionItem}
           onSelectSection={handleSelectSection}
           onSelectSectionItem={setSelectedSectionItemIndex}
+          documentView={documentView}
+          onSelectDocumentView={setDocumentView}
           onValueChange={handleValueChange}
           onArrayAdd={handleArrayAdd}
           onArrayRemove={handleArrayRemove}

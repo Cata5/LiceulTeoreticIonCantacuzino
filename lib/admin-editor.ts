@@ -11,6 +11,7 @@ export const entities = [
 ] as const;
 
 export type AdminEntity = (typeof entities)[number];
+export type DocumentsAdminView = "docs" | "reviste" | "orar";
 
 export type JsonPrimitive = string | number | boolean | null;
 export type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue };
@@ -24,7 +25,7 @@ export const entityLabels: Record<AdminEntity, string> = {
   classes: "Clase",
   teachers: "Profesori",
   gallery: "Galerie",
-  documents: "Documente + Revistă + Orar",
+  documents: "Documente",
   results: "Rezultate",
   pages: "Pagini statice",
 };

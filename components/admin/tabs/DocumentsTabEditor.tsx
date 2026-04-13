@@ -6,7 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { AdminEntityTabProps } from "@/components/admin/editor-types";
 import { GenericEntityTabEditor } from "@/components/admin/tabs/GenericEntityTabEditor";
-import { isJsonObject, type JsonValue, type PathSegment } from "@/lib/admin-editor";
+import {
+  isJsonObject,
+  type DocumentsAdminView,
+  type JsonValue,
+  type PathSegment,
+} from "@/lib/admin-editor";
 
 interface TimetableRowDraft {
   id: string;
@@ -46,14 +51,7 @@ interface TeacherCatalogEntry {
   subject: string;
 }
 
-type DocumentViewTab = "docs" | "reviste";
-
 const SCHEDULE_PDF_PATH: PathSegment[] = ["schedulePdfUrl"];
-const HIDDEN_DOCUMENT_SECTION_KEYS = new Set(["scheduleBlocks", "schedulePdfUrl", "timetableRows"]);
-const DOCUMENT_VIEW_TABS: Array<{ value: DocumentViewTab; label: string; sectionKey: string }> = [
-  { value: "docs", label: "Docs", sectionKey: "documents" },
-  { value: "reviste", label: "Reviste", sectionKey: "magazineIssues" },
-];
 const DAY_OPTIONS = ["Luni", "Marti", "Miercuri", "Joi", "Vineri"];
 
 const SUBJECT_KEYWORDS_BY_CODE: Record<string, string[]> = {
@@ -148,6 +146,7 @@ export function DocumentsTabEditor({
   draftData,
   selectedSectionKey,
   onSelectSection,
+  documentView,
   onValueChange,
   onFileBrowseUpload,
   isPathUploading,
@@ -163,25 +162,32 @@ export function DocumentsTabEditor({
   const [subjectFilter, setSubjectFilter] = useState("");
   const [teacherFilter, setTeacherFilter] = useState("");
   const [searchFilter, setSearchFilter] = useState("");
-  const [activeDocumentTab, setActiveDocumentTab] = useState<DocumentViewTab>("docs");
+  const activeDocumentView: DocumentsAdminView = documentView ?? "docs";
 
   const currentPdfUrl = useMemo(() => readSchedulePdfUrl(draftData), [draftData]);
   const currentRowsCount = useMemo(() => readTimetableRowCount(draftData), [draftData]);
-  const activeDocumentSectionKey = useMemo(
-    () => DOCUMENT_VIEW_TABS.find((tab) => tab.value === activeDocumentTab)?.sectionKey ?? "documents",
-    [activeDocumentTab]
-  );
   const filteredDraftData = useMemo(() => {
     if (!draftData || !isJsonObject(draftData)) {
       return draftData;
     }
 
-    const visibleEntries = Object.entries(draftData).filter(
-      ([key]) => key === activeDocumentSectionKey && !HIDDEN_DOCUMENT_SECTION_KEYS.has(key)
-    );
+    if (activeDocumentView === "reviste") {
+      return {
+        magazineIssues: Array.isArray(draftData.magazineIssues) ? draftData.magazineIssues : [],
+      } as JsonValue;
+    }
 
-    return Object.fromEntries(visibleEntries) as JsonValue;
-  }, [draftData, activeDocumentSectionKey]);
+    if (activeDocumentView === "orar") {
+      return {
+        scheduleBlocks: Array.isArray(draftData.scheduleBlocks) ? draftData.scheduleBlocks : [],
+        timetableRows: Array.isArray(draftData.timetableRows) ? draftData.timetableRows : [],
+      } as JsonValue;
+    }
+
+    return {
+      documents: Array.isArray(draftData.documents) ? draftData.documents : [],
+    } as JsonValue;
+  }, [draftData, activeDocumentView]);
 
   const visibleSectionKeys = useMemo(() => {
     if (!filteredDraftData || !isJsonObject(filteredDraftData)) {
@@ -198,14 +204,12 @@ export function DocumentsTabEditor({
     /^\/documents\/[^\\/]+\.pdf$/i.test(currentPdfUrl);
 
   useEffect(() => {
-    if (!selectedSectionKey || selectedSectionKey === activeDocumentSectionKey) {
-      return;
-    }
+    const nextSectionKey = visibleSectionKeys[0];
 
-    if (visibleSectionKeys.length > 0) {
-      onSelectSection(activeDocumentSectionKey);
+    if (nextSectionKey && selectedSectionKey !== nextSectionKey) {
+      onSelectSection(nextSectionKey);
     }
-  }, [activeDocumentSectionKey, onSelectSection, selectedSectionKey, visibleSectionKeys]);
+  }, [onSelectSection, selectedSectionKey, visibleSectionKeys]);
 
   const classOptions = useMemo(
     () => Array.from(new Set(editableRows.map((row) => row.className))).sort((a, b) => a.localeCompare(b, "ro")),
@@ -381,276 +385,255 @@ export function DocumentsTabEditor({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-background/40 p-2">
-        {DOCUMENT_VIEW_TABS.map((tab) => {
-          const isActive = activeDocumentTab === tab.value;
+      {activeDocumentView === "orar" ? (
+        <div className="space-y-4 rounded-2xl border border-border bg-background/50 p-4 lg:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-base font-semibold">Import Orar Din PDF</h3>
+              <p className="text-sm text-muted-foreground">
+                Incarca un PDF in documents, parseaza tabelul si aplica rezultatul in draft inainte de salvare.
+              </p>
+            </div>
+            <span className="rounded-full border border-border bg-background px-3 py-1 text-xs text-muted-foreground">
+              Randuri curente: {currentRowsCount}
+            </span>
+          </div>
 
-          return (
-            <button
-              key={tab.value}
-              type="button"
-              onClick={() => {
-                setActiveDocumentTab(tab.value);
-                onSelectSection(tab.sectionKey);
-              }}
-              className={`rounded-xl px-4 py-2.5 text-sm font-medium transition ${
-                isActive
-                  ? "bg-emerald-500 text-white shadow-sm"
-                  : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
-              }`}
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium text-muted-foreground">PDF sursa</span>
+            <Input value={currentPdfUrl} readOnly className="h-9 rounded-xl px-3 shadow-sm" />
+          </label>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              type="file"
+              accept="application/pdf"
+              className="max-w-md"
+              disabled={isSchedulePdfUploading || isParsing}
+              onChange={handleSchedulePdfUpload}
+            />
+            <Button onClick={handleParsePdf} disabled={!canParseSource || isParsing || isSchedulePdfUploading}>
+              {isParsing ? "Se parseaza..." : "Parseaza PDF"}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={handleApplyParsedRows}
+              disabled={!parseResult?.pdfUrl || editableRows.length === 0}
             >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+              Aplica randurile in draft
+            </Button>
+          </div>
 
-      <div className="space-y-4 rounded-2xl border border-border bg-background/50 p-4 lg:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="text-base font-semibold">Import Orar Din PDF</h3>
+          {parseError ? <p className="text-sm text-red-600 dark:text-red-300">{parseError}</p> : null}
+
+          {parseResult?.summary ? (
             <p className="text-sm text-muted-foreground">
-              Incarca un PDF in documents, parseaza tabelul si aplica rezultatul in draft inainte de salvare.
+              Detectat {parseResult.summary.rowCount} randuri din {parseResult.summary.totalLines} linii analizate.
+              In preview sunt editabile {editableRows.length} randuri.
             </p>
-          </div>
-          <span className="rounded-full border border-border bg-background px-3 py-1 text-xs text-muted-foreground">
-            Randuri curente: {currentRowsCount}
-          </span>
-        </div>
+          ) : null}
 
-        <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium text-muted-foreground">PDF sursa (schedulePdfUrl)</span>
-          <Input value={currentPdfUrl} readOnly className="h-9 rounded-xl px-3 shadow-sm" />
-        </label>
+          {parseResult?.diagnostics ? (
+            <p className="text-xs text-muted-foreground">
+              Tabele detectate in PDF: {parseResult.diagnostics.tableCount}
+            </p>
+          ) : null}
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Input
-            type="file"
-            accept="application/pdf"
-            className="max-w-md"
-            disabled={isSchedulePdfUploading || isParsing}
-            onChange={handleSchedulePdfUpload}
-          />
-          <Button onClick={handleParsePdf} disabled={!canParseSource || isParsing || isSchedulePdfUploading}>
-            {isParsing ? "Se parseaza..." : "Parseaza PDF"}
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={handleApplyParsedRows}
-            disabled={!parseResult?.pdfUrl || editableRows.length === 0}
-          >
-            Aplica randurile in draft
-          </Button>
-        </div>
-
-        {parseError ? <p className="text-sm text-red-600 dark:text-red-300">{parseError}</p> : null}
-
-        {parseResult?.summary ? (
-          <p className="text-sm text-muted-foreground">
-            Detectat {parseResult.summary.rowCount} randuri din {parseResult.summary.totalLines} linii analizate.
-            In preview sunt editabile {editableRows.length} randuri.
-          </p>
-        ) : null}
-
-        {parseResult?.diagnostics ? (
-          <p className="text-xs text-muted-foreground">
-            Tabele detectate in PDF: {parseResult.diagnostics.tableCount}
-          </p>
-        ) : null}
-
-        {parseResult?.warnings && parseResult.warnings.length > 0 ? (
-          <div className="space-y-1 rounded-xl border border-amber-300/60 bg-amber-50/70 p-3 text-sm text-amber-900 dark:border-amber-400/40 dark:bg-amber-500/10 dark:text-amber-200">
-            {parseResult.warnings.map((warning, index) => (
-              <p key={`warning-${index}`}>{warning}</p>
-            ))}
-          </div>
-        ) : null}
-
-        {parseResult?.diagnostics?.skippedSamples && parseResult.diagnostics.skippedSamples.length > 0 ? (
-          <details className="rounded-xl border border-border bg-background/70 p-3 text-sm">
-            <summary className="cursor-pointer font-medium">Exemple randuri neinterpretate</summary>
-            <div className="mt-2 space-y-1 text-muted-foreground">
-              {parseResult.diagnostics.skippedSamples.slice(0, 12).map((sample, index) => (
-                <p key={`sample-${index}`} className="rounded-md bg-muted/40 px-2 py-1">
-                  {sample}
-                </p>
+          {parseResult?.warnings && parseResult.warnings.length > 0 ? (
+            <div className="space-y-1 rounded-xl border border-amber-300/60 bg-amber-50/70 p-3 text-sm text-amber-900 dark:border-amber-400/40 dark:bg-amber-500/10 dark:text-amber-200">
+              {parseResult.warnings.map((warning, index) => (
+                <p key={`warning-${index}`}>{warning}</p>
               ))}
             </div>
-          </details>
-        ) : null}
+          ) : null}
 
-        {editableRows.length > 0 ? (
-          <div className="space-y-3">
-            <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-5">
-              <label className="text-xs text-muted-foreground">
-                Clasa
-                <select
-                  className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2 text-sm"
-                  value={classFilter}
-                  onChange={(event) => setClassFilter(event.target.value)}
-                >
-                  <option value="">Toate clasele</option>
-                  {classOptions.map((option) => (
-                    <option key={`filter-class-${option}`} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="text-xs text-muted-foreground">
-                Zi
-                <select
-                  className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2 text-sm"
-                  value={dayFilter}
-                  onChange={(event) => setDayFilter(event.target.value)}
-                >
-                  <option value="">Toate zilele</option>
-                  {DAY_OPTIONS.map((option) => (
-                    <option key={`filter-day-${option}`} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="text-xs text-muted-foreground">
-                Disciplina
-                <select
-                  className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2 text-sm"
-                  value={subjectFilter}
-                  onChange={(event) => setSubjectFilter(event.target.value)}
-                >
-                  <option value="">Toate disciplinele</option>
-                  {subjectOptions.map((option) => (
-                    <option key={`filter-subject-${option}`} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="text-xs text-muted-foreground">
-                Profesor
-                <select
-                  className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2 text-sm"
-                  value={teacherFilter}
-                  onChange={(event) => setTeacherFilter(event.target.value)}
-                >
-                  <option value="">Toti profesorii</option>
-                  {teacherOptions.map((option) => (
-                    <option key={`filter-teacher-${option}`} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="text-xs text-muted-foreground">
-                Cautare
-                <Input
-                  className="mt-1 h-9"
-                  value={searchFilter}
-                  onChange={(event) => setSearchFilter(event.target.value)}
-                  placeholder="clasa, disciplina, sala"
-                />
-              </label>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-medium text-muted-foreground">
-                Preview editabil (primele {previewRows.length} din {filteredRows.length} randuri filtrate)
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Profesorul este limitat la materia detectata, conform listei din pagina Profesori.
-              </p>
-            </div>
-
-            {previewRows.length > 0 ? (
-              <div className="overflow-x-auto rounded-xl border border-border">
-                <table className="min-w-full text-left text-sm">
-                  <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
-                    <tr>
-                      <th className="px-3 py-2">Clasa</th>
-                      <th className="px-3 py-2">Zi</th>
-                      <th className="px-3 py-2">Interval</th>
-                      <th className="px-3 py-2">Disciplina</th>
-                      <th className="px-3 py-2">Profesor</th>
-                      <th className="px-3 py-2">Sala</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {previewRows.map((row) => {
-                      const teacherChoices = getTeacherChoicesForRow(row);
-
-                      return (
-                        <tr key={`${row.id}-${row.day}-${row.interval}`} className="border-t border-border/70">
-                          <td className="px-3 py-2 font-medium">{row.className}</td>
-                          <td className="px-3 py-2">{row.day}</td>
-                          <td className="px-3 py-2">{row.interval}</td>
-                          <td className="px-3 py-2">
-                            <Input
-                              className="h-8 min-w-[120px]"
-                              value={row.subject}
-                              onChange={(event) =>
-                                handleRowFieldChange(row.id, "subject", event.target.value)
-                              }
-                            />
-                          </td>
-                          <td className="px-3 py-2">
-                            <select
-                              className="h-8 min-w-[220px] rounded-lg border border-border bg-background px-2"
-                              value={row.teacher}
-                              onChange={(event) =>
-                                handleRowFieldChange(row.id, "teacher", event.target.value)
-                              }
-                            >
-                              {teacherChoices.map((teacher) => (
-                                <option
-                                  key={`${row.id}-${teacher.name}-${teacher.subject}`}
-                                  value={teacher.name}
-                                >
-                                  {teacher.name}
-                                  {teacher.subject ? ` (${teacher.subject})` : ""}
-                                </option>
-                              ))}
-                            </select>
-                          </td>
-                          <td className="px-3 py-2">
-                            <Input
-                              className="h-8 min-w-[120px]"
-                              value={row.room ?? ""}
-                              placeholder="Sala"
-                              onChange={(event) =>
-                                handleRowFieldChange(row.id, "room", event.target.value)
-                              }
-                            />
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+          {parseResult?.diagnostics?.skippedSamples && parseResult.diagnostics.skippedSamples.length > 0 ? (
+            <details className="rounded-xl border border-border bg-background/70 p-3 text-sm">
+              <summary className="cursor-pointer font-medium">Exemple randuri neinterpretate</summary>
+              <div className="mt-2 space-y-1 text-muted-foreground">
+                {parseResult.diagnostics.skippedSamples.slice(0, 12).map((sample, index) => (
+                  <p key={`sample-${index}`} className="rounded-md bg-muted/40 px-2 py-1">
+                    {sample}
+                  </p>
+                ))}
               </div>
-            ) : (
-              <p className="rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
-                Nu exista randuri pentru filtrele curente. Ajusteaza filtrele pentru a vedea randurile.
-              </p>
-            )}
-          </div>
-        ) : null}
-      </div>
+            </details>
+          ) : null}
 
-      <GenericEntityTabEditor
-        {...props}
-        draftData={filteredDraftData}
-        selectedSectionKey={selectedSectionKey}
-        onSelectSection={onSelectSection}
-        hiddenSectionKeys={["scheduleBlocks", "schedulePdfUrl", "timetableRows"]}
-        onValueChange={onValueChange}
-        onFileBrowseUpload={onFileBrowseUpload}
-        isPathUploading={isPathUploading}
-      />
+          {editableRows.length > 0 ? (
+            <div className="space-y-3">
+              <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-5">
+                <label className="text-xs text-muted-foreground">
+                  Clasa
+                  <select
+                    className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2 text-sm"
+                    value={classFilter}
+                    onChange={(event) => setClassFilter(event.target.value)}
+                  >
+                    <option value="">Toate clasele</option>
+                    {classOptions.map((option) => (
+                      <option key={`filter-class-${option}`} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="text-xs text-muted-foreground">
+                  Zi
+                  <select
+                    className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2 text-sm"
+                    value={dayFilter}
+                    onChange={(event) => setDayFilter(event.target.value)}
+                  >
+                    <option value="">Toate zilele</option>
+                    {DAY_OPTIONS.map((option) => (
+                      <option key={`filter-day-${option}`} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="text-xs text-muted-foreground">
+                  Disciplina
+                  <select
+                    className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2 text-sm"
+                    value={subjectFilter}
+                    onChange={(event) => setSubjectFilter(event.target.value)}
+                  >
+                    <option value="">Toate disciplinele</option>
+                    {subjectOptions.map((option) => (
+                      <option key={`filter-subject-${option}`} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="text-xs text-muted-foreground">
+                  Profesor
+                  <select
+                    className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2 text-sm"
+                    value={teacherFilter}
+                    onChange={(event) => setTeacherFilter(event.target.value)}
+                  >
+                    <option value="">Toti profesorii</option>
+                    {teacherOptions.map((option) => (
+                      <option key={`filter-teacher-${option}`} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="text-xs text-muted-foreground">
+                  Cautare
+                  <Input
+                    className="mt-1 h-9"
+                    value={searchFilter}
+                    onChange={(event) => setSearchFilter(event.target.value)}
+                    placeholder="clasa, disciplina, sala"
+                  />
+                </label>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-medium text-muted-foreground">
+                  Preview editabil (primele {previewRows.length} din {filteredRows.length} randuri filtrate)
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Profesorul este limitat la materia detectata, conform listei din pagina Profesori.
+                </p>
+              </div>
+
+              {previewRows.length > 0 ? (
+                <div className="overflow-x-auto rounded-xl border border-border">
+                  <table className="min-w-full text-left text-sm">
+                    <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
+                      <tr>
+                        <th className="px-3 py-2">Clasa</th>
+                        <th className="px-3 py-2">Zi</th>
+                        <th className="px-3 py-2">Interval</th>
+                        <th className="px-3 py-2">Disciplina</th>
+                        <th className="px-3 py-2">Profesor</th>
+                        <th className="px-3 py-2">Sala</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {previewRows.map((row) => {
+                        const teacherChoices = getTeacherChoicesForRow(row);
+
+                        return (
+                          <tr key={`${row.id}-${row.day}-${row.interval}`} className="border-t border-border/70">
+                            <td className="px-3 py-2 font-medium">{row.className}</td>
+                            <td className="px-3 py-2">{row.day}</td>
+                            <td className="px-3 py-2">{row.interval}</td>
+                            <td className="px-3 py-2">
+                              <Input
+                                className="h-8 min-w-[120px]"
+                                value={row.subject}
+                                onChange={(event) =>
+                                  handleRowFieldChange(row.id, "subject", event.target.value)
+                                }
+                              />
+                            </td>
+                            <td className="px-3 py-2">
+                              <select
+                                className="h-8 min-w-[220px] rounded-lg border border-border bg-background px-2"
+                                value={row.teacher}
+                                onChange={(event) =>
+                                  handleRowFieldChange(row.id, "teacher", event.target.value)
+                                }
+                              >
+                                {teacherChoices.map((teacher) => (
+                                  <option
+                                    key={`${row.id}-${teacher.name}-${teacher.subject}`}
+                                    value={teacher.name}
+                                  >
+                                    {teacher.name}
+                                    {teacher.subject ? ` (${teacher.subject})` : ""}
+                                  </option>
+                                ))}
+                              </select>
+                            </td>
+                            <td className="px-3 py-2">
+                              <Input
+                                className="h-8 min-w-[120px]"
+                                value={row.room ?? ""}
+                                placeholder="Sala"
+                                onChange={(event) =>
+                                  handleRowFieldChange(row.id, "room", event.target.value)
+                                }
+                              />
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+                  Nu exista randuri pentru filtrele curente. Ajusteaza filtrele pentru a vedea randurile.
+                </p>
+              )}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {activeDocumentView !== "orar" ? (
+        <GenericEntityTabEditor
+          {...props}
+          draftData={filteredDraftData}
+          selectedSectionKey={selectedSectionKey}
+          onSelectSection={onSelectSection}
+          onValueChange={onValueChange}
+          onFileBrowseUpload={onFileBrowseUpload}
+          isPathUploading={isPathUploading}
+        />
+      ) : null}
     </div>
   );
 }

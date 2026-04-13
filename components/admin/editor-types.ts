@@ -1,4 +1,4 @@
-import type { AdminEntity, JsonValue, PathSegment } from "@/lib/admin-editor";
+import type { AdminEntity, DocumentsAdminView, JsonValue, PathSegment } from "@/lib/admin-editor";
 
 export interface AdminEntityTabProps {
   entity: AdminEntity;
@@ -20,6 +20,8 @@ export interface AdminEntityTabProps {
   onRemoveSelectedSectionItem: () => void;
   onSelectSection: (key: string) => void;
   onSelectSectionItem: (index: number) => void;
+  documentView?: DocumentsAdminView;
+  onSelectDocumentView?: (view: DocumentsAdminView) => void;
   hiddenSectionKeys?: string[];
   onValueChange: (path: PathSegment[], value: JsonValue) => void;
   onArrayAdd: (path: PathSegment[]) => void;
