@@ -108,7 +108,7 @@ export default function Navbar({ data }: NavbarProps) {
                 className={cn(
                   "rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
                   active &&
-                    "border border-emerald-700/20 bg-emerald-700 text-white shadow-sm ring-1 ring-emerald-700/10 dark:border-emerald-400/30 dark:bg-emerald-500 dark:text-slate-950 dark:ring-emerald-400/20"
+                    "bg-emerald-700 text-white shadow-sm ring-1 ring-emerald-700/10 dark:bg-emerald-500 dark:text-slate-950 dark:ring-emerald-400/20"
                 )}
               >
                 {item.title}

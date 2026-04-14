@@ -26,11 +26,11 @@ export default function NewsCard({ article }: NewsCardProps) {
         <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
           <Badge
             variant="secondary"
-            className="border border-white/20 bg-black/35 text-cyan-200 backdrop-blur-md"
+            className="bg-black/35 text-cyan-200 backdrop-blur-md"
           >
             {article.category}
           </Badge>
-          <time className="rounded-full border border-white/20 bg-black/35 px-3 py-1 text-xs font-medium text-slate-100 backdrop-blur-md">
+          <time className="rounded-full bg-black/35 px-3 py-1 text-xs font-medium text-slate-100 backdrop-blur-md">
             {formatRoDate(article.date)}
           </time>
         </div>
