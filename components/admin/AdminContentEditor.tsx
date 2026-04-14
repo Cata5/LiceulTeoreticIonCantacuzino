@@ -11,6 +11,7 @@ import type { AdminEntityTabProps } from "@/components/admin/editor-types";
 import { ClassesTabEditor } from "@/components/admin/tabs/ClassesTabEditor";
 import { DocumentsTabEditor } from "@/components/admin/tabs/DocumentsTabEditor";
 import { GalleryTabEditor } from "@/components/admin/tabs/GalleryTabEditor";
+import { MessagesTabEditor } from "@/components/admin/tabs/MessagesTabEditor";
 import { NewsTabEditor } from "@/components/admin/tabs/NewsTabEditor";
 import { PagesTabEditor } from "@/components/admin/tabs/PagesTabEditor";
 import { ProjectsTabEditor } from "@/components/admin/tabs/ProjectsTabEditor";
@@ -30,6 +31,7 @@ const entityEditorMap: Record<AdminEntity, ComponentType<AdminEntityTabProps>> =
   documents: DocumentsTabEditor,
   results: ResultsTabEditor,
   pages: PagesTabEditor,
+  messages: MessagesTabEditor,
 };
 
 export function AdminContentEditor({
@@ -62,6 +64,7 @@ export function AdminContentEditor({
 }: AdminContentEditorProps) {
   const ActiveEntityEditor = entityEditorMap[entity];
   const isCompactSettingsEditor = entity === "settings";
+  const isImmediateActionEntity = entity === "messages";
 
   return (
     <Card className={isCompactSettingsEditor ? "p-4" : "p-5"}>
@@ -72,9 +75,11 @@ export function AdminContentEditor({
             <Button variant="secondary" onClick={onReload} disabled={isLoading}>
               Reincarca
             </Button>
-            <Button onClick={onSave} disabled={isLoading || isSaving || !dirty}>
-              {isSaving ? "Se salveaza..." : "Salveaza"}
-            </Button>
+            {!isImmediateActionEntity ? (
+              <Button onClick={onSave} disabled={isLoading || isSaving || !dirty}>
+                {isSaving ? "Se salveaza..." : "Salveaza"}
+              </Button>
+            ) : null}
           </div>
           {status ? (
             <p className="text-sm text-emerald-600 dark:text-emerald-300">{status}</p>

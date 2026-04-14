@@ -178,6 +178,16 @@ function ensureSchema(db: Database.Database) {
       oferta_alt TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS contact_messages (
+      id TEXT PRIMARY KEY,
+      sender_name TEXT NOT NULL,
+      sender_email TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      body TEXT NOT NULL,
+      sent_at TEXT NOT NULL,
+      is_read INTEGER NOT NULL DEFAULT 0
+    );
+
     CREATE INDEX IF NOT EXISTS idx_news_sort_order ON news(sort_order);
     CREATE INDEX IF NOT EXISTS idx_projects_sort_order ON projects(sort_order);
     CREATE INDEX IF NOT EXISTS idx_classes_sort_order ON classes(sort_order);
@@ -188,6 +198,8 @@ function ensureSchema(db: Database.Database) {
     CREATE INDEX IF NOT EXISTS idx_schedule_blocks_sort_order ON schedule_blocks(sort_order);
     CREATE INDEX IF NOT EXISTS idx_timetable_rows_sort_order ON timetable_rows(sort_order);
     CREATE INDEX IF NOT EXISTS idx_results_entries_group_order ON results_entries(result_group, sort_order);
+    CREATE INDEX IF NOT EXISTS idx_contact_messages_sent_at ON contact_messages(sent_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_contact_messages_is_read_sent_at ON contact_messages(is_read, sent_at DESC);
   `);
 }
 

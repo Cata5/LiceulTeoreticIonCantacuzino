@@ -2,6 +2,7 @@ import Database from "better-sqlite3";
 
 import type {
   ClassItem,
+  ContactMessage,
   DocumentsData,
   GalleryItem,
   NewsArticle,
@@ -24,6 +25,7 @@ export const ADMIN_ENTITIES = [
   "documents",
   "results",
   "pages",
+  "messages",
 ] as const;
 
 export type AdminEntity = (typeof ADMIN_ENTITIES)[number];
@@ -1311,6 +1313,87 @@ function writePages(db: Database.Database, data: unknown) {
   );
 }
 
+type ContactMessageRow = {
+  id: string;
+  sender_name: string;
+  sender_email: string;
+  subject: string;
+  body: string;
+  sent_at: string;
+  is_read: number;
+};
+
+function readMessages(db: Database.Database): ContactMessage[] {
+  const rows = prepare(
+    db,
+    "messages:select-all",
+    `
+      SELECT
+        id,
+        sender_name,
+        sender_email,
+        subject,
+        body,
+        sent_at,
+        is_read
+      FROM contact_messages
+      ORDER BY sent_at DESC, id DESC
+    `
+  ).all() as ContactMessageRow[];
+
+  return rows.map((row) => ({
+    id: row.id,
+    senderName: row.sender_name,
+    senderEmail: row.sender_email,
+    subject: row.subject,
+    body: row.body,
+    sentAt: row.sent_at,
+    isRead: row.is_read === 1,
+  }));
+}
+
+function writeMessages(db: Database.Database, data: unknown) {
+  const rows = toArray<unknown>(data);
+
+  const deleteStatement = prepare(db, "messages:delete-all", "DELETE FROM contact_messages");
+  const insertStatement = prepare(
+    db,
+    "messages:insert",
+    `
+      INSERT INTO contact_messages (
+        id,
+        sender_name,
+        sender_email,
+        subject,
+        body,
+        sent_at,
+        is_read
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `
+  );
+
+  const transaction = db.transaction((items: unknown[]) => {
+    deleteStatement.run();
+
+    items.forEach((item) => {
+      const value = toObject(item);
+
+      insertStatement.run(
+        toString(value.id),
+        toString(value.senderName),
+        toString(value.senderEmail),
+        toString(value.subject),
+        toString(value.body),
+        toString(value.sentAt),
+        value.isRead ? 1 : 0
+      );
+    });
+  });
+
+  transaction(rows);
+}
+
 export function isAdminEntity(value: string): value is AdminEntity {
   return ADMIN_ENTITIES.includes(value as AdminEntity);
 }
@@ -1354,6 +1437,8 @@ export function readEntityFromDb(db: Database.Database, entity: AdminEntity): un
         ...data,
       };
     }
+    case "messages":
+      return readMessages(db);
     default:
       return null;
   }
@@ -1388,6 +1473,9 @@ export function writeEntityToDb(db: Database.Database, entity: AdminEntity, data
     case "pages":
       writePages(db, data);
       return;
+    case "messages":
+      writeMessages(db, data);
+      return;
     default:
       return;
   }
@@ -1412,7 +1500,8 @@ export function hasAnyContentRows(db: Database.Database) {
           (SELECT COUNT(*) FROM timetable_rows) +
           (SELECT COUNT(*) FROM documents_meta) +
           (SELECT COUNT(*) FROM results_entries) +
-          (SELECT COUNT(*) FROM pages)
+          (SELECT COUNT(*) FROM pages) +
+          (SELECT COUNT(*) FROM contact_messages)
         ) AS total
     `
   ).get() as { total: number } | undefined;
@@ -1436,5 +1525,6 @@ export function getEntityCounts(db: Database.Database) {
     documents: getCount("documents") + getCount("magazine_issues") + getCount("schedule_blocks") + getCount("timetable_rows") + getCount("documents_meta"),
     results: getCount("results_entries"),
     pages: getCount("pages"),
+    messages: getCount("contact_messages"),
   } satisfies Record<AdminEntity, number>;
 }

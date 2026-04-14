@@ -8,6 +8,7 @@ export const entities = [
   "documents",
   "results",
   "pages",
+  "messages",
 ] as const;
 
 export type AdminEntity = (typeof entities)[number];
@@ -28,6 +29,7 @@ export const entityLabels: Record<AdminEntity, string> = {
   documents: "Documente",
   results: "Rezultate",
   pages: "Pagini statice",
+  messages: "Mesaje",
 };
 
 export function isJsonObject(value: unknown): value is JsonObject {

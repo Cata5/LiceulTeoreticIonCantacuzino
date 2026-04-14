@@ -227,6 +227,24 @@ const pagesDataSchema = z
   })
   .strict();
 
+const messageItemSchema = z
+  .object({
+    id: idString,
+    senderName: requiredString(180),
+    senderEmail: requiredString(320).refine(
+      (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+      "Invalid email"
+    ),
+    subject: requiredString(300),
+    body: requiredString(10000),
+    sentAt: requiredString(40).refine(
+      (value) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value),
+      "Invalid datetime format"
+    ),
+    isRead: z.boolean(),
+  })
+  .strict();
+
 const settingsDataSchema = z
   .object({
     site: z
@@ -313,6 +331,7 @@ const entitySchemaMap: Record<AdminEntity, z.ZodTypeAny> = {
     })
     .strict(),
   pages: pagesDataSchema,
+  messages: z.array(messageItemSchema).max(20000),
 };
 
 const updatePayloadSchema = z

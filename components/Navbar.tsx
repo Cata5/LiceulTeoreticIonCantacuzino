@@ -21,7 +21,6 @@ export default function Navbar({ data }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Close menu when clicking outside or scrolling
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
@@ -43,16 +42,15 @@ export default function Navbar({ data }: NavbarProps) {
     };
   }, [isOpen]);
 
-  // Close menu when route changes
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsOpen(false);
   }, [pathname]);
 
   return (
-    <header 
+    <header
       ref={menuRef}
-      className="fixed left-1/2 top-3 z-50 w-[calc(100%-1rem)] max-w-6xl -translate-x-1/2 rounded-3xl border border-white/15 bg-background/60 shadow-[0_12px_35px_rgba(15,23,42,0.12)] backdrop-blur-2xl supports-[backdrop-filter]:bg-background/60 dark:border-white/10 dark:bg-background/50 sm:w-[calc(100%-2rem)] lg:top-4"
+      className="fixed left-1/2 top-3 z-50 w-[calc(100%-1rem)] max-w-6xl -translate-x-1/2 rounded-3xl bg-background/60 shadow-[0_12px_35px_rgba(15,23,42,0.12)] backdrop-blur-2xl supports-[backdrop-filter]:bg-background/60 dark:bg-background/50 sm:w-[calc(100%-2rem)] lg:top-4"
     >
       <div className="mx-auto flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="inline-flex items-center" aria-label="Liceul Teoretic Ion Cantacuzino">
@@ -100,16 +98,17 @@ export default function Navbar({ data }: NavbarProps) {
 
         <nav className="hidden items-center gap-1 lg:flex">
           {data.links.map((item) => {
-            const active =
-              item.href === "/" ? pathname === item.href : pathname.startsWith(item.href);
+            const active = item.href === "/" ? pathname === item.href : pathname.startsWith(item.href);
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground",
-                  active && "bg-accent text-foreground"
+                  "rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                  active &&
+                    "border border-emerald-700/20 bg-emerald-700 text-white shadow-sm ring-1 ring-emerald-700/10 dark:border-emerald-400/30 dark:bg-emerald-500 dark:text-slate-950 dark:ring-emerald-400/20"
                 )}
               >
                 {item.title}
@@ -143,10 +142,7 @@ export default function Navbar({ data }: NavbarProps) {
           >
             <nav className="flex flex-col gap-1 px-4 pb-6 pt-4 sm:px-6">
               {data.links.map((item, i) => {
-                const active =
-                  item.href === "/"
-                    ? pathname === item.href
-                    : pathname.startsWith(item.href);
+                const active = item.href === "/" ? pathname === item.href : pathname.startsWith(item.href);
 
                 return (
                   <motion.div
@@ -158,17 +154,18 @@ export default function Navbar({ data }: NavbarProps) {
                   >
                     <Link
                       href={item.href}
+                      aria-current={active ? "page" : undefined}
                       onClick={() => setIsOpen(false)}
                       className={cn(
-                        "group relative flex items-center rounded-2xl px-5 py-3.5 text-base font-medium transition-all",
+                        "group relative flex items-center rounded-2xl px-5 py-3.5 text-base font-medium transition-colors",
                         active
-                          ? "bg-primary/10 text-primary"
-                          : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                          ? "border border-emerald-700/20 bg-emerald-700 text-white shadow-sm dark:border-emerald-400/30 dark:bg-emerald-500 dark:text-slate-950"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
                       )}
                     >
                       {item.title}
                       {active && (
-                        <span className="absolute left-0 top-1/2 h-1/2 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+                        <span className="absolute left-0 top-1/2 h-1/2 w-1 -translate-y-1/2 rounded-r-full bg-emerald-200 dark:bg-slate-950" />
                       )}
                     </Link>
                   </motion.div>
@@ -181,3 +178,4 @@ export default function Navbar({ data }: NavbarProps) {
     </header>
   );
 }
+

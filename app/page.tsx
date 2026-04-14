@@ -62,21 +62,21 @@ export default function HomePage() {
         title="Despre liceu"
         subtitle="Cu o tradiție puternică în educație, liceul nostru formează generații de elevi pregătiți pentru viitor."
       >
-        <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-          <div className="rounded-3xl border border-white/30 bg-white/70 p-6 shadow-xl shadow-black/5 backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
-            <h3 className="text-xl font-semibold">Excelență academică și formare umană</h3>
-            <p className="mt-3 text-sm text-muted-foreground sm:text-base">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr]">
+          <div className="flex flex-col justify-center rounded-2xl border border-border bg-card p-8 shadow-sm">
+            <h3 className="text-2xl font-semibold tracking-tight">Excelență academică și formare umană</h3>
+            <p className="mt-4 leading-relaxed text-muted-foreground">
               Liceul Teoretic Ion Cantacuzino este fostul liceu sanitar din Argeș și continuă
               să ofere programe liceale și postliceale relevante pentru piața muncii.
             </p>
-            <p className="mt-3 text-sm text-muted-foreground sm:text-base">
+            <p className="mt-4 leading-relaxed text-muted-foreground">
               Punem accent pe inovație, orientare vocațională, digitalizare și parteneriate
               educaționale locale și internaționale.
             </p>
           </div>
-          <div className="rounded-3xl border border-white/30 bg-white/70 p-6 shadow-xl shadow-black/5 backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
-            <h3 className="text-xl font-semibold">Misiune</h3>
-            <p className="mt-3 text-sm text-muted-foreground sm:text-base">
+          <div className="flex flex-col justify-center rounded-2xl border border-border bg-card p-8 shadow-sm">
+            <h3 className="text-2xl font-semibold tracking-tight">Misiune</h3>
+            <p className="mt-4 leading-relaxed text-muted-foreground">
               Susținem fiecare elev să își descopere traseul propriu prin educație de
               calitate, mentorat și experiențe practice.
             </p>

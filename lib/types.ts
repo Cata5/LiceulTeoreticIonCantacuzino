@@ -176,3 +176,20 @@ export interface PagesData {
     alt: string;
   };
 }
+
+export interface ContactMessage {
+  id: string;
+  senderName: string;
+  senderEmail: string;
+  subject: string;
+  body: string;
+  sentAt: string;
+  isRead: boolean;
+}
+
+export interface ContactMessageInput {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}

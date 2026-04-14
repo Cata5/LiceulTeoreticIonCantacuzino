@@ -7,9 +7,7 @@ export default function Footer() {
   const footerLinks = settings.footer.links;
 
   const schoolSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(siteConfig.name)}`;
-  const mapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    siteConfig.contact.address
-  )}`;
+  const mapsSearchUrl = "https://www.google.com/maps/place/Ion+Cantacuzino+Theoretical+High+School/@44.8707775,24.8420988,17z/data=!3m1!4b1!4m6!3m5!1s0x40b2bb9f67a51027:0xa10ee536dcca1535!8m2!3d44.8707775!4d24.8446791!16s%2Fg%2F11c1xdr4hn?entry=ttu&g_ep=EgoyMDI2MDQwOC4wIKXMDSoASAFQAw%3D%3D";
 
   return (
     <footer className="mt-16 border-t border-white/20 bg-gradient-to-b from-transparent to-emerald-500/5 py-10">

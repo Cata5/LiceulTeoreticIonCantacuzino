@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, GraduationCap, HeartPulse } from "lucide-react";
 
 import Layout from "@/components/Layout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { getPagesData } from "@/lib/content";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -50,8 +50,6 @@ export default function OfertaEducationalaPage() {
     <Layout
       title={pagesData.ofertaEducationala.title}
       description={pagesData.ofertaEducationala.description}
-      image={pagesData.ofertaEducationala.image}
-      imageAlt={pagesData.ofertaEducationala.alt}
       breadcrumbs={[{ label: "Ofertă educațională" }]}
     >
       <div className="grid gap-6 md:grid-cols-2">
@@ -61,35 +59,39 @@ export default function OfertaEducationalaPage() {
           return (
             <Card
               key={option.title}
-              className="group overflow-hidden p-0 transition duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-emerald-500/15"
+              className="group flex flex-col overflow-hidden rounded-2xl transition-all duration-300 hover:border-emerald-500/30 hover:shadow-lg dark:hover:shadow-emerald-900/20"
             >
-              <div className={`h-1.5 bg-gradient-to-r ${option.accent}`} />
-              <CardHeader className="p-6 pb-3">
-                <div className="flex items-start justify-between gap-4">
-                  <CardTitle className="text-2xl tracking-tight sm:text-3xl">{option.title}</CardTitle>
-                  <span className="inline-flex size-10 items-center justify-center rounded-2xl bg-accent/90 text-emerald-700 dark:text-emerald-300">
-                    <Icon className="size-5" />
-                  </span>
+              <div className="flex flex-1 flex-col p-8">
+                <div className="mb-6 flex items-center gap-4">
+                  <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
+                    <Icon className="size-7 stroke-[1.5]" />
+                  </div>
+                  <h2 className="text-2xl font-bold tracking-tight">{option.title}</h2>
                 </div>
-              </CardHeader>
-              <CardContent className="px-6 pb-6">
-                <p className="text-sm text-muted-foreground sm:text-base">{option.description}</p>
-                <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-                  {option.highlights.map((item) => (
-                    <li key={item} className="flex items-start gap-2">
-                      <span className="mt-1.5 size-1.5 rounded-full bg-emerald-500" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href={option.href}
-                  className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 transition group-hover:gap-2 dark:text-emerald-300"
-                >
-                  Vezi detalii
-                  <ChevronRight className="size-4" />
-                </Link>
-              </CardContent>
+                <p className="mb-8 text-base text-muted-foreground">{option.description}</p>
+                <div className="mb-8 flex-1">
+                  <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                    Repere
+                  </h3>
+                  <ul className="space-y-4">
+                    {option.highlights.map((item) => (
+                      <li key={item} className="flex gap-3">
+                        <div className="mt-1.5 size-2 shrink-0 rounded-full bg-emerald-500" />
+                        <span className="text-foreground/90 leading-relaxed">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mt-auto border-t border-border/50 pt-6">
+                  <Link
+                    href={option.href}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 sm:w-auto"
+                  >
+                    Descoperă detaliile
+                    <ChevronRight className="size-4" />
+                  </Link>
+                </div>
+              </div>
             </Card>
           );
         })}

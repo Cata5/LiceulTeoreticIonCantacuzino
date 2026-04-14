@@ -39,6 +39,11 @@ const ENTITY_FILE_NAMES: Record<AdminEntity, string> = {
   documents: "documents.json",
   results: "results.json",
   pages: "pages.json",
+  messages: "messages.json",
+};
+
+const OPTIONAL_ENTITY_DEFAULTS: Partial<Record<AdminEntity, unknown>> = {
+  messages: [],
 };
 
 function readMetadataValue(db: Database.Database, key: string) {
@@ -80,6 +85,11 @@ function readJsonSnapshot(
     const filePath = path.join(sourceDir, fileName);
 
     if (!existsSync(filePath)) {
+      if (Object.hasOwn(OPTIONAL_ENTITY_DEFAULTS, entity)) {
+        snapshot[entity] = OPTIONAL_ENTITY_DEFAULTS[entity] as unknown;
+        continue;
+      }
+
       if (options.requireAllFiles) {
         throw new Error(`Missing migration source file: ${fileName}`);
       }
