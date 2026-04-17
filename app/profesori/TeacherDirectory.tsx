@@ -94,14 +94,14 @@ export function TeacherDirectory({ teachers }: { teachers: TeacherItem[] }) {
           <div className="flex gap-2">
             <button
               onClick={scrollLeft}
-              className="group flex h-10 w-10 items-center justify-center border border-border/50 bg-background transition-colors hover:bg-foreground hover:text-background"
+              className="group flex h-10 w-10 items-center justify-center border border-border/50 bg-background transition-colors hover:border-emerald-600 hover:bg-emerald-600 hover:text-white dark:hover:border-emerald-500 dark:hover:bg-emerald-500"
               aria-label="Scroll left"
             >
               <ArrowLeft className="h-5 w-5 transition-transform group-hover:-translate-x-1" />
             </button>
             <button
               onClick={scrollRight}
-              className="group flex h-10 w-10 items-center justify-center border border-border/50 bg-background transition-colors hover:bg-foreground hover:text-background"
+              className="group flex h-10 w-10 items-center justify-center border border-border/50 bg-background transition-colors hover:border-emerald-600 hover:bg-emerald-600 hover:text-white dark:hover:border-emerald-500 dark:hover:bg-emerald-500"
               aria-label="Scroll right"
             >
               <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
