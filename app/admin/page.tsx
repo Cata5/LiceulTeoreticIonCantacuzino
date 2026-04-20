@@ -27,6 +27,74 @@ export const runtime = "nodejs";
 const ADMIN_ENTITY_STORAGE_KEY = "admin:selectedEntity";
 const ADMIN_DOCUMENT_VIEW_STORAGE_KEY = "admin:selectedDocumentsView";
 
+function slugifyId(value: string, fallback: string) {
+  const slug = value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  return slug || fallback;
+}
+
+function normalizeMagazineIssueForAdmin(item: JsonValue, index: number): JsonValue {
+  const fallbackTitle = `Revista ${index + 1}`;
+  const fallbackId = `revista-${index + 1}`;
+
+  if (isJsonObject(item)) {
+    const title =
+      typeof item.title === "string" && item.title.trim().length > 0
+        ? item.title.trim()
+        : fallbackTitle;
+    const id =
+      typeof item.id === "string" && item.id.trim().length > 0
+        ? item.id.trim()
+        : slugifyId(title, fallbackId);
+
+    return {
+      ...item,
+      id,
+      title,
+      pdfUrl: typeof item.pdfUrl === "string" ? item.pdfUrl : "#",
+      cover: typeof item.cover === "string" ? item.cover : "#",
+    };
+  }
+
+  if (typeof item === "string") {
+    const title = item.trim().length > 0 ? item.trim() : fallbackTitle;
+
+    return {
+      id: slugifyId(title, fallbackId),
+      title,
+      pdfUrl: "#",
+      cover: "#",
+    };
+  }
+
+  return {
+    id: fallbackId,
+    title: fallbackTitle,
+    pdfUrl: "#",
+    cover: "#",
+  };
+}
+
+function normalizeEntityDataForAdmin(targetEntity: AdminEntity, data: JsonValue): JsonValue {
+  if (targetEntity !== "documents" || !isJsonObject(data)) {
+    return data;
+  }
+
+  const currentIssues = Array.isArray(data.magazineIssues) ? data.magazineIssues : [];
+
+  return {
+    ...data,
+    magazineIssues: currentIssues.map((item, index) =>
+      normalizeMagazineIssueForAdmin(item, index)
+    ),
+  };
+}
+
 function isKnownAdminEntity(value: string | null): value is AdminEntity {
   return typeof value === "string" && entities.includes(value as AdminEntity);
 }
@@ -182,19 +250,21 @@ export default function AdminPage() {
         throw new Error("Datele primite nu sunt intr-un format JSON editabil.");
       }
 
-      setDraftData(payload.data);
+      const normalizedData = normalizeEntityDataForAdmin(targetEntity, payload.data);
 
-      if (Array.isArray(payload.data)) {
-        setSelectedItemIndex(payload.data.length > 0 ? 0 : null);
+      setDraftData(normalizedData);
+
+      if (Array.isArray(normalizedData)) {
+        setSelectedItemIndex(normalizedData.length > 0 ? 0 : null);
         setSelectedSectionKey(null);
         setSelectedSectionItemIndex(null);
-      } else if (isJsonObject(payload.data)) {
-        const keys = Object.keys(payload.data);
+      } else if (isJsonObject(normalizedData)) {
+        const keys = Object.keys(normalizedData);
         const firstKey = keys[0] ?? null;
         setSelectedSectionKey(firstKey);
 
         if (firstKey) {
-          const firstValue = payload.data[firstKey];
+          const firstValue = normalizedData[firstKey];
           setSelectedSectionItemIndex(Array.isArray(firstValue) && firstValue.length > 0 ? 0 : null);
         } else {
           setSelectedSectionItemIndex(null);
@@ -207,7 +277,7 @@ export default function AdminPage() {
         setSelectedSectionItemIndex(null);
       }
 
-      setSavedDataSnapshot(JSON.stringify(payload.data));
+      setSavedDataSnapshot(JSON.stringify(normalizedData));
     } catch (loadError) {
       const message =
         loadError instanceof Error ? loadError.message : "Eroare necunoscuta la incarcare.";
@@ -356,11 +426,30 @@ export default function AdminPage() {
           return node;
         }
 
+        if (
+          entity === "documents" &&
+          path.length === 1 &&
+          path[0] === "magazineIssues"
+        ) {
+          const nextIndex = node.length + 1;
+          const nextTitle = `Revista ${nextIndex}`;
+
+          return [
+            ...node,
+            {
+              id: `revista-${nextIndex}`,
+              title: nextTitle,
+              pdfUrl: "#",
+              cover: "#",
+            },
+          ];
+        }
+
         const template = node.length > 0 ? buildTemplate(node[0]) : "";
         return [...node, template];
       });
     });
-  }, []);
+  }, [entity]);
 
   const handleArrayRemove = useCallback((path: PathSegment[], indexToRemove: number) => {
     setDraftData((current) => {

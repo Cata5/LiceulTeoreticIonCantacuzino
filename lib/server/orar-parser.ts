@@ -100,8 +100,8 @@ const SUBJECT_KEYWORDS_BY_CODE: Record<string, string[]> = {
   LOG: ["SOCIO", "SOCIO UMANE"],
   DIR: ["SOCIO", "SOCIO UMANE", "PSIHOLOGIE"],
   EDF: ["EDUCATIE FIZICA"],
-  EDV: ["EDUCATIE FIZICA"],
-  EDM: ["EDUCATIE FIZICA", "EDUCATIE MUZICALA"],
+  EDV: ["EDUCATIE VIZUALA", "ARTE", "PLASTICA"],
+  EDM: ["EDUCATIE MUZICALA"],
   EDA: ["ECONOMIE", "ANTREPRENORIALA"],
   EDU: ["EDUCATIE"],
 };
@@ -135,7 +135,9 @@ function normalizeTeacherName(value: string) {
     return "";
   }
 
-  return cleanTextCell(cleaned.replace(/^\s*(?:PROF\.?|PROFESOR)\s+/i, ""));
+  return cleanTextCell(
+    cleaned.replace(/^\s*(?:PROF\.?|PROFESOR)\s+/i, "").replace(/AlexAndra/g, "Alexandra")
+  );
 }
 
 function parseDay(value: string): TimetableDay | null {
@@ -193,7 +195,9 @@ function findIntervalForPeriod(period: number, scheduleBlocks: ScheduleBlock[]) 
 function normalizeInterval(rawValue: string, scheduleBlocks: ScheduleBlock[]) {
   const raw = cleanTextCell(rawValue.replace(/[–—]/g, "-"));
 
-  const rangeMatch = raw.match(/(\d{1,2})[:.](\d{2})\s*-\s*(\d{1,2})[:.](\d{2})/);
+  // Match ranges like 14:00 - 14:50 or 14,00-14,50 or 13.00 - 13.50
+  // Support : , . as separators
+  const rangeMatch = raw.match(/(\d{1,2})[:.,\s](\d{2})\s*-\s*(\d{1,2})[:.,\s](\d{2})/);
 
   if (rangeMatch) {
     const start = formatClockPart(rangeMatch[1], rangeMatch[2]);
@@ -447,8 +451,10 @@ function extractRoom(raw: string) {
   }
 
   const normalizedRoomChunk = roomMatch[0]
-    .replace(/\)\s*(?:OP?[A-Z]{2,8})\b.*$/i, ")")
-    .replace(/\s+(?:OP?[A-Z]{2,8})\s*-\s*i\(.*$/i, "");
+    .replace(/\)\s*[A-Z]{2,8}\b.*$/i, ")")
+    .replace(/\s+[A-Z]{2,8}\s*-\s*i\(.*$/i, "")
+    .replace(/[,;]\s*[A-Z]{2,8}.*$/i, "")
+    .replace(/\)\s*i\(.*$/i, ")");
 
   return cleanTextCell(normalizedRoomChunk.replace(/[),.;:\s]+$/g, ""));
 }
@@ -473,10 +479,8 @@ function sanitizeSubject(raw: string) {
   return cleanTextCell(
     raw
       .replace(/\b(?:PROF\.?|DOAMNA|DOMNUL)\b/gi, "")
-      .replace(/\s*-\s*i\([^)]+\)/gi, "")
-      .replace(/\s*-\s*i\([^)]*$/gi, "")
-      .replace(/\bi\([^)]+\)/gi, "")
-      .replace(/\bi\([^)]*$/gi, "")
+      .replace(/\s*-\s*i\([^)]*(?:\)|$)/gi, "")
+      .replace(/\bi\([^)]*(?:\)|$)/gi, "")
       .replace(/[,;]?\s*(?:SALA|LABORATOR|LAB\.?|CABINET).*$/i, "")
       .replace(/\([^)]*$/g, "")
       .replace(/[|;]/g, " ")
@@ -615,17 +619,51 @@ function normalizeAndFillTeachers(rows: Omit<TimetableRow, "id">[], teachers: Te
   let inferredCount = 0;
 
   const normalizedRows = rows.map((row) => {
-    const normalizedTeacher = normalizeTeacherName(row.teacher);
-    let teacher = normalizedTeacher || "Nespecificat";
+    const rawTeacher = row.teacher || "Nespecificat";
+    const teacherParts = rawTeacher.split(/\s*[\/]\s*/).map(normalizeTeacherName).map(t => t || "Nespecificat");
+    const subjectParts = row.subject.split(/\s*[\/]\s*/).filter(Boolean);
 
-    if (teacher === "Nespecificat") {
+    let finalTeacherParts: string[] = [];
+
+    // Case 1: Multiple parts to match (most common for split cards)
+    if (teacherParts.length > 1 && subjectParts.length === teacherParts.length) {
+      finalTeacherParts = teacherParts.map((tPart, idx) => {
+        if (tPart === "Nespecificat") {
+          const inferred = inferTeacherFromSubject(subjectParts[idx], teachers);
+          if (inferred) {
+            inferredCount += 1;
+            return inferred;
+          }
+        }
+        return tPart;
+      });
+    } 
+    // Case 2: Unified "Nespecificat" for a multi-subject card
+    else if (teacherParts.length === 1 && teacherParts[0] === "Nespecificat" && subjectParts.length > 1) {
       const inferred = inferTeacherFromSubject(row.subject, teachers);
-
       if (inferred) {
-        teacher = inferred;
+        finalTeacherParts = inferred.split(/\s*[\/]\s*/);
         inferredCount += 1;
+      } else {
+        finalTeacherParts = ["Nespecificat"];
       }
     }
+    // Case 3: Standard single row
+    else {
+      let teacher = teacherParts[0];
+      if (teacher === "Nespecificat") {
+        const inferred = inferTeacherFromSubject(row.subject, teachers);
+        if (inferred) {
+          teacher = inferred;
+          inferredCount += 1;
+        }
+      }
+      finalTeacherParts = [teacher];
+    }
+
+    // Deduplicate if identical (e.g. Teacher A / Teacher A -> Teacher A)
+    const uniqueParts = Array.from(new Set(finalTeacherParts));
+    const teacher = uniqueParts.join(" / ");
 
     return {
       ...row,
@@ -1107,25 +1145,57 @@ interface SplitCellEntry {
 }
 
 function extractSplitCellEntries(rawCell: string) {
+  const cleaned = cleanTextCell(rawCell);
   const entries: SplitCellEntry[] = [];
 
+  // Strategy 1: Traditional subgroups like FRA - i(...)
   const subgroupRegex = /\b(OP?[A-Z]{2,8})\s*-\s*i\(([^)]*)\)?/gi;
-
-  for (const match of rawCell.matchAll(subgroupRegex)) {
+  for (const match of cleaned.matchAll(subgroupRegex)) {
     entries.push({
       subject: cleanTextCell(match[1] ?? ""),
       details: cleanTextCell(match[2] ?? ""),
     });
   }
+  if (entries.length >= 2) return entries;
 
-  if (entries.length >= 2) {
-    return entries;
+  // Strategy 2: Component-wise slashes (e.g. FRA / GER teacher1 / teacher2 room1 / room2)
+  const subjectTokens = cleaned.match(/\b(?:OP)?[A-Z]{2,8}\b/g) ?? [];
+  const uniqueSubjects = Array.from(new Set(subjectTokens)).filter(s => 
+    !["SALA", "LAB", "PROF", "PROFESOR"].includes(s.toUpperCase())
+  );
+
+  if (uniqueSubjects.length >= 2) {
+    // If we have multiple subjects, the details are usually spread across the cell segments
+    const segments = cleaned.split(/\s*[\/]\s*/).map(cleanTextCell).filter(Boolean);
+    
+    // If segment count matches or is multiple of subject count, we can distribute them
+    const result: SplitCellEntry[] = [];
+    for (let i = 0; i < uniqueSubjects.length; i++) {
+      const subject = uniqueSubjects[i];
+      // Collect segments that relate to this "index"
+      // e.g. Subject at index 0, Teacher part at index 2, Room part at index 4 etc.
+      const multiplier = Math.floor(segments.length / uniqueSubjects.length);
+      const detailsParts: string[] = [];
+      for (let m = 0; m < multiplier; m++) {
+        const segIndex = i + (m * uniqueSubjects.length);
+        const seg = segments[segIndex];
+        // If the segment is not the subject itself, add to details
+        if (seg && normalizeForMatch(seg) !== normalizeForMatch(subject)) {
+          detailsParts.push(seg);
+        }
+      }
+      result.push({
+        subject,
+        details: detailsParts.join(" "),
+      });
+    }
+    if (result.length >= 2) return result;
   }
 
+  // Strategy 3: Parenthesized subgroups like FRA (details)
   const fallbackEntries: SplitCellEntry[] = [];
   const parenthesizedRegex = /\b(OP?[A-Z]{2,8})\s*\(([^)]*)\)/gi;
-
-  for (const match of rawCell.matchAll(parenthesizedRegex)) {
+  for (const match of cleaned.matchAll(parenthesizedRegex)) {
     fallbackEntries.push({
       subject: cleanTextCell(match[1] ?? ""),
       details: cleanTextCell(match[2] ?? ""),
@@ -1161,16 +1231,35 @@ function parseCellPayloads(
           extractTeacher(entry.details, teacherLookup) ||
           "Nespecificat";
 
+        const room = cleanRoomValue(entry.details);
+
         return {
           subject,
           teacher,
-          room: cleanRoomValue(entry.details),
+          room: room || cleanRoomValue(entry.subject),
         };
       })
       .filter((payload): payload is { subject: string; teacher: string; room: string } => payload !== null);
 
     if (splitPayloads.length > 0) {
-      return splitPayloads;
+      if (splitPayloads.length === 1) {
+        return splitPayloads;
+      }
+
+      // Merge multiple payloads into one single unified row
+      const mergedSubject = splitPayloads.map(p => p.subject).join(" / ");
+      
+      const teacherSet = new Set(splitPayloads.map(p => p.teacher));
+      const mergedTeacher = Array.from(teacherSet).join(" / ");
+      
+      const roomSet = new Set(splitPayloads.map(p => p.room).filter(Boolean));
+      const mergedRoom = Array.from(roomSet).join(" / ");
+
+      return [{
+        subject: mergedSubject,
+        teacher: mergedTeacher,
+        room: mergedRoom
+      }];
     }
   }
 
@@ -1231,6 +1320,41 @@ function isLikelyDayMarkerLine(line: string) {
   return parseDay(cleaned) !== null;
 }
 
+function extractLeadingHourIndex(line: string) {
+  const cleaned = cleanTextCell(line);
+  const match = cleaned.match(/^(?:ORA\s*)?(\d{1,2})\s*(?:[).:-]\s*)?(.+)$/i);
+
+  if (!match) {
+    return {
+      hourIndex: null,
+      lineWithoutHour: cleaned,
+    };
+  }
+
+  const hourIndex = Number.parseInt(match[1], 10);
+  const lineWithoutHour = cleanTextCell(match[2] ?? "");
+
+  if (!Number.isFinite(hourIndex) || hourIndex < 1 || hourIndex > 20 || !lineWithoutHour) {
+    return {
+      hourIndex: null,
+      lineWithoutHour: cleaned,
+    };
+  }
+
+  // Avoid interpreting clock prefixes such as 13:00 as lesson indexes.
+  if (/^\d{1,2}[:.,]\d{2}\b/.test(lineWithoutHour)) {
+    return {
+      hourIndex: null,
+      lineWithoutHour: cleaned,
+    };
+  }
+
+  return {
+    hourIndex,
+    lineWithoutHour,
+  };
+}
+
 function isLikelySubjectCodeLine(line: string) {
   const cleaned = cleanTextCell(line);
 
@@ -1248,7 +1372,24 @@ function isLikelySubjectCodeLine(line: string) {
     return false;
   }
 
-  return /-\s*i\(/i.test(cleaned) || /^(?:OP)?[A-Z\u0102\u00C2\u00CE\u0218\u021A]{2,10}(?:\b|\s*\()/u.test(cleaned);
+  const { lineWithoutHour } = extractLeadingHourIndex(cleaned);
+
+  // Allow optional leading hour index: "1 MAT" or "2 FRA - i(...)"
+  return /^(?:-\s*i\(|(?:OP)?[A-Z\u0102\u00C2\u00CE\u0218\u021A]{2,10}(?:\b|\s*\())/u.test(
+    lineWithoutHour
+  );
+}
+
+interface DaySlotPayload {
+  subject: string;
+  teacher: string;
+  room: string;
+}
+
+interface DaySlotParseResult {
+  payloads: DaySlotPayload[];
+  nextIndex: number;
+  hourIndex: number | null;
 }
 
 function parseDaySlotFromLines(
@@ -1257,18 +1398,27 @@ function parseDaySlotFromLines(
   classLookup: LookupEntry[],
   teacherLookup: { original: string; normalized: string }[],
   teacherInitialsLookup: Map<string, string>
-) {
+): DaySlotParseResult | null {
   let index = startIndex;
   const parts: string[] = [];
-  const firstLine = cleanTextCell(lines[index] ?? "");
+  let firstLine = cleanTextCell(lines[index] ?? "");
 
   if (!isLikelySubjectCodeLine(firstLine)) {
     return null;
   }
 
+  // Extract explicit hour index if present (e.g. "2 MAT", "2. MAT", "Ora 2 MAT").
+  const extractedHour = extractLeadingHourIndex(firstLine);
+  const hourIndex = extractedHour.hourIndex;
+  firstLine = extractedHour.lineWithoutHour;
+
   if (/-\s*i\(/i.test(firstLine)) {
     while (index < lines.length) {
       let subgroupLine = cleanTextCell(lines[index] ?? "");
+
+      if (index === startIndex) {
+        subgroupLine = extractLeadingHourIndex(subgroupLine).lineWithoutHour;
+      }
 
       if (!/-\s*i\(/i.test(subgroupLine)) {
         break;
@@ -1306,7 +1456,7 @@ function parseDaySlotFromLines(
 
       parts.push(subgroupLine);
 
-      const nextLine = cleanTextCell(lines[index] ?? "");
+      const nextLine = extractLeadingHourIndex(cleanTextCell(lines[index] ?? "")).lineWithoutHour;
 
       if (!/-\s*i\(/i.test(nextLine)) {
         break;
@@ -1316,6 +1466,7 @@ function parseDaySlotFromLines(
     return {
       payloads: parseCellPayloads(parts.join("\n"), teacherLookup, teacherInitialsLookup),
       nextIndex: index,
+      hourIndex,
     };
   }
 
@@ -1408,6 +1559,7 @@ function parseDaySlotFromLines(
     return {
       payloads,
       nextIndex: index,
+      hourIndex,
     };
   }
 
@@ -1426,6 +1578,7 @@ function parseDaySlotFromLines(
       },
     ],
     nextIndex: index,
+    hourIndex,
   };
 }
 
@@ -1493,7 +1646,7 @@ function parseRowsFromClassPageText(
 
     index += 1;
 
-    const daySlotPayloads: Array<Array<{ subject: string; teacher: string; room: string }>> = [];
+    const daySlots: DaySlotParseResult[] = [];
 
     while (index < lines.length) {
       const nextLine = cleanTextCell(lines[index] ?? "");
@@ -1525,18 +1678,57 @@ function parseRowsFromClassPageText(
         continue;
       }
 
-      daySlotPayloads.push(parsedSlot.payloads);
+      daySlots.push(parsedSlot);
       index = parsedSlot.nextIndex;
     }
 
-    for (let slotIndex = 0; slotIndex < daySlotPayloads.length; slotIndex += 1) {
-      const interval = intervals[slotIndex];
+    let sequentialIndex: number | null = null;
 
-      if (!interval) {
-        break;
+    for (let slotIndex = 0; slotIndex < daySlots.length; slotIndex += 1) {
+      const slot = daySlots[slotIndex];
+      const explicitHourIndex =
+        typeof slot.hourIndex === "number" && Number.isFinite(slot.hourIndex) && slot.hourIndex >= 1
+          ? slot.hourIndex
+          : null;
+
+      let targetSlotIndex = 0;
+
+      if (explicitHourIndex !== null) {
+        targetSlotIndex = explicitHourIndex - 1;
+        sequentialIndex = targetSlotIndex;
+      } else if (sequentialIndex !== null) {
+        sequentialIndex += 1;
+        targetSlotIndex = sequentialIndex;
+      } else {
+        // In class-page text extraction, empty leading cells are usually omitted.
+        // Right-align by default, then adjust only if explicit indices are discovered.
+        let inferredStartIndex = Math.max(0, intervals.length - daySlots.length);
+
+        for (let lookAhead = slotIndex + 1; lookAhead < daySlots.length; lookAhead += 1) {
+          const nextExplicitHour = daySlots[lookAhead].hourIndex;
+
+          if (
+            typeof nextExplicitHour === "number" &&
+            Number.isFinite(nextExplicitHour) &&
+            nextExplicitHour >= 1
+          ) {
+            const distance = lookAhead - slotIndex;
+            inferredStartIndex = Math.max(0, nextExplicitHour - 1 - distance);
+            break;
+          }
+        }
+
+        targetSlotIndex = inferredStartIndex;
+        sequentialIndex = targetSlotIndex;
       }
 
-      for (const payload of daySlotPayloads[slotIndex] ?? []) {
+      const interval = intervals[targetSlotIndex];
+
+      if (!interval) {
+        continue;
+      }
+
+      for (const payload of slot.payloads ?? []) {
         rows.push({
           classId: classMatch.id,
           className: classMatch.name,
@@ -2041,6 +2233,249 @@ function sortRows(rows: Omit<TimetableRow, "id">[], scheduleBlocks: ScheduleBloc
   });
 }
 
+function resolveShiftConflicts(
+  rows: Omit<TimetableRow, "id">[],
+  scheduleBlocks: ScheduleBlock[]
+) {
+  const intervalSet = new Set<string>();
+
+  for (const block of scheduleBlocks) {
+    const normalized = normalizeInterval(block.interval, scheduleBlocks);
+
+    if (/^\d{2}:\d{2}\s*-\s*\d{2}:\d{2}$/.test(normalized)) {
+      intervalSet.add(normalized);
+    }
+  }
+
+  for (const row of rows) {
+    const normalized = normalizeInterval(row.interval, scheduleBlocks);
+
+    if (/^\d{2}:\d{2}\s*-\s*\d{2}:\d{2}$/.test(normalized)) {
+      intervalSet.add(normalized);
+    }
+  }
+
+  const orderedIntervals = Array.from(intervalSet).sort((left, right) => {
+    const leftMatch = left.match(/^(\d{2}):(\d{2})/);
+    const rightMatch = right.match(/^(\d{2}):(\d{2})/);
+
+    if (!leftMatch || !rightMatch) {
+      return left.localeCompare(right, "ro");
+    }
+
+    const leftMinutes = Number.parseInt(leftMatch[1], 10) * 60 + Number.parseInt(leftMatch[2], 10);
+    const rightMinutes =
+      Number.parseInt(rightMatch[1], 10) * 60 + Number.parseInt(rightMatch[2], 10);
+
+    return leftMinutes - rightMinutes;
+  });
+
+  if (orderedIntervals.length < 2) {
+    return rows;
+  }
+
+  const intervalIndex = new Map<string, number>(
+    orderedIntervals.map((value, index) => [value, index])
+  );
+
+  const normalizeRowInterval = (value: string) => normalizeInterval(value, scheduleBlocks);
+
+  const splitTeachers = (value: string) =>
+    value
+      .split(/\s*[\/]\s*/)
+      .map((item) => cleanTextCell(item))
+      .filter((item) => item.length > 0 && normalizeForMatch(item) !== "NESPECIFICAT");
+
+  const buildOccupancy = (baseRows: Omit<TimetableRow, "id">[]) => {
+    const occupancy = new Map<string, Set<string>>();
+
+    for (const row of baseRows) {
+      const normalizedInterval = normalizeRowInterval(row.interval);
+      const key = `${row.day}|${normalizedInterval}`;
+      const teachers = splitTeachers(row.teacher);
+
+      if (teachers.length === 0) {
+        continue;
+      }
+
+      const set = occupancy.get(key) ?? new Set<string>();
+
+      for (const teacher of teachers) {
+        set.add(teacher);
+      }
+
+      occupancy.set(key, set);
+    }
+
+    return occupancy;
+  };
+
+  const countConflicts = (
+    candidateRows: Omit<TimetableRow, "id">[],
+    occupancy: Map<string, Set<string>>
+  ) => {
+    let conflicts = 0;
+
+    for (const row of candidateRows) {
+      const normalizedInterval = normalizeRowInterval(row.interval);
+      const key = `${row.day}|${normalizedInterval}`;
+      const occupiedTeachers = occupancy.get(key);
+
+      if (!occupiedTeachers) {
+        continue;
+      }
+
+      for (const teacher of splitTeachers(row.teacher)) {
+        if (occupiedTeachers.has(teacher)) {
+          conflicts += 1;
+        }
+      }
+    }
+
+    return conflicts;
+  };
+
+  const applyDelta = (candidateRows: Omit<TimetableRow, "id">[], delta: number) => {
+    const shifted: Omit<TimetableRow, "id">[] = [];
+
+    for (const row of candidateRows) {
+      const normalizedInterval = normalizeRowInterval(row.interval);
+      const idx = intervalIndex.get(normalizedInterval);
+
+      if (idx === undefined) {
+        return null;
+      }
+
+      const targetIndex = idx + delta;
+
+      if (targetIndex < 0 || targetIndex >= orderedIntervals.length) {
+        return null;
+      }
+
+      shifted.push({
+        ...row,
+        interval: orderedIntervals[targetIndex],
+      });
+    }
+
+    return shifted;
+  };
+
+  const groupedIndexes = new Map<string, number[]>();
+
+  for (let index = 0; index < rows.length; index += 1) {
+    const row = rows[index];
+    const key = `${row.className}|${row.day}`;
+    const list = groupedIndexes.get(key) ?? [];
+
+    list.push(index);
+    groupedIndexes.set(key, list);
+  }
+
+  const working = [...rows];
+
+  for (let pass = 0; pass < 2; pass += 1) {
+    let changed = false;
+
+    for (const indexes of groupedIndexes.values()) {
+      const currentGroup = indexes.map((idx) => working[idx]);
+
+      if (currentGroup.length < 2) {
+        continue;
+      }
+
+      const uniqueIndices = Array.from(
+        new Set(
+          currentGroup
+            .map((row) => intervalIndex.get(normalizeRowInterval(row.interval)))
+            .filter((value): value is number => value !== undefined)
+        )
+      ).sort((left, right) => left - right);
+
+      if (uniqueIndices.length === 0) {
+        continue;
+      }
+
+      let contiguous = true;
+
+      for (let i = 1; i < uniqueIndices.length; i += 1) {
+        if (uniqueIndices[i] !== uniqueIndices[i - 1] + 1) {
+          contiguous = false;
+          break;
+        }
+      }
+
+      if (!contiguous) {
+        continue;
+      }
+
+      const missingCount = orderedIntervals.length - uniqueIndices.length;
+
+      if (missingCount <= 0) {
+        continue;
+      }
+
+      const minIndex = uniqueIndices[0];
+      const maxIndex = uniqueIndices[uniqueIndices.length - 1];
+
+      const deltas: number[] = [0];
+
+      if (minIndex === 0 && maxIndex < orderedIntervals.length - 1) {
+        deltas.push(1);
+      }
+
+      if (maxIndex === orderedIntervals.length - 1 && minIndex > 0) {
+        deltas.push(-1);
+      }
+
+      if (deltas.length === 1) {
+        continue;
+      }
+
+      const indexSet = new Set(indexes);
+      const baseRows = working.filter((_, idx) => !indexSet.has(idx));
+      const occupancy = buildOccupancy(baseRows);
+
+      const currentScore = countConflicts(currentGroup, occupancy);
+      let bestScore = currentScore;
+      let bestRows = currentGroup;
+
+      for (const delta of deltas) {
+        if (delta === 0) {
+          continue;
+        }
+
+        const shifted = applyDelta(currentGroup, delta);
+
+        if (!shifted) {
+          continue;
+        }
+
+        const score = countConflicts(shifted, occupancy);
+
+        if (score < bestScore) {
+          bestScore = score;
+          bestRows = shifted;
+        }
+      }
+
+      if (bestScore < currentScore) {
+        for (let offset = 0; offset < indexes.length; offset += 1) {
+          working[indexes[offset]] = bestRows[offset];
+        }
+
+        changed = true;
+      }
+    }
+
+    if (!changed) {
+      break;
+    }
+  }
+
+  return working;
+}
+
 export async function parseOrarPdf(options: ParseOrarPdfOptions): Promise<ParseOrarPdfResult> {
   const maxRows = Number.isFinite(options.maxRows) ? Math.max(1, options.maxRows ?? 15000) : 15000;
 
@@ -2232,7 +2667,10 @@ export async function parseOrarPdf(options: ParseOrarPdfOptions): Promise<ParseO
   const parsedRows = [...parsedRowsFromTables, ...parsedRowsFromClassPagesText, ...parsedRowsFromLines];
   const normalizedTeachers = normalizeAndFillTeachers(parsedRows, options.teachers);
 
-  const deduplicated = deduplicateRows(normalizedTeachers.rows);
+  // Apply Self-Healing Shift Resolver to fix collapsed empty cells (like in IX A)
+  const shiftResolved = resolveShiftConflicts(normalizedTeachers.rows, options.scheduleBlocks);
+
+  const deduplicated = deduplicateRows(shiftResolved);
   const sorted = sortRows(deduplicated, options.scheduleBlocks);
 
   const rows = sorted.map((row, index) => ({

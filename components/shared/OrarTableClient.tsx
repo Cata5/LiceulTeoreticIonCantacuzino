@@ -1,9 +1,22 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
+import {
+  LayoutGrid,
+  List,
+  RotateCcw,
+  Search,
+  Users,
+  CheckCircle2,
+  ArrowLeft,
+  ChevronRight,
+  GraduationCap
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import type { ClassItem, TimetableDay, TimetableRow } from "@/lib/types";
 
 interface OrarTableClientProps {
@@ -11,14 +24,6 @@ interface OrarTableClientProps {
   classes: ClassItem[];
   schedulePdfUrl: string;
 }
-
-const DAY_OPTIONS: Array<{ value: TimetableDay; label: string }> = [
-  { value: "Luni", label: "Luni" },
-  { value: "Marti", label: "Marti" },
-  { value: "Miercuri", label: "Miercuri" },
-  { value: "Joi", label: "Joi" },
-  { value: "Vineri", label: "Vineri" },
-];
 
 const DAY_ORDER: Record<TimetableDay, number> = {
   Luni: 1,
@@ -28,24 +33,6 @@ const DAY_ORDER: Record<TimetableDay, number> = {
   Vineri: 5,
 };
 
-function getDefaultDayFilter() {
-  const weekday = new Date().getDay();
-
-  switch (weekday) {
-    case 1:
-      return "Luni";
-    case 2:
-      return "Marti";
-    case 3:
-      return "Miercuri";
-    case 4:
-      return "Joi";
-    case 5:
-      return "Vineri";
-    default:
-      return "all";
-  }
-}
 
 const SUBJECT_NAME_BY_CODE: Record<string, string> = {
   RO: "Romana",
@@ -65,7 +52,7 @@ const SUBJECT_NAME_BY_CODE: Record<string, string> = {
   LAT: "Latina",
   REL: "Religie",
   EDF: "Educatie fizica",
-  EDV: "Educatie fizica",
+  EDV: "Educatie vizuala",
   EDM: "Educatie muzicala",
   EDA: "Educatie antreprenoriala",
   EDU: "Educatie",
@@ -185,9 +172,35 @@ function intervalSortKey(interval: string) {
 }
 
 export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarTableClientProps) {
-  const [classQuery, setClassQuery] = useState("IX A");
+  const [classQuery, setClassQuery] = useState("");
   const [teacherQuery, setTeacherQuery] = useState("");
-  const [dayFilter, setDayFilter] = useState<string>(getDefaultDayFilter());
+  const [viewMode, setViewMode] = useState<"list" | "grid">("grid");
+  const [activeMobileDay, setActiveMobileDay] = useState<TimetableDay>("Luni");
+
+  // Set default day to today if it's a weekday
+  useEffect(() => {
+    const todayNum = new Date().getDay();
+    const dayMap: Record<number, TimetableDay> = {
+      1: "Luni", 2: "Marti", 3: "Miercuri", 4: "Joi", 5: "Vineri"
+    };
+    if (dayMap[todayNum]) {
+      setActiveMobileDay(dayMap[todayNum]);
+    }
+  }, []);
+
+  // LocalStorage persistence for the selected class
+  useEffect(() => {
+    const saved = localStorage.getItem("orar_selected_class");
+    if (saved && !classQuery) {
+      setClassQuery(saved);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (classQuery) {
+      localStorage.setItem("orar_selected_class", classQuery);
+    }
+  }, [classQuery]);
 
   const teacherFallbackBySubject = useMemo(() => {
     const counts = new Map<string, Map<string, number>>();
@@ -249,12 +262,17 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
 
     return rows
       .filter((row) => {
-        if (dayFilter !== "all" && row.day !== dayFilter) {
-          return false;
-        }
+        const normalizedName = normalizeForSearch(row.className);
+        if (classSearch.length > 0) {
+          // Smart match: exact match OR starts with (handles IX vs X)
+          // Also check if it matches after a space (e.g. searching "A" to find all A classes)
+          const isClassMatch =
+            normalizedName === classSearch ||
+            normalizedName.startsWith(classSearch) ||
+            normalizedName.endsWith(" " + classSearch) ||
+            normalizedName.includes(" " + classSearch + " ");
 
-        if (classSearch.length > 0 && !normalizeForSearch(row.className).includes(classSearch)) {
-          return false;
+          if (!isClassMatch) return false;
         }
 
         if (
@@ -279,19 +297,108 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
 
         return intervalSortKey(a.interval) - intervalSortKey(b.interval);
       });
-  }, [rows, classQuery, teacherQuery, dayFilter, teacherFallbackBySubject]);
+  }, [rows, classQuery, teacherQuery, teacherFallbackBySubject]);
+
+  const gridData = useMemo(() => {
+    const days: TimetableDay[] = ["Luni", "Marti", "Miercuri", "Joi", "Vineri"];
+    const intervals: string[] = Array.from(new Set(filteredRows.map((r: TimetableRow) => r.interval))).sort(
+      (a: string, b: string) => intervalSortKey(a) - intervalSortKey(b)
+    );
+
+    // interval -> day -> TimetableRow[]
+    const grid = new Map<string, Map<TimetableDay, TimetableRow[]>>();
+
+    for (const interval of intervals) {
+      const dayMap = new Map<TimetableDay, TimetableRow[]>();
+      for (const day of days) {
+        const matches = filteredRows.filter((r: TimetableRow) => r.interval === interval && r.day === day);
+        dayMap.set(day, matches);
+      }
+      grid.set(interval, dayMap);
+    }
+
+    const uniqueClasses = Array.from(new Set(filteredRows.map((r) => r.className)));
+    const isSingleClass = uniqueClasses.length === 1;
+
+    // Detailed grouping for the picker
+    const groupedClasses: Record<string, string[]> = {
+      "Clasele IX": [],
+      "Clasele X": [],
+      "Clasele XI": [],
+      "Clasele XII": [],
+    };
+
+    classSuggestions.forEach((name) => {
+      if (name.startsWith("IX")) groupedClasses["Clasele IX"].push(name);
+      else if (name.startsWith("XII")) groupedClasses["Clasele XII"].push(name); // Order matters for XI vs XII
+      else if (name.startsWith("XI")) groupedClasses["Clasele XI"].push(name);
+      else if (name.startsWith("X")) groupedClasses["Clasele X"].push(name);
+    });
+
+    return {
+      intervals,
+      days,
+      grid,
+      uniqueClasses,
+      isSingleClass,
+      groupedClasses
+    };
+  }, [filteredRows, classSuggestions]);
 
   const hasSourcePdf = schedulePdfUrl.trim().length > 0 && schedulePdfUrl !== "#";
 
   return (
     <section className="space-y-4 rounded-3xl border border-border bg-background/50 p-4 md:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold">Orar Detaliat</h2>
-          <p className="text-sm text-muted-foreground">
-            Cauta rapid dupa clasa, profesor si zi. Rezultate afisate: {filteredRows.length}
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          {classQuery && viewMode === "grid" && gridData.isSingleClass && (
+            <button
+              onClick={() => setClassQuery("")}
+              className="flex h-10 w-10 items-center justify-center rounded-2xl bg-muted/50 text-muted-foreground transition-all hover:bg-muted hover:text-foreground"
+              title="Inapoi la selectie"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+          )}
+          <div>
+            <h2 className="text-xl font-bold tracking-tight">
+              {classQuery && gridData.isSingleClass ? `Orar ${classQuery}` : "Orarul Liceului"}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {classQuery && gridData.isSingleClass
+                ? "Programul cursurilor pe parcursul intregii saptamani."
+                : "Alege o clasa sau un profesor pentru a vedea orarul."}
+            </p>
+          </div>
         </div>
+
+        <div className="flex items-center gap-2 rounded-2xl bg-[#0f1717]/80 p-1 ring-1 ring-border/50">
+          <button
+            onClick={() => setViewMode("grid")}
+            className={cn(
+              "flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium transition-all",
+              viewMode === "grid"
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <LayoutGrid className="h-4 w-4" />
+            Saptamanal
+          </button>
+          <button
+            onClick={() => setViewMode("list")}
+            className={cn(
+              "flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium transition-all",
+              viewMode === "list"
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <List className="h-4 w-4" />
+            Lista
+          </button>
+        </div>
+
         {hasSourcePdf ? (
           <a
             href={schedulePdfUrl}
@@ -304,88 +411,320 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
         ) : null}
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-        <label className="space-y-1 text-sm">
-          <span className="font-medium text-muted-foreground">Clasa</span>
-          <Input
-            value={classQuery}
-            list="orar-class-list"
-            onChange={(event) => setClassQuery(event.target.value)}
-            placeholder="Ex: IX A"
-          />
-          <datalist id="orar-class-list">
-            {classSuggestions.map((name) => (
-              <option key={name} value={name} />
-            ))}
-          </datalist>
-        </label>
+      <div className="flex flex-col gap-6 rounded-3xl bg-[#0f1717]/30 p-6 ring-1 ring-[#1a2d2d]/50">
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="space-y-4">
+            <label className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <Search className="h-4 w-4 text-primary" />
+              Cauta Clasa
+            </label>
+            <div className="relative group">
+              <Input
+                value={classQuery}
+                list="orar-class-list"
+                onChange={(event) => setClassQuery(event.target.value)}
+                placeholder="Ex: IX A, X, XII B..."
+                className="h-12 rounded-2xl pl-4 pr-10 transition-all focus:ring-primary/20 bg-background/80"
+              />
+              {classQuery && (
+                <button
+                  onClick={() => setClassQuery("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </button>
+              )}
+            </div>
 
-        <label className="space-y-1 text-sm">
-          <span className="font-medium text-muted-foreground">Profesor</span>
-          <Input
-            value={teacherQuery}
-            onChange={(event) => setTeacherQuery(event.target.value)}
-            placeholder="Ex: Popescu"
-          />
-        </label>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {["IX", "X", "XI", "XII"].map((grade) => (
+                <button
+                  key={grade}
+                  onClick={() => setClassQuery(grade)}
+                  className={cn(
+                    "rounded-xl px-3 py-1.5 text-xs font-medium transition-all ring-1 ring-border/50",
+                    classQuery.startsWith(grade)
+                      ? "bg-primary text-primary-foreground ring-primary shadow-sm"
+                      : "bg-background/50 text-muted-foreground hover:bg-background hover:text-foreground hover:shadow-sm"
+                  )}
+                >
+                  Clasele {grade}
+                </button>
+              ))}
+            </div>
+            <datalist id="orar-class-list">
+              {classSuggestions.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
+          </div>
 
-        <label className="space-y-1 text-sm">
-          <span className="font-medium text-muted-foreground">Zi</span>
-          <select
-            value={dayFilter}
-            onChange={(event) => setDayFilter(event.target.value)}
-            className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm"
-          >
-            <option value="all">Toate zilele</option>
-            {DAY_OPTIONS.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </label>
+          <div className="space-y-4">
+            <label className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <Users className="h-4 w-4 text-primary" />
+              Filtreaza dupa Profesor
+            </label>
+            <div className="relative group">
+              <Input
+                value={teacherQuery}
+                onChange={(event) => setTeacherQuery(event.target.value)}
+                placeholder="Ex: Popescu, Ionescu..."
+                className="h-12 rounded-2xl pl-4 pr-10 transition-all focus:ring-primary/20 bg-background/80"
+              />
+              {teacherQuery && (
+                <button
+                  onClick={() => setTeacherQuery("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+            <p className="text-[11px] text-muted-foreground pt-1 px-1">
+              Se cauta automat in toata baza de date a orarului.
+            </p>
+          </div>
+        </div>
 
-        <div className="flex items-end">
-          <Button
-            variant="secondary"
-            className="w-full"
-            onClick={() => {
-              setClassQuery("");
-              setTeacherQuery("");
-              setDayFilter("all");
-            }}
-          >
-            Reseteaza filtrele
-          </Button>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border/50 pt-6">
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <span>{filteredRows.length} rezultate gasite</span>
+            </div>
+            {classQuery || teacherQuery ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 rounded-xl text-xs hover:bg-destructive/10 hover:text-destructive"
+                onClick={() => {
+                  setClassQuery("");
+                  setTeacherQuery("");
+                }}
+              >
+                Sterge tot
+              </Button>
+            ) : null}
+          </div>
+
+          <div className="hidden sm:block">
+            {classQuery && (
+              <Badge variant="secondary" className="rounded-xl px-3 py-1 font-medium bg-primary/5 border-primary/20 text-primary">
+                Filtru activ: {classQuery}
+              </Badge>
+            )}
+          </div>
         </div>
       </div>
 
       {filteredRows.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-background/70 p-4 text-sm text-muted-foreground">
-          Nu exista rezultate pentru filtrele selectate.
+        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-background/50 p-12 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+            <RotateCcw className="h-6 w-6" />
+          </div>
+          <h3 className="mt-4 text-base font-semibold text-foreground">Nu am gasit rezultate</h3>
+          <p className="mt-2 text-sm text-muted-foreground max-w-xs">
+            Incearca sa stergi filtrele sau sa cauti altceva.
+          </p>
+          <Button
+            variant="outline"
+            className="mt-6 rounded-xl"
+            onClick={() => {
+              setClassQuery("");
+              setTeacherQuery("");
+            }}
+          >
+            Reseteaza tot
+          </Button>
         </div>
+      ) : viewMode === "grid" ? (
+        !gridData.isSingleClass ? (
+          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="flex flex-col items-center justify-center text-center space-y-2 py-4">
+              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <GraduationCap className="h-7 w-7" />
+              </div>
+              <h3 className="text-2xl font-bold text-foreground">Alege o clasa</h3>
+              <p className="text-sm text-muted-foreground max-w-md">
+                Selecteaza clasa ta pentru a vedea orarul saptamanal organizat pe ore si zile.
+              </p>
+            </div>
+
+            <div className="grid gap-4 grid-cols-2 sm:grid-cols-2 lg:grid-cols-4">
+              {Object.entries(gridData.groupedClasses).map(([group, classNames]) => (
+                <div
+                  key={group}
+                  className="rounded-3xl border border-border/50 bg-background/40 p-5 ring-1 ring-border/5 shadow-sm backdrop-blur-sm transition-all hover:bg-background/60 hover:shadow-md"
+                >
+                  <h4 className="flex items-center gap-2 text-sm font-bold text-primary mb-4">
+                    <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                    {group}
+                  </h4>
+                  <div className="grid grid-cols-3 gap-2">
+                    {classNames.map((name) => (
+                      <button
+                        key={name}
+                        onClick={() => setClassQuery(name)}
+                        className="group flex flex-col items-center justify-center rounded-xl border border-border/60 bg-background/50 px-2 py-3 text-xs font-semibold text-foreground transition-all hover:border-primary/50 hover:bg-primary/5 hover:text-primary hover:shadow-sm active:scale-95"
+                      >
+                        {name}
+                        <ChevronRight className="mt-1 h-3 w-3 opacity-0 transition-all group-hover:opacity-100 group-hover:translate-x-0.5" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {teacherQuery && (
+              <div className="rounded-3xl border border-border/50 bg-muted/20 p-6 text-center">
+                <p className="text-sm text-muted-foreground">
+                  Se afiseaza rezultatele filtrate pentru profesorul <span className="font-bold text-foreground">{teacherQuery}</span>.
+                </p>
+                <div className="mt-4 flex justify-center gap-2 flex-wrap">
+                  {gridData.uniqueClasses.map(c => (
+                    <button
+                      key={c}
+                      onClick={() => setClassQuery(c)}
+                      className="rounded-xl px-4 py-2 text-sm font-medium bg-background border border-border shadow-sm hover:border-primary/50 hover:text-primary transition-all"
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-4 animate-in zoom-in-95 duration-300">
+            {/* Mobile Day Selector Tabs */}
+            <div className="flex md:hidden items-center gap-1.5 rounded-2xl bg-muted/40 p-1.5 ring-1 ring-border/50">
+              {gridData.days.map((day) => (
+                <button
+                  key={day}
+                  onClick={() => setActiveMobileDay(day)}
+                  className={cn(
+                    "flex-1 rounded-xl py-2.5 text-xs font-bold transition-all",
+                    activeMobileDay === day
+                      ? "bg-background text-primary shadow-sm ring-1 ring-border/50"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {day.slice(0, 3)}
+                </button>
+              ))}
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-border bg-background/30 shadow-sm">
+              <table className="min-w-full border-collapse text-left text-sm">
+                <thead className="bg-[#0f1717] backdrop-blur-sm">
+                  <tr>
+                    <th className="sticky left-0 z-30 w-[75px] min-w-[75px] max-w-[75px] border-b border-r border-[#1a2d2d] bg-[#0f1717] px-3 py-4 font-bold text-foreground text-[11px] uppercase tracking-wider md:w-[100px] md:min-w-[100px] md:max-w-[100px] md:text-sm text-center">
+                      Ora
+                    </th>
+                    {gridData.days.map((day) => (
+                      <th
+                        key={day}
+                        className={cn(
+                          "border-b border-[#1a2d2d] bg-[#0f1717]/60 px-4 py-4 text-center font-bold text-foreground transition-all shadow-[inset_0_-1px_0_rgba(26,45,45,1)]",
+                          activeMobileDay === day ? "table-cell" : "hidden md:table-cell"
+                        )}
+                      >
+                        {day}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {gridData.intervals.map((interval) => (
+                    <tr key={interval} className="group hover:bg-white/[0.02]">
+                      <td className="sticky left-0 z-20 w-[75px] min-w-[75px] max-w-[75px] border-r border-[#1a2d2d]/50 bg-[#0f1717] px-3 py-4 transition-colors group-hover:bg-[#1a2d2d]/20 md:w-[100px] md:min-w-[100px] md:max-w-[100px]">
+                        <div className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-primary/90 md:text-[13px] text-center">
+                          {interval.split("-").map((part, i) => (
+                            <span key={i} className="whitespace-nowrap">
+                              {part.trim()}{i === 0 && " -"}
+                            </span>
+                          ))}
+                        </div>
+                      </td>
+                      {gridData.days.map((day) => {
+                        const cellRows = gridData.grid.get(interval)?.get(day) || [];
+                        return (
+                          <td
+                            key={`${interval}-${day}`}
+                            className={cn(
+                              "max-w-[140px] md:min-w-[160px] border-b border-border p-2 align-top transition-all",
+                              activeMobileDay === day ? "table-cell" : "hidden md:table-cell"
+                            )}
+                          >
+                            {cellRows.map((row) => (
+                              <div
+                                key={row.id}
+                                className="flex h-full flex-col gap-2 rounded-2xl bg-[#1a2d2d]/30 dark:bg-[#1a2d2d]/20 p-4 shadow-sm ring-1 ring-border/40 backdrop-blur-md transition-all hover:ring-primary/50 hover:bg-background/80"
+                              >
+                                <span className="text-[15px] font-extrabold leading-tight text-foreground sm:text-base">
+                                  {getDisplaySubject(row.subject)}
+                                </span>
+                                <div className="flex flex-col gap-0.5 text-xs leading-tight text-muted-foreground/80">
+                                  <span className="truncate font-medium" title={row.teacher}>
+                                    {getDisplayTeacher(row, teacherFallbackBySubject)}
+                                  </span>
+                                  {row.room && (
+                                    <span className="font-bold text-primary/80">{row.room}</span>
+                                  )}
+                                  {viewMode === "grid" &&
+                                    classQuery === "" &&
+                                    row.className !== classQuery && (
+                                      <span className="mt-1 font-bold text-foreground/80">
+                                        {row.className}
+                                      </span>
+                                    )}
+                                </div>
+                              </div>
+                            ))}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-border">
-          <table className="min-w-full text-left text-sm">
+          <table className="min-w-full text-left text-sm text-foreground">
             <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
-                <th className="px-3 py-2">Clasa</th>
-                <th className="px-3 py-2">Zi</th>
-                <th className="px-3 py-2">Interval</th>
-                <th className="px-3 py-2">Disciplina</th>
-                <th className="px-3 py-2">Profesor</th>
-                <th className="px-3 py-2">Sala</th>
+                <th className="px-4 py-3">Clasa</th>
+                <th className="px-4 py-3">Zi</th>
+                <th className="px-4 py-3">Interval</th>
+                <th className="px-4 py-3">Disciplina</th>
+                <th className="px-4 py-3">Profesor</th>
+                <th className="px-4 py-3">Sala</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-border/70">
               {filteredRows.map((row) => (
-                <tr key={row.id} className="border-t border-border/70">
-                  <td className="px-3 py-2 font-medium">{row.className}</td>
-                  <td className="px-3 py-2">{row.day}</td>
-                  <td className="px-3 py-2">{row.interval}</td>
-                  <td className="px-3 py-2">{getDisplaySubject(row.subject)}</td>
-                  <td className="px-3 py-2">{getDisplayTeacher(row, teacherFallbackBySubject)}</td>
-                  <td className="px-3 py-2">{row.room || "-"}</td>
+                <tr
+                  key={row.id}
+                  className="transition-colors hover:bg-muted/30"
+                >
+                  <td className="px-4 py-3 font-medium text-foreground">{row.className}</td>
+                  <td className="px-4 py-3">{row.day}</td>
+                  <td className="px-4 py-3">{row.interval}</td>
+                  <td className="px-4 py-3 font-semibold">
+                    {getDisplaySubject(row.subject)}
+                  </td>
+                  <td className="px-4 py-3">
+                    {getDisplayTeacher(row, teacherFallbackBySubject)}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className="rounded-lg bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                      {row.room || "-"}
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -395,3 +734,4 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
     </section>
   );
 }
+

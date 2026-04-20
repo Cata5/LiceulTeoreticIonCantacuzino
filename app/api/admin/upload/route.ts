@@ -10,6 +10,7 @@ import { ADMIN_ENTITIES } from "@/lib/server/content-store";
 import { logAdminUpload } from "@/lib/server/security/audit-log";
 import {
   MAX_IMAGE_SIZE_BYTES,
+  MAX_PDF_SIZE_BYTES,
   MAX_UPLOAD_BODY_BYTES,
 } from "@/lib/server/security/constants";
 import { requireAdminSession } from "@/lib/server/security/guard";
@@ -167,10 +168,24 @@ export async function POST(request: NextRequest) {
   }
 
   if (isBodyTooLarge(request, MAX_UPLOAD_BODY_BYTES)) {
-    return jsonError(413, "Request body too large");
+    return jsonError(
+      413,
+      `Upload body exceeds ${Math.floor(MAX_UPLOAD_BODY_BYTES / (1024 * 1024))}MB limit`
+    );
   }
 
-  const formData = await request.formData();
+  let formData: FormData;
+
+  try {
+    formData = await request.formData();
+  } catch (error) {
+    logServerError("admin-upload:form-data", error);
+    return jsonError(
+      413,
+      "Upload body is incomplete or exceeds proxy body limit. Increase experimental.proxyClientMaxBodySize in next.config.ts."
+    );
+  }
+
   const maybeFile = formData.get("file");
 
   if (!(maybeFile instanceof File)) {
@@ -189,8 +204,13 @@ export async function POST(request: NextRequest) {
     return jsonError(400, "Invalid file extension for MIME type");
   }
 
-  if (file.size > MAX_IMAGE_SIZE_BYTES) {
-    return jsonError(400, "File exceeds 5MB limit");
+  const maxFileSize =
+    file.type === "application/pdf" ? MAX_PDF_SIZE_BYTES : MAX_IMAGE_SIZE_BYTES;
+
+  if (file.size > maxFileSize) {
+    const limitMb = Math.floor(maxFileSize / (1024 * 1024));
+    const fileKind = file.type === "application/pdf" ? "PDF" : "Image";
+    return jsonError(400, `${fileKind} exceeds ${limitMb}MB limit`);
   }
 
   const entityRaw = formData.get("entity");

@@ -64,6 +64,15 @@ const securityHeaders = [
   },
 ];
 
+type ProxyBodySizeLimit = NonNullable<
+  NonNullable<NextConfig["experimental"]>["proxyClientMaxBodySize"]
+>;
+
+const proxyClientMaxBodySize: ProxyBodySizeLimit =
+  (process.env.ADMIN_PROXY_CLIENT_MAX_BODY_SIZE as
+    | ProxyBodySizeLimit
+    | undefined) ?? "650mb";
+
 if (isProduction) {
   securityHeaders.push({
     key: "Strict-Transport-Security",
@@ -73,6 +82,9 @@ if (isProduction) {
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    proxyClientMaxBodySize,
+  },
   ...(isGithubPagesBuild
     ? {
         output: "export",
