@@ -159,6 +159,7 @@ function PdfPageCanvas({
         context.fillRect(0, 0, canvas.width, canvas.height);
 
         renderTask = page.render({
+          canvas,
           canvasContext: context,
           viewport,
         }) as unknown as { cancel: () => void; promise: Promise<unknown> };
