@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 
-import { MotionReveal } from "@/components/MotionReveal";
+import Link from "next/link";
+
+import { Button } from "@/components/ui/button";
 
 const publicBasePath = process.env.__NEXT_ROUTER_BASEPATH ?? "";
 const heroImagePath = `${publicBasePath}/images/liceu1_1.jpg`;
@@ -15,43 +17,57 @@ interface HeroProps {
 }
 
 export default function Hero({
-  badge = "Educație modernă în Pitești",
+  badge = "Învățământ liceal și postliceal",
   title = "Liceul Teoretic Ion Cantacuzino",
-  tagline = "--Ion Cantacuzino--",
+  tagline = "„Fii precum o stea, având propria ta lege și propria ta traiectorie” – Ion Cantacuzino",
   description =
-    "Fii precum o stea, avand propria ta lege si propria ta traiectorie. Descoperă oferta educațională, proiectele și noutățile comunității noastre.",
+    "Liceu de stat cu tradiție în învățământul sanitar din Argeș, oferind astăzi programe liceale și postliceale de sănătate și asistență pedagogică (AMG și AMF).",
   image = heroImagePath,
-  alt = "Liceul Teoretic Ion Cantacuzino",
+  alt = "Clădirea Liceului Teoretic Ion Cantacuzino",
 }: HeroProps) {
   return (
-    <section className="relative min-h-[100svh] overflow-hidden border-b border-white/20">
+    <section className="relative overflow-hidden bg-[#0d1f16]">
       <img src={image} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(6,50,36,0.78),rgba(6,43,32,0.76))]" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(16,185,129,0.28),transparent_58%)]" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0a1812]/95 via-[#0a1812]/78 to-[#0a1812]/40" />
+      <div className="absolute inset-x-0 bottom-0 h-px bg-white/10" />
 
-      <div className="relative mx-auto flex min-h-[100svh] w-full max-w-7xl items-center px-4 pb-16 pt-36 sm:px-6 lg:px-8 lg:pt-40">
-        <MotionReveal className="mx-auto w-full max-w-4xl text-center" delay={0.05}>
-          <p className="inline-flex rounded-full border border-white/35 bg-white/10 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/90 sm:text-sm">
-            {badge}
+      <div className="relative mx-auto flex min-h-[480px] w-full max-w-7xl items-center px-4 py-20 sm:min-h-[540px] sm:px-6 lg:px-8">
+        <div className="max-w-2xl">
+          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-green-300 sm:text-sm">
+            <span aria-hidden="true" className="text-green-400">
+              ✦
+            </span>
+            {badge} · Pitești, Argeș
           </p>
-          <h1 className="mt-6 text-4xl font-black uppercase tracking-wide text-white sm:text-6xl lg:text-7xl">
+          <h1 className="mt-5 font-serif text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl">
             {title}
           </h1>
-          <p className="mx-auto mt-6 max-w-3xl text-base leading-7 text-white/90 sm:text-xl sm:leading-8">
+          <p className="mt-5 max-w-xl text-base leading-7 text-white/85 sm:text-lg sm:leading-8">
             {description}
           </p>
-          <p className="mt-3 text-sm font-semibold tracking-[0.08em] text-white/85 sm:text-base">
+          <p className="mt-6 max-w-xl font-serif text-base italic leading-relaxed text-green-100/90 sm:text-lg">
             {tagline}
           </p>
-          <div className="mt-12 flex justify-center">
-            <div className="flex flex-col items-center gap-2 text-white/85">
-              <span className="text-xs uppercase tracking-[0.18em]">Scroll</span>
-              <div className="flex h-10 w-6 justify-center rounded-full border border-white/60 p-1">
-                <span className="h-2 w-2 animate-bounce rounded-full bg-white" />
-              </div>
-            </div>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Button asChild size="lg">
+              <Link href="/oferta-educationala">Ofertă educațională</Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              className="border border-white/25 bg-white/10 text-white hover:bg-white/20"
+            >
+              <Link href="/noutati">Noutăți</Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              className="text-white hover:bg-white/10"
+            >
+              <Link href="/contact">Contact</Link>
+            </Button>
           </div>
-        </MotionReveal>
+        </div>
       </div>
     </section>
   );

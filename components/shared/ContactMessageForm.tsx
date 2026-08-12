@@ -98,7 +98,7 @@ export default function ContactMessageForm() {
           setFormState((current) => ({ ...current, message: event.target.value }))
         }
         placeholder="Mesaj"
-        className="min-h-32 w-full rounded-xl border border-border bg-muted/50 p-4 text-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+        className="min-h-32 w-full rounded-xl border border-border bg-muted/50 p-4 text-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700"
         required
       />
 
@@ -109,7 +109,7 @@ export default function ContactMessageForm() {
       </div>
 
       {successMessage ? (
-        <p className="text-sm text-emerald-600 dark:text-emerald-300">{successMessage}</p>
+        <p className="text-sm text-green-800 dark:text-green-500">{successMessage}</p>
       ) : null}
       {errorMessage ? <p className="text-sm text-red-600 dark:text-red-300">{errorMessage}</p> : null}
     </form>

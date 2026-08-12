@@ -10,7 +10,7 @@ import {
 
 export const metadata: Metadata = {
   title: "Orar",
-  description: "Orarul claselor si intervalele orare pentru cursuri.",
+  description: "Orarul claselor și intervalele orare pentru cursuri.",
 };
 
 export default function OrarPage() {
@@ -21,7 +21,7 @@ export default function OrarPage() {
   return (
     <Layout
       title="Orar"
-      description="Consultati intervalele orare si repartizarea orientativa pe clase."
+      description="Consultați intervalele orare și repartizarea orientativă pe clase."
       breadcrumbs={[{ label: "Orar" }]}
     >
       <div className="mt-8">

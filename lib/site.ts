@@ -1,12 +1,11 @@
 export const siteConfig = {
   name: "Liceul Teoretic Ion Cantacuzino",
   description:
-    "Website oficial modern pentru prezentarea ofertei educationale, noutatilor si rezultatelor Liceului Teoretic Ion Cantacuzino.",
+    "Website oficial al Liceului Teoretic „Ion Cantacuzino” din Pitești: ofertă educațională, noutăți, rezultate și informații pentru elevi și părinți.",
   url: "https://liceulteoreticioncantacuzino.ro",
-  ogImage:
-    "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=1600&q=80",
+  ogImage: "/images/liceu1_1.jpg",
   contact: {
-    address: "Str. Dr. Carol Davila, nr. 1, Cartier Gavana III, Pitesti, Arges",
+    address: "Str. Dr. Carol Davila, nr. 1, Cartier Gavana III, Pitești, Argeș",
     postalCode: "110286",
     phone: "(+40 248) 282 250",
     rds: "(40 348) 430 078",

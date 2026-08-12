@@ -31,12 +31,12 @@ export function AdminSectionTabs({
             onClick={() => onSelectSection(key)}
             className={`rounded-xl px-4 py-2.5 text-sm font-medium transition ${
               isActive
-                ? "bg-emerald-500 text-white shadow-sm"
+                ? "bg-green-700 text-white shadow-sm"
                 : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
             }`}
           >
             {formatFieldLabel(key)}
-            <span className={isActive ? "text-emerald-100" : "text-muted-foreground"}>
+            <span className={isActive ? "text-green-100" : "text-muted-foreground"}>
               {countLabel}
             </span>
           </button>

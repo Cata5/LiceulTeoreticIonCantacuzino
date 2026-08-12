@@ -48,7 +48,7 @@ export function AdminArrayGallery({
                 onClick={() => onSelectIndex(index)}
                 className={`w-full rounded-xl border p-3 text-left transition ${
                   active
-                    ? "border-emerald-500 bg-emerald-500/10"
+                    ? "border-green-700 bg-green-700/10"
                     : "border-border bg-background/70 hover:bg-accent/60"
                 }`}
               >

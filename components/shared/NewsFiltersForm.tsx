@@ -72,8 +72,8 @@ export default function NewsFiltersForm({
         name="q"
         value={searchValue}
         onChange={(event) => setSearchValue(event.target.value)}
-        placeholder="Cauta in noutati..."
-        aria-label="Cauta noutati"
+        placeholder="Caută în noutăți..."
+        aria-label="Caută noutăți"
       />
 
       <select
@@ -81,7 +81,7 @@ export default function NewsFiltersForm({
         value={selectedCategory}
         onChange={(event) => handleCategoryChange(event.target.value)}
         className="h-11 rounded-2xl border border-border bg-background/80 px-3 text-sm"
-        aria-label="Filtreaza dupa categorie"
+        aria-label="Filtrează după categorie"
       >
         <option value="toate">Toate categoriile</option>
         {categories.map((item) => (
@@ -92,7 +92,7 @@ export default function NewsFiltersForm({
       </select>
 
       <Button type="submit" disabled={isPending}>
-        {isPending ? "Se aplica..." : "Filtreaza"}
+        {isPending ? "Se aplică..." : "Filtrează"}
       </Button>
     </form>
   );

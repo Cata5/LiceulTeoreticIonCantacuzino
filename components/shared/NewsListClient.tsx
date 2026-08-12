@@ -80,7 +80,7 @@ export default function NewsListClient({ allNews, categories }: NewsListClientPr
 
   return (
     <>
-      <Card className="mb-6 border-white/20 bg-card/80 p-5 shadow-sm backdrop-blur-sm">
+      <Card className="mb-6 border-border bg-card p-5 shadow-sm ">
         <NewsFiltersForm query={query} category={category} categories={categories} />
       </Card>
 
@@ -101,9 +101,9 @@ export default function NewsListClient({ allNews, categories }: NewsListClientPr
         </div>
       ) : (
         <Card className="p-8 text-center">
-          <h2 className="text-lg font-semibold">Nu exista rezultate pentru filtrul selectat</h2>
+          <h2 className="text-lg font-semibold">Nu există rezultate pentru filtrul selectat</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Incearca alt termen de cautare sau selecteaza alta categorie.
+            Încearcă alt termen de căutare sau selectează altă categorie.
           </p>
         </Card>
       )}
@@ -134,7 +134,7 @@ export default function NewsListClient({ allNews, categories }: NewsListClientPr
           {currentPage < totalPages ? (
             <Button asChild variant="secondary" size="sm">
               <Link href={buildPageHref(query, category, currentPage + 1, categories)}>
-                Urmator
+                Următor
               </Link>
             </Button>
           ) : null}

@@ -1,57 +1,56 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, GraduationCap, Users } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import {
+  ArrowRight,
+  Award,
+  BookOpen,
+  CalendarDays,
+  Compass,
+  FileText,
+  GraduationCap,
+  Images,
+  MonitorPlay,
+} from "lucide-react";
 
 const quickLinks = [
-  {
-    title: "Orar",
-    description: "Programul cursurilor pe clase si intervale.",
-    href: "/orar",
-    icon: CalendarDays,
-  },
-  {
-    title: "Profesori",
-    description: "Echipa didactica si disciplinele predate.",
-    href: "/profesori",
-    icon: Users,
-  },
-  {
-    title: "Clase",
-    description: "Diriginti, profiluri si specializari.",
-    href: "/clase",
-    icon: GraduationCap,
-  },
+  { title: "Orar", description: "Programul cursurilor pe clase", href: "/orar", icon: CalendarDays },
+  { title: "Clase", description: "Diriginți și specializări", href: "/clase", icon: GraduationCap },
+  { title: "Rezultate", description: "BAC, admitere, concursuri", href: "/rezultate", icon: Award },
+  { title: "Documente", description: "Formulare și regulamente", href: "/documente", icon: FileText },
+  { title: "Galerie", description: "Fotografii din activitatea școlii", href: "/galerie", icon: Images },
+  { title: "Revista", description: "Ediții digitale ale revistei", href: "/revista", icon: BookOpen },
+  { title: "E-learning", description: "Moodle și Cisco Networking Academy", href: "/elearning", icon: MonitorPlay },
+  { title: "Orientare", description: "Consiliere școlară și profesională", href: "/orientare", icon: Compass },
 ];
 
 export default function QuickLinks() {
   return (
-    <div className="grid gap-5 md:grid-cols-3">
-      {quickLinks.map((item) => (
-        <Card
-          key={item.title}
-          className="group flex h-full flex-col p-6 transition-all hover:border-emerald-500/30 hover:shadow-md dark:hover:border-emerald-400/30"
-        >
-          <div className="mb-5 inline-flex size-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
-            <item.icon className="size-6" />
-          </div>
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {quickLinks.map((item) => {
+        const Icon = item.icon;
 
-          <h3 className="text-lg font-semibold tracking-tight">{item.title}</h3>
-          <p className="mt-2 mb-6 text-sm leading-6 text-muted-foreground">
-            {item.description}
-          </p>
-
-          <div className="mt-auto">
-            <Button asChild className="w-full justify-between">
-              <Link href={item.href}>
-                <span>Accesează</span>
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </Button>
-          </div>
-        </Card>
-      ))}
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="group block rounded-xl border border-border bg-card p-5 shadow-sm transition-colors hover:border-primary"
+          >
+            <span className="flex items-start gap-4">
+              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-green-100 text-green-900">
+                <Icon className="size-5" />
+              </span>
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-base font-semibold tracking-tight text-foreground">
+                  {item.title}
+                  <ArrowRight className="size-4 text-primary opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                </span>
+                <span className="mt-0.5 block text-sm text-muted-foreground">
+                  {item.description}
+                </span>
+              </span>
+            </span>
+          </Link>
+        );
+      })}
     </div>
   );
 }

@@ -274,7 +274,7 @@ export function MessagesTabEditor({
 
   return (
     <div className="grid gap-8 lg:grid-cols-[380px_1fr]">
-      <div className="flex h-[720px] flex-col rounded-3xl border border-border/40 bg-card p-4 shadow-sm">
+      <div className="flex h-[720px] flex-col rounded-xl border border-border/40 bg-card p-4 shadow-sm">
         <div className="mb-4 flex items-center justify-between border-b border-border/40 pb-4">
           <h2 className="text-xl font-bold tracking-tight">Inbox messages</h2>
           <div className="flex items-center gap-2">
@@ -364,14 +364,14 @@ export function MessagesTabEditor({
                   type="button"
                   onClick={() => setSelectedMessageId(message.id)}
                   className={`group relative flex w-full flex-col gap-1.5 rounded-2xl p-4 text-left transition-all ${
-                    active ? "bg-emerald-600/10" : "hover:bg-muted/60"
+                    active ? "bg-green-800/10" : "hover:bg-muted/60"
                   }`}
                 >
                   <div className="flex w-full items-start justify-between gap-3">
                     <span
                       className={`line-clamp-1 font-semibold ${
                         active
-                          ? "text-emerald-700 dark:text-emerald-400"
+                          ? "text-green-900 dark:text-green-600"
                           : message.isRead
                             ? "text-muted-foreground"
                             : "text-foreground"
@@ -380,19 +380,19 @@ export function MessagesTabEditor({
                       {message.senderName}
                     </span>
                     {!message.isRead && (
-                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]" />
+                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-green-700 shadow-[0_0_8px_rgba(16,185,129,0.6)]" />
                     )}
                   </div>
                   <span
                     className={`line-clamp-1 text-sm ${
-                      active ? "text-emerald-700/80 dark:text-emerald-400/80" : "text-muted-foreground"
+                      active ? "text-green-900/80 dark:text-green-600/80" : "text-muted-foreground"
                     }`}
                   >
                     {message.subject}
                   </span>
                   <span
                     className={`text-xs ${
-                      active ? "text-emerald-700/60 dark:text-emerald-400/60" : "text-muted-foreground/60"
+                      active ? "text-green-900/60 dark:text-green-600/60" : "text-muted-foreground/60"
                     }`}
                   >
                     {formatSentAt(message.sentAt)}
@@ -404,7 +404,7 @@ export function MessagesTabEditor({
         )}
       </div>
 
-      <div className="flex h-[720px] flex-col overflow-y-auto rounded-3xl border border-border/40 bg-card p-6 shadow-sm lg:p-10">
+      <div className="flex h-[720px] flex-col overflow-y-auto rounded-xl border border-border/40 bg-card p-6 shadow-sm lg:p-10">
         {!selectedMessage ? (
           <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-border/60 bg-muted/20 p-8 text-center text-base text-muted-foreground">
             Select a message from the list on the left to read the details.
@@ -423,7 +423,7 @@ export function MessagesTabEditor({
                   </span>
                   <a
                     href={`mailto:${selectedMessage.senderEmail}`}
-                    className="inline-flex w-fit text-sm font-medium text-emerald-600 transition-colors hover:text-emerald-700 hover:underline dark:text-emerald-400 dark:hover:text-emerald-300"
+                    className="inline-flex w-fit text-sm font-medium text-green-800 transition-colors hover:text-green-900 hover:underline dark:text-green-600 dark:hover:text-green-500"
                   >
                     {selectedMessage.senderEmail}
                   </a>
@@ -451,7 +451,7 @@ export function MessagesTabEditor({
                   variant={selectedMessage.isRead ? "outline" : "default"}
                   onClick={handleToggleRead}
                   disabled={isMutating}
-                  className={selectedMessage.isRead ? "" : "bg-emerald-600 text-white hover:bg-emerald-700"}
+                  className={selectedMessage.isRead ? "" : "bg-green-800 text-white hover:bg-green-900"}
                 >
                   {isMutating
                     ? "Processing..."

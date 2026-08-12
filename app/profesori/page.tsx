@@ -6,7 +6,7 @@ import { TeacherDirectory } from "./TeacherDirectory";
 
 export const metadata: Metadata = {
   title: "Profesori",
-  description: "Echipa didactica a Liceului Teoretic Ion Cantacuzino.",
+  description: "Echipa didactică a Liceului Teoretic Ion Cantacuzino.",
 };
 
 export default function ProfesoriPage() {
@@ -15,7 +15,7 @@ export default function ProfesoriPage() {
   return (
     <Layout
       title="Profesori"
-      description="Cadre didactice cu experienta, implicate in formarea academica si umana a elevilor."
+      description="Cadre didactice cu experiență, implicate în formarea academică și umană a elevilor."
       breadcrumbs={[{ label: "Profesori" }]}
     >
       <TeacherDirectory teachers={teachers} />

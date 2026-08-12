@@ -35,27 +35,27 @@ const DAY_ORDER: Record<TimetableDay, number> = {
 
 
 const SUBJECT_NAME_BY_CODE: Record<string, string> = {
-  RO: "Romana",
-  MAT: "Matematica",
-  FIZ: "Fizica",
+  RO: "Română",
+  MAT: "Matematică",
+  FIZ: "Fizică",
   CHI: "Chimie",
   BIO: "Biologie",
   IST: "Istorie",
   GEO: "Geografie",
-  LOG: "Logica",
+  LOG: "Logică",
   PSI: "Psihologie",
-  INF: "Informatica",
-  TIC: "Informatica",
-  FRA: "Franceza",
-  GER: "Germana",
-  ENG: "Engleza",
-  LAT: "Latina",
+  INF: "Informatică",
+  TIC: "Informatică",
+  FRA: "Franceză",
+  GER: "Germană",
+  ENG: "Engleză",
+  LAT: "Latină",
   REL: "Religie",
-  EDF: "Educatie fizica",
-  EDV: "Educatie vizuala",
-  EDM: "Educatie muzicala",
-  EDA: "Educatie antreprenoriala",
-  EDU: "Educatie",
+  EDF: "Educație fizică",
+  EDV: "Educație vizuală",
+  EDM: "Educație muzicală",
+  EDA: "Educație antreprenorială",
+  EDU: "Educație",
 };
 
 function stripOptionalPrefix(subjectCode: string) {
@@ -348,31 +348,31 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
   const hasSourcePdf = schedulePdfUrl.trim().length > 0 && schedulePdfUrl !== "#";
 
   return (
-    <section className="space-y-4 rounded-3xl border border-border bg-background/50 p-4 md:p-5">
+    <section className="space-y-4 rounded-xl border border-border bg-background/50 p-4 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           {classQuery && viewMode === "grid" && gridData.isSingleClass && (
             <button
               onClick={() => setClassQuery("")}
               className="flex h-10 w-10 items-center justify-center rounded-2xl bg-muted/50 text-muted-foreground transition-all hover:bg-muted hover:text-foreground"
-              title="Inapoi la selectie"
+              title="Înapoi la selecție"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
           )}
           <div>
             <h2 className="text-xl font-bold tracking-tight">
-              {classQuery && gridData.isSingleClass ? `Orar ${classQuery}` : "Orarul Liceului"}
+              {classQuery && gridData.isSingleClass ? `Orar ${classQuery}` : "Orarul liceului"}
             </h2>
             <p className="text-sm text-muted-foreground">
               {classQuery && gridData.isSingleClass
-                ? "Programul cursurilor pe parcursul intregii saptamani."
-                : "Alege o clasa sau un profesor pentru a vedea orarul."}
+                ? "Programul cursurilor pe parcursul întregii săptămâni."
+                : "Alege o clasă sau un profesor pentru a vedea orarul."}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 rounded-2xl bg-[#0f1717]/80 p-1 ring-1 ring-border/50">
+        <div className="flex items-center gap-2 rounded-2xl bg-muted/70 p-1 ring-1 ring-border/50 dark:bg-[#0f1717]/80">
           <button
             onClick={() => setViewMode("grid")}
             className={cn(
@@ -383,7 +383,7 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
             )}
           >
             <LayoutGrid className="h-4 w-4" />
-            Saptamanal
+            Săptămânal
           </button>
           <button
             onClick={() => setViewMode("list")}
@@ -395,7 +395,7 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
             )}
           >
             <List className="h-4 w-4" />
-            Lista
+            Listă
           </button>
         </div>
 
@@ -404,19 +404,19 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
             href={schedulePdfUrl}
             target="_blank"
             rel="noreferrer"
-            className="text-sm font-medium text-emerald-700 underline underline-offset-4 dark:text-emerald-300"
+            className="text-sm font-medium text-green-900 underline underline-offset-4 dark:text-green-500"
           >
-            Deschide PDF sursa
+            Deschide PDF sursă
           </a>
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-6 rounded-3xl bg-[#0f1717]/30 p-6 ring-1 ring-[#1a2d2d]/50">
+      <div className="flex flex-col gap-6 rounded-xl bg-muted/40 p-6 ring-1 ring-border/50 dark:bg-[#0f1717]/30 dark:ring-[#1a2d2d]/50">
         <div className="grid gap-6 md:grid-cols-2">
           <div className="space-y-4">
             <label className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <Search className="h-4 w-4 text-primary" />
-              Cauta Clasa
+              Caută după clasă
             </label>
             <div className="relative group">
               <Input
@@ -462,7 +462,7 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
           <div className="space-y-4">
             <label className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <Users className="h-4 w-4 text-primary" />
-              Filtreaza dupa Profesor
+              Filtrează după profesor
             </label>
             <div className="relative group">
               <Input
@@ -481,7 +481,7 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
               )}
             </div>
             <p className="text-[11px] text-muted-foreground pt-1 px-1">
-              Se cauta automat in toata baza de date a orarului.
+              Se caută automat în toată baza de date a orarului.
             </p>
           </div>
         </div>
@@ -489,8 +489,8 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border/50 pt-6">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-              <span>{filteredRows.length} rezultate gasite</span>
+              <CheckCircle2 className="h-4 w-4 text-green-700" />
+              <span>{filteredRows.length} rezultate găsite</span>
             </div>
             {classQuery || teacherQuery ? (
               <Button
@@ -502,7 +502,7 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
                   setTeacherQuery("");
                 }}
               >
-                Sterge tot
+                Șterge tot
               </Button>
             ) : null}
           </div>
@@ -518,13 +518,13 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
       </div>
 
       {filteredRows.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-background/50 p-12 text-center">
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-background/50 p-12 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <RotateCcw className="h-6 w-6" />
           </div>
-          <h3 className="mt-4 text-base font-semibold text-foreground">Nu am gasit rezultate</h3>
+          <h3 className="mt-4 text-base font-semibold text-foreground">Nu am găsit rezultate</h3>
           <p className="mt-2 text-sm text-muted-foreground max-w-xs">
-            Incearca sa stergi filtrele sau sa cauti altceva.
+            Încearcă să ștergi filtrele sau să cauți altceva.
           </p>
           <Button
             variant="outline"
@@ -534,7 +534,7 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
               setTeacherQuery("");
             }}
           >
-            Reseteaza tot
+            Resetează tot
           </Button>
         </div>
       ) : viewMode === "grid" ? (
@@ -544,9 +544,9 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
               <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                 <GraduationCap className="h-7 w-7" />
               </div>
-              <h3 className="text-2xl font-bold text-foreground">Alege o clasa</h3>
+              <h3 className="text-2xl font-bold text-foreground">Alege o clasă</h3>
               <p className="text-sm text-muted-foreground max-w-md">
-                Selecteaza clasa ta pentru a vedea orarul saptamanal organizat pe ore si zile.
+                Selectează clasa ta pentru a vedea orarul săptămânal organizat pe ore și zile.
               </p>
             </div>
 
@@ -554,7 +554,7 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
               {Object.entries(gridData.groupedClasses).map(([group, classNames]) => (
                 <div
                   key={group}
-                  className="rounded-3xl border border-border/50 bg-background/40 p-5 ring-1 ring-border/5 shadow-sm backdrop-blur-sm transition-all hover:bg-background/60 hover:shadow-md"
+                  className="rounded-xl border border-border/50 bg-background/40 p-5 ring-1 ring-border/5 shadow-sm  transition-all hover:bg-background/60 hover:shadow-md"
                 >
                   <h4 className="flex items-center gap-2 text-sm font-bold text-primary mb-4">
                     <span className="h-1.5 w-1.5 rounded-full bg-primary" />
@@ -577,9 +577,9 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
             </div>
 
             {teacherQuery && (
-              <div className="rounded-3xl border border-border/50 bg-muted/20 p-6 text-center">
+              <div className="rounded-xl border border-border/50 bg-muted/20 p-6 text-center">
                 <p className="text-sm text-muted-foreground">
-                  Se afiseaza rezultatele filtrate pentru profesorul <span className="font-bold text-foreground">{teacherQuery}</span>.
+                  Se afișează rezultatele filtrate pentru profesorul <span className="font-bold text-foreground">{teacherQuery}</span>.
                 </p>
                 <div className="mt-4 flex justify-center gap-2 flex-wrap">
                   {gridData.uniqueClasses.map(c => (
@@ -617,16 +617,16 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
 
             <div className="overflow-x-auto rounded-2xl border border-border bg-background/30 shadow-sm">
               <table className="min-w-full border-collapse text-left text-sm">
-                <thead className="bg-[#0f1717] backdrop-blur-sm">
+                <thead className="bg-muted/70  dark:bg-[#0f1717]">
                   <tr>
-                    <th className="sticky left-0 z-30 w-[75px] min-w-[75px] max-w-[75px] border-b border-r border-[#1a2d2d] bg-[#0f1717] px-3 py-4 font-bold text-foreground text-[11px] uppercase tracking-wider md:w-[100px] md:min-w-[100px] md:max-w-[100px] md:text-sm text-center">
+                    <th className="sticky left-0 z-30 w-[75px] min-w-[75px] max-w-[75px] border-b border-r border-border bg-muted/70 px-3 py-4 font-bold text-foreground text-[11px] uppercase tracking-wider md:w-[100px] md:min-w-[100px] md:max-w-[100px] md:text-sm text-center dark:border-[#1a2d2d] dark:bg-[#0f1717]">
                       Ora
                     </th>
                     {gridData.days.map((day) => (
                       <th
                         key={day}
                         className={cn(
-                          "border-b border-[#1a2d2d] bg-[#0f1717]/60 px-4 py-4 text-center font-bold text-foreground transition-all shadow-[inset_0_-1px_0_rgba(26,45,45,1)]",
+                          "border-b border-border bg-muted/70 px-4 py-4 text-center font-bold text-foreground transition-all shadow-[inset_0_-1px_0_rgba(26,45,45,0.25)] dark:border-[#1a2d2d] dark:bg-[#0f1717]/60 dark:shadow-[inset_0_-1px_0_rgba(26,45,45,1)]",
                           activeMobileDay === day ? "table-cell" : "hidden md:table-cell"
                         )}
                       >
@@ -638,7 +638,7 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
                 <tbody>
                   {gridData.intervals.map((interval) => (
                     <tr key={interval} className="group hover:bg-white/[0.02]">
-                      <td className="sticky left-0 z-20 w-[75px] min-w-[75px] max-w-[75px] border-r border-[#1a2d2d]/50 bg-[#0f1717] px-3 py-4 transition-colors group-hover:bg-[#1a2d2d]/20 md:w-[100px] md:min-w-[100px] md:max-w-[100px]">
+                      <td className="sticky left-0 z-20 w-[75px] min-w-[75px] max-w-[75px] border-r border-border bg-muted/70 px-3 py-4 transition-colors group-hover:bg-muted dark:border-[#1a2d2d]/50 dark:bg-[#0f1717] dark:group-hover:bg-[#1a2d2d]/20 md:w-[100px] md:min-w-[100px] md:max-w-[100px]">
                         <div className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-primary/90 md:text-[13px] text-center">
                           {interval.split("-").map((part, i) => (
                             <span key={i} className="whitespace-nowrap">
@@ -660,7 +660,7 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
                             {cellRows.map((row) => (
                               <div
                                 key={row.id}
-                                className="flex h-full flex-col gap-2 rounded-2xl bg-[#1a2d2d]/30 dark:bg-[#1a2d2d]/20 p-4 shadow-sm ring-1 ring-border/40 backdrop-blur-md transition-all hover:ring-primary/50 hover:bg-background/80"
+                                className="flex h-full flex-col gap-2 rounded-2xl bg-muted/80 p-4 shadow-sm ring-1 ring-border/40  transition-all hover:ring-primary/50 hover:bg-background/80 dark:bg-[#1a2d2d]/20 dark:shadow-none"
                               >
                                 <span className="text-[15px] font-extrabold leading-tight text-foreground sm:text-base">
                                   {getDisplaySubject(row.subject)}
@@ -697,12 +697,12 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
           <table className="min-w-full text-left text-sm text-foreground">
             <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
-                <th className="px-4 py-3">Clasa</th>
+                <th className="px-4 py-3">Clasă</th>
                 <th className="px-4 py-3">Zi</th>
                 <th className="px-4 py-3">Interval</th>
-                <th className="px-4 py-3">Disciplina</th>
+                <th className="px-4 py-3">Disciplină</th>
                 <th className="px-4 py-3">Profesor</th>
-                <th className="px-4 py-3">Sala</th>
+                <th className="px-4 py-3">Sală</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/70">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowDownToLine, FileText } from "lucide-react";
 
 import Layout from "@/components/Layout";
 import { Badge } from "@/components/ui/badge";
@@ -22,25 +23,37 @@ export default function DocumentePage() {
     >
       <div className="space-y-3">
         {documents.map((doc) => (
-          <Card key={doc.title} className="flex items-center justify-between gap-4 p-4">
-            <div>
-              <h2 className="text-base font-semibold">{doc.title}</h2>
-              <p className="text-sm text-muted-foreground">Document oficial al unității.</p>
+          <Card
+            key={doc.title}
+            className="group flex items-center justify-between gap-4 p-4 transition duration-300 hover:border-green-700/40"
+          >
+            <div className="flex items-center gap-4">
+              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-900 dark:bg-green-700/10 dark:text-green-600">
+                <FileText className="size-5" />
+              </span>
+              <div>
+                <h2 className="text-base font-semibold text-foreground">{doc.title}</h2>
+                <p className="text-sm text-muted-foreground">Document oficial al unității.</p>
+              </div>
             </div>
             <div className="flex items-center gap-3">
               <Badge variant="outline">{doc.type}</Badge>
               {doc.href && doc.href !== "#" ? (
                 <Link
                   href={doc.href}
-                  className="text-sm font-semibold text-emerald-700 dark:text-emerald-300"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-900 transition-colors hover:text-green-700 dark:text-green-500 dark:hover:text-green-200"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   Descarcă
+                  <ArrowDownToLine className="size-4" />
                 </Link>
               ) : (
-                <span className="text-sm font-semibold text-muted-foreground opacity-50 cursor-not-allowed">
-                  Nespecificat
+                <span
+                  className="cursor-not-allowed text-sm font-medium text-muted-foreground"
+                  title="Documentul nu este încă disponibil online"
+                >
+                  Disponibil în curând
                 </span>
               )}
             </div>

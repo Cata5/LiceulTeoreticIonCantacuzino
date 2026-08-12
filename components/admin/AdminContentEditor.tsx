@@ -82,7 +82,7 @@ export function AdminContentEditor({
             ) : null}
           </div>
           {status ? (
-            <p className="text-sm text-emerald-600 dark:text-emerald-300">{status}</p>
+            <p className="text-sm text-green-800 dark:text-green-500">{status}</p>
           ) : null}
           {error ? <p className="text-sm text-red-600 dark:text-red-300">{error}</p> : null}
         </div>

@@ -17,12 +17,11 @@ const settingsFallback: SettingsData = {
   site: {
     name: "Liceul Teoretic Ion Cantacuzino",
     description:
-      "Website oficial modern pentru prezentarea ofertei educationale, noutatilor si rezultatelor Liceului Teoretic Ion Cantacuzino.",
+      "Website oficial al Liceului Teoretic „Ion Cantacuzino” din Pitești: ofertă educațională, noutăți, rezultate și informații pentru elevi și părinți.",
     url: "https://liceulteoreticioncantacuzino.ro",
-    ogImage:
-      "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=1600&q=80",
+    ogImage: "/images/liceu1_1.jpg",
     contact: {
-      address: "Str. Dr. Carol Davila, nr. 1, Cartier Gavana III, Pitesti, Arges",
+      address: "Str. Dr. Carol Davila, nr. 1, Cartier Gavana III, Pitești, Argeș",
       postalCode: "110286",
       phone: "(+40 248) 282 250",
       rds: "(40 348) 430 078",
@@ -42,6 +41,7 @@ const settingsFallback: SettingsData = {
     logoMobileDark: "/logo/logo_inversed.png",
     links: [
       { title: "Acasă", href: "/" },
+      { title: "Istoric", href: "/istoric-liceu" },
       { title: "Ofertă educațională", href: "/oferta-educationala" },
       { title: "Noutăți", href: "/noutati" },
       { title: "Proiecte", href: "/proiecte" },
@@ -145,46 +145,25 @@ const resultsFallback: ResultsData = {
 const pagesFallback: PagesData = {
   home: {
     hero: {
-      badge: "Educație modernă în Pitești",
+      badge: "Învățământ liceal și postliceal",
       title: "Liceul Teoretic Ion Cantacuzino",
-      tagline: "--Ion Cantacuzino--",
+      tagline: "„Fii precum o stea, având propria ta lege și propria ta traiectorie” – Ion Cantacuzino",
       description:
-        "Fii precum o stea, avand propria ta lege si propria ta traiectorie. Descoperă oferta educațională, proiectele și noutățile comunității noastre.",
+        "Învățământ liceal și postliceal de sănătate și asistență pedagogică (AMG și AMF), cu tradiție și rezultate în comunitatea din Pitești.",
       image: "/images/liceu1_1.jpg",
       alt: "Clădirea Liceului Teoretic Ion Cantacuzino",
     },
     aboutOverview: {
-      title: "Despre noi",
+      title: "Despre liceu",
       subtitle:
-        "Exploreaza rapid cele mai importante sectiuni despre liceu, activitati si resurse pentru elevi si parinti.",
+        "O instituție cu tradiție în învățământul sanitar din Argeș, care continuă astăzi o ofertă educațională liceală și postliceală modernă.",
     },
-    stats: [
-      {
-        id: "stat-1",
-        label: "Elevi",
-        value: "1,200+",
-      },
-      {
-        id: "stat-2",
-        label: "Profesori",
-        value: "80+",
-      },
-      {
-        id: "stat-3",
-        label: "Promovabilitate BAC",
-        value: "91%",
-      },
-      {
-        id: "stat-4",
-        label: "Proiecte active",
-        value: "15",
-      },
-    ],
+    stats: [],
   },
   contact: {
     title: "Contact",
     description:
-      "Ne poti contacta telefonic, prin email sau direct la sediul liceului.",
+      "Ne puteți contacta telefonic, prin email sau direct la sediul liceului.",
     image: "/images/ion-cantacuzino.png",
     alt: "Sigla Liceului Teoretic Ion Cantacuzino",
   },

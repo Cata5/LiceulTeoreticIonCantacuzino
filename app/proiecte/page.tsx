@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, FlaskConical, Puzzle, ScrollText } from "lucide-react";
 
+import EmptyState from "@/components/EmptyState";
 import Layout from "@/components/Layout";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { getAllProjects } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -13,78 +12,91 @@ export const metadata: Metadata = {
   description: "Proiectele educaționale locale, naționale și internaționale ale liceului.",
 };
 
+const activityAreas = [
+  {
+    title: "SmartLab",
+    description: "Laborator inteligent pentru educație digitală, robotică și științe aplicate.",
+    href: "/smartlab",
+    icon: FlaskConical,
+  },
+  {
+    title: "Activități extrașcolare",
+    description: "Olimpiade, concursuri, voluntariat și proiecte educaționale.",
+    href: "/extrascolare",
+    icon: Puzzle,
+  },
+  {
+    title: "Revista liceului",
+    description: "Platforma editorială a elevilor: articole, interviuri și proiecte creative.",
+    href: "/revista",
+    icon: ScrollText,
+  },
+];
+
 export default function ProiectePage() {
   const projects = getAllProjects();
 
   return (
     <Layout
-      title="Proiecte"
-      description="În fiecare an desfășurăm activități extrașcolare și proiecte care dezvoltă competențe reale."
+      title="Proiecte și activități"
+      description="Prezentarea proiectelor și activităților educaționale ale liceului."
       breadcrumbs={[{ label: "Proiecte" }]}
     >
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {projects.map((project) => (
-          <Card
-            key={project.id}
-            className="group relative h-full overflow-hidden border-slate-200 bg-white/80 p-0 shadow-lg backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-500/30 hover:shadow-emerald-500/20 dark:border-white/20 dark:bg-[#051a1e]/80 dark:shadow-[0_14px_30px_rgba(0,0,0,0.28)] dark:hover:border-emerald-400/35 dark:hover:shadow-[0_22px_36px_rgba(16,185,129,0.2)]"
-          >
-            <div className="relative h-52 overflow-hidden">
-              <Image
-                src={project.image}
-                alt={project.title}
-                fill
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent dark:from-[#031014] dark:via-[#031014]/35" />
-              <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
-                <Badge
-                  variant="secondary"
-                  className="bg-black/40 text-emerald-300 backdrop-blur-md dark:bg-black/35 dark:text-cyan-200"
-                >
-                  {project.period}
-                </Badge>
-                <span className="rounded-full bg-black/40 px-3 py-1 text-xs font-medium text-white backdrop-blur-md dark:bg-black/35 dark:text-slate-100">
-                  {project.tags.length} etichete
-                </span>
-              </div>
-            </div>
-
-            <CardHeader className="p-5 pb-2">
-              <CardTitle className="line-clamp-2 text-2xl tracking-tight text-slate-900 dark:text-white">
-                {project.title}
-              </CardTitle>
-            </CardHeader>
-
-            <CardContent className="px-5 pb-3">
-              <p className="line-clamp-3 text-base leading-relaxed text-slate-600 dark:text-slate-300">
+      {projects.length > 0 ? (
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {projects.map((project) => (
+            <Card key={project.id} className="group flex h-full flex-col p-6 transition-colors hover:border-primary">
+              <h2 className="text-xl font-semibold tracking-tight">{project.title}</h2>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
                 {project.summary}
               </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {project.tags.map((tag) => (
-                  <Badge
-                    key={tag}
-                    variant="outline"
-                    className="border-slate-200 bg-slate-100 text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
-                  >
-                    {tag}
-                  </Badge>
-                ))}
-              </div>
-            </CardContent>
-
-            <CardFooter className="mt-auto border-t border-slate-100 px-5 pb-5 pt-4 dark:border-white/10">
               <Link
                 href={`/proiecte/${project.slug}`}
-                className="relative inline-flex items-center gap-2 text-base font-semibold text-emerald-600 transition-colors after:absolute after:-bottom-1 after:left-1/2 after:h-px after:w-0 after:bg-emerald-600 after:transition-all after:duration-300 hover:text-emerald-500 group-hover:after:left-0 group-hover:after:w-full dark:text-emerald-300 dark:after:bg-emerald-300 dark:hover:text-emerald-200"
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark"
               >
                 Vezi proiectul
-                <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                <ArrowRight className="size-4" />
               </Link>
-            </CardFooter>
-          </Card>
-        ))}
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <>
+          <EmptyState
+            icon={Puzzle}
+            title="Pagina proiectelor este în pregătire"
+            description="Prezentările oficiale ale proiectelor liceului vor fi publicate aici. Până atunci, puteți explora activitățile curente ale școlii."
+          />
+
+      <div className="mt-10 grid gap-5 md:grid-cols-3">
+        {activityAreas.map((area) => {
+          const Icon = area.icon;
+
+          return (
+            <Card
+              key={area.href}
+              className="group flex h-full flex-col p-6 transition-colors hover:border-primary"
+            >
+              <span className="inline-flex size-11 items-center justify-center rounded-lg bg-green-100 text-green-900">
+                <Icon className="size-5" />
+              </span>
+              <h2 className="mt-4 text-lg font-semibold tracking-tight">{area.title}</h2>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
+                {area.description}
+              </p>
+              <Link
+                href={area.href}
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark"
+              >
+                Vezi pagina
+                <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+              </Link>
+            </Card>
+          );
+        })}
       </div>
+        </>
+      )}
     </Layout>
   );
 }

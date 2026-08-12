@@ -8,13 +8,13 @@
     },
     {
       "id": "doc-2",
-      "title": "Calendar scolar 2025-2026",
+      "title": "Calendar școlar 2025-2026",
       "href": "#",
       "type": "PDF"
     },
     {
       "id": "doc-3",
-      "title": "Cerere bursa sociala",
+      "title": "Cerere bursă socială",
       "href": "#",
       "type": "DOCX"
     },
@@ -26,25 +26,12 @@
     },
     {
       "id": "doc-5",
-      "title": "Metodologie evaluare interna",
+      "title": "Metodologie evaluare internă",
       "href": "#",
       "type": "PDF"
     }
   ],
-  "magazineIssues": [
-    {
-      "id": "revista-2026",
-      "title": "Revista Liceului - Editia Primavara 2026",
-      "pdfUrl": "#",
-      "cover": "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80"
-    },
-    {
-      "id": "revista-2025",
-      "title": "Revista Liceului - Editia Toamna 2025",
-      "pdfUrl": "https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf",
-      "cover": "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1200&q=80"
-    }
-  ],
+  "magazineIssues": [],
   "scheduleBlocks": [],
   "schedulePdfUrl": "/documents/1776094812671-c2be8a07-45de-41fc-8ea1-f45113833f6b.pdf",
   "timetableRows": [

@@ -23,16 +23,16 @@ export default function Layout({
   imageAlt = title,
 }: LayoutProps) {
   return (
-    <SectionWrapper className="pt-28 pb-10 sm:pt-36 sm:pb-14">
+    <SectionWrapper className="pt-12 pb-10 sm:pt-16 sm:pb-14">
       {breadcrumbs && breadcrumbs.length > 0 ? <Breadcrumbs items={breadcrumbs} /> : null}
       <div className={image ? "mb-10 grid gap-10 lg:grid-cols-[1fr_auto] lg:items-center" : "mb-10 max-w-3xl"}>
-        <div className="max-w-2xl">
+        <div className="max-w-2xl border-l-4 border-primary pl-5">
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
-          <p className="mt-4 text-lg text-muted-foreground">{description}</p>
+          <p className="mt-3 text-base text-muted-foreground sm:text-lg">{description}</p>
         </div>
 
         {image ? (
-          <div className="relative mx-auto h-48 w-full max-w-sm shrink-0 overflow-hidden rounded-2xl border shadow-sm sm:h-64 sm:w-72 lg:mx-0">
+          <div className="relative h-48 w-full max-w-sm shrink-0 overflow-hidden rounded-xl border border-border bg-card shadow-sm sm:h-64 sm:w-72 lg:mx-0">
             <img
               src={image}
               alt={imageAlt}

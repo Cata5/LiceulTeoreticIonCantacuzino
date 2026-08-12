@@ -22,8 +22,17 @@ export default function SectionWrapper({
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         {(title || subtitle) && (
           <div className="mb-8 sm:mb-10">
-            {title && <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>}
-            {subtitle && <p className="mt-2 max-w-3xl text-sm text-muted-foreground sm:text-base">{subtitle}</p>}
+            {title && (
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                <span aria-hidden="true" className="mb-3 block h-1 w-10 rounded-full bg-primary" />
+                {title}
+              </h2>
+            )}
+            {subtitle && (
+              <p className="mt-2 max-w-3xl text-sm text-muted-foreground sm:text-base">
+                {subtitle}
+              </p>
+            )}
           </div>
         )}
         {children}

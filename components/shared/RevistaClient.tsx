@@ -32,6 +32,18 @@ interface RevistaClientProps {
   magazineIssues: MagazineIssue[];
 }
 
+type DestroyablePdfDocument = PDFDocumentProxy & {
+  destroy: () => Promise<void>;
+};
+
+function destroyPdfDocument(value: PDFDocumentProxy | null) {
+  if (!value) {
+    return;
+  }
+
+  void (value as DestroyablePdfDocument).destroy();
+}
+
 interface PdfPageCanvasProps {
   document: PDFDocumentProxy | null;
   pageNumber: number | null;
@@ -208,7 +220,7 @@ function PdfPageCanvas({
     >
       {isUnavailable ? (
         <div className="px-5 text-center text-sm text-white/60">
-          Aceasta pagina nu este disponibila in acest spread.
+          Această pagină nu este disponibilă în acest spread.
         </div>
       ) : (
         <canvas ref={canvasRef} className="mx-auto w-full" />
@@ -216,15 +228,15 @@ function PdfPageCanvas({
 
       {status === "loading" ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25 backdrop-blur-[1px]">
-          <span className="rounded-full border border-white/30 bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide text-white">
-            Se incarca pagina...
+          <span className="rounded-full border border-border bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide text-white">
+            Se încarcă pagina...
           </span>
         </div>
       ) : null}
 
       {status === "error" ? (
         <div className="absolute inset-0 flex items-center justify-center bg-black/30 px-4 text-center text-sm text-rose-100">
-          Pagina nu a putut fi randata.
+          Pagina nu a putut fi randată.
         </div>
       ) : null}
     </div>
@@ -328,16 +340,13 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
         }
 
         setPdfDocument(null);
-        setPdfError("Nu este disponibil niciun PDF pentru aceasta editie.");
+        setPdfError("Nu este disponibil niciun PDF pentru această ediție.");
         setIsPdfLoading(false);
       });
 
       return () => {
         isActive = false;
-
-        if (loadedDocument) {
-          void loadedDocument.destroy();
-        }
+        destroyPdfDocument(loadedDocument);
       };
     }
 
@@ -353,12 +362,12 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
       setPdfDocument(null);
     });
 
-    const loadingTask = getDocument(activePdfUrl);
+    const loadingTask = getDocument({ url: activePdfUrl });
 
     loadingTask.promise
       .then((documentProxy) => {
         if (!isActive) {
-          void documentProxy.destroy();
+          destroyPdfDocument(documentProxy);
           return;
         }
 
@@ -371,7 +380,7 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
         }
 
         setPdfError(
-          "PDF-ul nu a putut fi incarcat. Poti folosi butonul de deschidere externa."
+          "PDF-ul nu a putut fi încărcat. Poți folosi butonul de deschidere externă."
         );
       })
       .finally(() => {
@@ -391,9 +400,7 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
         // noop
       }
 
-      if (loadedDocument) {
-        void loadedDocument.destroy();
-      }
+      destroyPdfDocument(loadedDocument);
     };
   }, [activePdfUrl, clearDesktopFlipTimers]);
 
@@ -558,22 +565,22 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
 
             <div>
               <p className="text-xs uppercase tracking-[0.18em] text-white/70">
-                Revista Digitala
+                Revista digitală
               </p>
-              <h2 className="text-lg font-semibold">Layout fara side panel</h2>
+              <h2 className="text-lg font-semibold">Revista liceului</h2>
               <p className="mt-1 text-sm text-white/80">
-                Viewer extins pe latime maxima pentru o lectura mai mare pe desktop.
+                Citește edițiile revistei direct în pagină, pe lățime maximă pentru o lectură confortabilă.
               </p>
             </div>
           </div>
 
           {issuesForDisplay.length > 1 ? (
             <label className="grid gap-1 text-xs font-semibold uppercase tracking-wide text-white/75">
-              Editie
+              Ediție
               <select
                 value={selected?.id ?? issuesForDisplay[0]?.id ?? ""}
                 onChange={onIssueChange}
-                className="min-w-[240px] rounded-xl border border-white/30 bg-black/35 px-3 py-2 text-sm font-medium normal-case tracking-normal text-white outline-none ring-offset-0 transition focus:border-emerald-300"
+                className="min-w-[240px] rounded-xl border border-border bg-black/35 px-3 py-2 text-sm font-medium normal-case tracking-normal text-white outline-none ring-offset-0 transition focus:border-green-500"
               >
                 {issuesForDisplay.map((issue) => (
                   <option key={issue.id} value={issue.id} className="text-black">
@@ -588,11 +595,10 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
 
       <section>
         <Card className="overflow-hidden border-border/60 bg-[radial-gradient(120%_120%_at_50%_10%,#153d3f_0%,#071719_65%,#041011_100%)] p-0 text-white shadow-[0_22px_60px_rgba(0,0,0,0.45)]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-4 sm:px-6">
-            <div>
-              <p className="text-xs uppercase tracking-[0.16em] text-white/60">
-                Viewer interactiv
-              </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-6">
+            <div>                <p className="text-xs uppercase tracking-[0.16em] text-white/60">
+                  Vizualizator interactiv
+                </p>
               <h2 className="text-base font-semibold text-white sm:text-lg">
                 {selected?.title || "Revista"}
               </h2>
@@ -611,7 +617,7 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
                   <a href={activePdfUrl} download>
                     <Button size="sm" variant="secondary" className="rounded-xl">
                       <Download className="h-4 w-4" />
-                      Descarca
+                      Descarcă
                     </Button>
                   </a>
                 </>
@@ -636,7 +642,7 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
                     <div className="text-sm font-medium text-white/80">
                       {pageCount > 0
                         ? `Pagini ${desktopLeftPage ?? "-"}${desktopRightPage ? `-${desktopRightPage}` : ""} din ${pageCount}`
-                        : "Pregatim revista..."}
+                        : "Pregătim revista..."}
                     </div>
                   </div>
 
@@ -653,7 +659,7 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
                             "h-full w-full rounded-full blur-2xl transition-all duration-[520ms]",
                             desktopFlipDirection === "next"
                               ? "translate-x-4 bg-gradient-to-r from-white/0 via-amber-100/60 to-white/0"
-                              : "-translate-x-4 bg-gradient-to-r from-white/0 via-sky-100/60 to-white/0"
+                              : "-translate-x-4 bg-gradient-to-r from-white/0 via-green-100/60 to-white/0"
                           )}
                         />
                       </div>
@@ -674,7 +680,7 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
                         <PdfPageCanvas
                           document={pdfDocument}
                           pageNumber={desktopLeftPage}
-                          panelLabel="Pagina stanga"
+                          panelLabel="Pagina stângă"
                           className="min-h-[640px] 2xl:min-h-[760px]"
                         />
                       </div>
@@ -693,7 +699,7 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
                         <PdfPageCanvas
                           document={pdfDocument}
                           pageNumber={desktopRightPage}
-                          panelLabel="Pagina dreapta"
+                          panelLabel="Pagina dreaptă"
                           className="min-h-[640px] 2xl:min-h-[760px]"
                         />
                       </div>
@@ -721,7 +727,7 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
                       onClick={goDesktopNext}
                       disabled={!canGoDesktopNext || isPdfLoading || isDesktopFlipping}
                     >
-                      Spread urmator
+                      Spread următor
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   </div>
@@ -729,12 +735,12 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
               </div>
 
               <div className="lg:hidden p-4 sm:p-6">
-                <div className="rounded-3xl border border-white/12 bg-black/20 p-3 sm:p-4">
+                <div className="rounded-xl border border-white/12 bg-black/20 p-3 sm:p-4">
                   <div className="mb-3 flex items-center justify-end gap-2">
                     <span className="text-xs font-semibold text-white/80">
                       {pageCount > 0
                         ? `Pagina ${resolvedMobilePage}/${pageCount}`
-                        : "Se incarca..."}
+                        : "Se încarcă..."}
                     </span>
                   </div>
 
@@ -757,7 +763,7 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
                       disabled={!canGoMobilePrev || isPdfLoading}
                     >
                       <ChevronLeft className="h-4 w-4" />
-                      Inapoi
+                      Înapoi
                     </Button>
 
                     <Button
@@ -768,7 +774,7 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
                       onClick={goMobileNext}
                       disabled={!canGoMobileNext || isPdfLoading}
                     >
-                      Inainte
+                      Înainte
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   </div>
@@ -778,22 +784,22 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
           )}
 
           {isPdfLoading ? (
-            <div className="border-t border-white/10 px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-white/70 sm:px-6">
-              PDF-ul se incarca si randam paginile...
+            <div className="border-t border-border px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-white/70 sm:px-6">
+              PDF-ul se încarcă și randăm paginile...
             </div>
           ) : null}
         </Card>
 
         {issuesForDisplay.length === 0 ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            Nu exista reviste configurate in admin. Adauga editii in sectiunea
+            Nu există reviste configurate în admin. Adaugă ediții în secțiunea
             Documente → Reviste.
           </p>
         ) : null}
 
         {selected && !hasValidPdfUrl(selected.pdfUrl) ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            Editia selectata nu are PDF configurat in admin.
+            Ediția selectată nu are PDF configurat în admin.
           </p>
         ) : null}
       </section>

@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import { useState, useRef } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
-import { TeacherItem } from "@/lib/types";
+import type { TeacherItem } from "@/lib/types";
 
 function getInitials(name: string) {
   return name
@@ -94,14 +94,14 @@ export function TeacherDirectory({ teachers }: { teachers: TeacherItem[] }) {
           <div className="flex gap-2">
             <button
               onClick={scrollLeft}
-              className="group flex h-10 w-10 items-center justify-center border border-border/50 bg-background transition-colors hover:border-emerald-600 hover:bg-emerald-600 hover:text-white dark:hover:border-emerald-500 dark:hover:bg-emerald-500"
+              className="group flex h-10 w-10 items-center justify-center border border-border/50 bg-background transition-colors hover:border-green-800 hover:bg-green-800 hover:text-white dark:hover:border-green-700 dark:hover:bg-green-700"
               aria-label="Scroll left"
             >
               <ArrowLeft className="h-5 w-5 transition-transform group-hover:-translate-x-1" />
             </button>
             <button
               onClick={scrollRight}
-              className="group flex h-10 w-10 items-center justify-center border border-border/50 bg-background transition-colors hover:border-emerald-600 hover:bg-emerald-600 hover:text-white dark:hover:border-emerald-500 dark:hover:bg-emerald-500"
+              className="group flex h-10 w-10 items-center justify-center border border-border/50 bg-background transition-colors hover:border-green-800 hover:bg-green-800 hover:text-white dark:hover:border-green-700 dark:hover:bg-green-700"
               aria-label="Scroll right"
             >
               <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
@@ -115,11 +115,8 @@ export function TeacherDirectory({ teachers }: { teachers: TeacherItem[] }) {
           className="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-8"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
-          {/* Fallback internal styling to block webkit scrollbars */}
-          <style dangerouslySetInnerHTML={{ __html: `div::-webkit-scrollbar { display: none; }` }} />
-
           {filteredTeachers.length === 0 && (
-            <div className="flex w-full min-h-[400px] items-center justify-center border border-border/50 bg-muted/10 p-10 text-center text-xl font-medium text-muted-foreground">
+            <div className="flex min-h-[400px] w-full items-center justify-center rounded-xl border border-border/50 bg-muted/10 p-10 text-center text-xl font-medium text-muted-foreground">
               Nu a fost găsit niciun profesor pentru această selecție.
             </div>
           )}
@@ -127,24 +124,21 @@ export function TeacherDirectory({ teachers }: { teachers: TeacherItem[] }) {
           {filteredTeachers.map((teacher) => (
             <div
               key={teacher.id}
-              className="snap-start w-full min-w-[280px] max-w-[320px] shrink-0 group relative flex flex-col border border-border/50 bg-background transition-colors duration-500 hover:border-foreground/20 overflow-hidden rounded-none"
+              className="group relative flex w-full min-w-[280px] max-w-[320px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-border/50 bg-background transition duration-300 hover:-translate-y-0.5 hover:border-green-700/40 hover:shadow-green-700/10"
             >
               {/* Image Container with editorial crop */}
               <div className="relative aspect-[3/4] w-full overflow-hidden bg-muted/30">
                 {teacher.image && teacher.image.trim().length > 0 ? (
-                  <>
-                    <Image
-                      src={teacher.image}
-                      alt={teacher.name}
-                      fill
-                      className="object-cover grayscale transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-105 group-hover:grayscale-0"
-                      sizes="(max-width: 1024px) 50vw, 25vw"
-                    />
-                    <div className="absolute inset-0 bg-black/5 transition-opacity duration-300 group-hover:bg-transparent dark:bg-black/20" />
-                  </>
+                  <Image
+                    src={teacher.image}
+                    alt={teacher.name}
+                    fill
+                    className="object-cover grayscale"
+                    sizes="(max-width: 1024px) 50vw, 25vw"
+                  />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-muted/40 transition-colors duration-500 group-hover:bg-muted/60">
-                    <span className="text-[4rem] font-light tracking-tighter text-muted-foreground/30 transition-transform duration-700 group-hover:scale-110">
+                  <div className="flex h-full w-full items-center justify-center bg-muted/40">
+                    <span className="text-[4rem] font-light tracking-tighter text-muted-foreground/30">
                       {getInitials(teacher.name)}
                     </span>
                   </div>
@@ -156,7 +150,7 @@ export function TeacherDirectory({ teachers }: { teachers: TeacherItem[] }) {
                 <div>
                   {/* Subject & Role */}
                   <div className="mb-3 flex flex-wrap gap-1">
-                    <span className="block text-[0.65rem] font-medium uppercase tracking-[0.2em] text-muted-foreground transition-colors duration-300 group-hover:text-foreground">
+                    <span className="block text-[0.65rem] font-medium uppercase tracking-[0.2em] text-muted-foreground">
                       {teacher.subject}
                     </span>
                     {teacher.role && (
@@ -177,7 +171,7 @@ export function TeacherDirectory({ teachers }: { teachers: TeacherItem[] }) {
                 
                 {/* Reveal on hover details */}
                 {teacher.email && (
-                  <div className="mt-4 opacity-70 transition-all duration-500 ease-out group-hover:opacity-100">
+                  <div className="mt-4 opacity-70 transition-opacity duration-300 group-hover:opacity-100">
                     <a
                       href={`mailto:${teacher.email}`}
                       className="inline-block border-b border-transparent text-xs uppercase tracking-wider text-muted-foreground hover:border-foreground hover:text-foreground transition-colors"

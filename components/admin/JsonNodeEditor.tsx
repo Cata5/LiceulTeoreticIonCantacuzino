@@ -96,7 +96,7 @@ export function JsonNodeEditor({
     const isNavbarLinkObject = isSettingsNavbarField && path.includes("links");
 
     return (
-      <div className="space-y-3 rounded-3xl border border-border bg-background/40 p-3.5 md:p-4">
+      <div className="space-y-3 rounded-xl border border-border bg-background/40 p-3.5 md:p-4">
         {(path.length > 0 && !isNavbarLinkObject) ? <p className="text-base font-semibold text-foreground">{label}</p> : null}
 
         <div className={isNavbarLinkObject ? "grid gap-3 grid-cols-1 md:grid-cols-2" : "grid gap-3 md:grid-cols-2 lg:grid-cols-4"}>
@@ -194,7 +194,7 @@ export function JsonNodeEditor({
           <textarea
             value={value}
             onChange={(event) => onValueChange(path, event.target.value)}
-            className="min-h-20 w-full resize-y rounded-xl border border-border bg-background/80 p-3 text-sm leading-5 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            className="min-h-20 w-full resize-y rounded-xl border border-border bg-background/80 p-3 text-sm leading-5 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700"
           />
         ) : (
           <Input

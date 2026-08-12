@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Mail, MapPin, Phone, PhoneCall } from "lucide-react";
 
 import Layout from "@/components/Layout";
 import ContactMessageForm from "@/components/shared/ContactMessageForm";
@@ -31,36 +32,69 @@ export default function ContactPage() {
       <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
         <Card className="flex flex-col p-8">
           <h2 className="text-xl font-bold tracking-tight">Date de contact</h2>
-          <div className="mt-6 flex-1 space-y-4 text-base text-muted-foreground">
-            <p>
-              <a
-                href={mapsHref}
-                target="_blank"
-                rel="noreferrer"
-                className="transition-colors hover:text-foreground hover:underline"
-              >
-                {siteConfig.contact.address}
-              </a>
-            </p>
-            <p>Cod poștal: {siteConfig.contact.postalCode}</p>
-            <p>
-              Telefon / Fax:{" "}
-              <a href={phoneHref} className="transition-colors hover:text-foreground hover:underline">
-                {siteConfig.contact.phone}
-              </a>
-            </p>
-            <p>
-              RDS:{" "}
-              <a href={rdsHref} className="transition-colors hover:text-foreground hover:underline">
-                {siteConfig.contact.rds}
-              </a>
-            </p>
-            <p>
-              Email:{" "}
-              <a href={emailHref} className="transition-colors hover:text-foreground hover:underline">
-                {siteConfig.contact.email}
-              </a>
-            </p>
+          <div className="mt-6 flex-1 space-y-3">
+            <div className="flex items-start gap-4 rounded-2xl border border-border bg-background/60 p-4 transition duration-300 hover:border-green-700/40 dark:border-border">
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-900 dark:bg-green-700/10 dark:text-green-600">
+                <MapPin className="size-5" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Adresă</p>
+                <a
+                  href={mapsHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-0.5 block text-sm text-muted-foreground transition-colors hover:text-foreground hover:underline"
+                >
+                  {siteConfig.contact.address}
+                  <span className="block">Cod poștal: {siteConfig.contact.postalCode}</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4 rounded-2xl border border-border bg-background/60 p-4 transition duration-300 hover:border-green-700/40 dark:border-border">
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-900 dark:bg-green-700/10 dark:text-green-600">
+                <Phone className="size-5" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Telefon / Fax</p>
+                <a
+                  href={phoneHref}
+                  className="mt-0.5 block text-sm text-muted-foreground transition-colors hover:text-foreground hover:underline"
+                >
+                  {siteConfig.contact.phone}
+                </a>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4 rounded-2xl border border-border bg-background/60 p-4 transition duration-300 hover:border-green-700/40 dark:border-border">
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-900 dark:bg-green-700/10 dark:text-green-600">
+                <PhoneCall className="size-5" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">RDS</p>
+                <a
+                  href={rdsHref}
+                  className="mt-0.5 block text-sm text-muted-foreground transition-colors hover:text-foreground hover:underline"
+                >
+                  {siteConfig.contact.rds}
+                </a>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4 rounded-2xl border border-border bg-background/60 p-4 transition duration-300 hover:border-green-700/40 dark:border-border">
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-900 dark:bg-green-700/10 dark:text-green-600">
+                <Mail className="size-5" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Email</p>
+                <a
+                  href={emailHref}
+                  className="mt-0.5 block text-sm text-muted-foreground transition-colors hover:text-foreground hover:underline"
+                >
+                  {siteConfig.contact.email}
+                </a>
+              </div>
+            </div>
           </div>
         </Card>
 

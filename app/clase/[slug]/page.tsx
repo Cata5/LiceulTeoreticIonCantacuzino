@@ -19,13 +19,13 @@ export async function generateMetadata({ params }: ClassPageProps): Promise<Meta
 
   if (!classInfo) {
     return {
-      title: "Clasa indisponibila",
+      title: "Clasa indisponibilă",
     };
   }
 
   return {
     title: `${classInfo.name} - ${classInfo.specialization}`,
-    description: `Detalii pentru ${classInfo.name}: diriginte, specializare, sala si numar elevi.`,
+    description: `Detalii pentru ${classInfo.name}: diriginte, specializare, sală și număr elevi.`,
   };
 }
 
@@ -40,7 +40,7 @@ export default async function ClasaDetaliuPage({ params }: ClassPageProps) {
   return (
     <Layout
       title={`${classInfo.name} - ${classInfo.specialization}`}
-      description="Informatii administrative si educationale despre clasa."
+      description="Informații administrative și educaționale despre clasă."
       breadcrumbs={[
         { label: "Clase", href: "/clase" },
         { label: classInfo.name },
@@ -64,10 +64,12 @@ export default async function ClasaDetaliuPage({ params }: ClassPageProps) {
             <dt className="font-semibold">Sala</dt>
             <dd className="text-muted-foreground">{classInfo.room}</dd>
           </div>
-          <div>
-            <dt className="font-semibold">Numar elevi</dt>
-            <dd className="text-muted-foreground">{classInfo.students}</dd>
-          </div>
+          {classInfo.students > 0 ? (
+            <div>
+              <dt className="font-semibold">Număr elevi</dt>
+              <dd className="text-muted-foreground">{classInfo.students}</dd>
+            </div>
+          ) : null}
         </dl>
       </Card>
     </Layout>

@@ -3,14 +3,15 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f5f8f8;
-  --foreground: #0a1e1f;
+  /* Institutional palette — deep pine green, charcoal, warm gray */
+  --background: #f4f5f1;
+  --foreground: #1c201d;
   --card: #ffffff;
-  --muted: #e8eded;
-  --muted-foreground: #4e6668;
-  --border: #d8e3e3;
-  --accent: #e0f2f1;
-  --accent-foreground: #0a1e1f;
+  --muted: #eaede8;
+  --muted-foreground: #5a615b;
+  --border: #dde1da;
+  --accent: #e6ece6;
+  --accent-foreground: #1c201d;
 }
 
 @theme inline {
@@ -22,19 +23,13 @@
   --color-border: var(--border);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-primary: #14532d;
+  --color-primary-dark: #0e3a20;
+  --color-primary-foreground: #ffffff;
+  --color-destructive: #b91c1c;
+  --color-ring: #14532d;
   --font-sans: var(--font-sora);
   --font-serif: var(--font-lora);
-}
-
-.dark {
-  --background: #041213;
-  --foreground: #e7f7f7;
-  --card: #0a1e20;
-  --muted: #0f2a2d;
-  --muted-foreground: #9ab6b7;
-  --border: #194042;
-  --accent: #103638;
-  --accent-foreground: #d8f7f3;
 }
 
 * {
@@ -44,16 +39,48 @@
 body {
   background-color: var(--background);
   color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
 }
 
+/* Institutional typography: serif display voice for all headings. */
 h1,
 h2,
-h3 {
+h3,
+h4 {
+  font-family: var(--font-lora);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
 p {
   text-wrap: pretty;
+}
+
+/* Accessible keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+::selection {
+  background-color: #d1e3d4;
+  color: #10291a;
+}
+
+/* Respect reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Keep scrolling functional but hide scrollbars globally. */
