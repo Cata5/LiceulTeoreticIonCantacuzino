@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 
-import { getAllClasses, getAllNews, getAllProjects, getSettingsData } from "@/lib/content";      
+import { getAllClasses, getAllNews, getAllProjects, getSettingsData } from "@/lib/content";
+
+export const dynamic = "force-static";
 
 const staticRoutes = [
   "",

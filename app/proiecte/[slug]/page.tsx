@@ -15,7 +15,11 @@ type ProjectPageProps = {
 };
 
 export async function generateStaticParams() {
-  return getAllProjects().map((project) => ({ slug: project.slug }));
+  const projects = getAllProjects();
+  if (projects.length === 0) {
+    return [{ slug: "_empty" }];
+  }
+  return projects.map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {

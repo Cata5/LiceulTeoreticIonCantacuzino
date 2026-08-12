@@ -16,7 +16,11 @@ type NewsDetailPageProps = {
 };
 
 export async function generateStaticParams() {
-  return getAllNews().map((article) => ({ slug: article.slug }));
+  const news = getAllNews();
+  if (news.length === 0) {
+    return [{ slug: "_empty" }];
+  }
+  return news.map((article) => ({ slug: article.slug }));
 }
 
 export async function generateMetadata({ params }: NewsDetailPageProps): Promise<Metadata> {

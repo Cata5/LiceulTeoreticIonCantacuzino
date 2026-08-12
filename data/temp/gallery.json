@@ -1,1 +1,56 @@
-[]
+[
+  {
+    "id": "gallery-1",
+    "title": "Laborator SmartLab",
+    "image": "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1200&q=80",
+    "category": "SmartLab"
+  },
+  {
+    "id": "gallery-2",
+    "title": "Festivitate deschidere an scolar",
+    "image": "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=80",
+    "category": "Evenimente"
+  },
+  {
+    "id": "gallery-3",
+    "title": "Atelier de robotica",
+    "image": "https://images.unsplash.com/photo-1581092162384-8987c1d64718?auto=format&fit=crop&w=1200&q=80",
+    "category": "SmartLab"
+  },
+  {
+    "id": "gallery-4",
+    "title": "Activitate in laborator biologie",
+    "image": "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1200&q=80",
+    "category": "Laboratoare"
+  },
+  {
+    "id": "gallery-5",
+    "title": "Proiect Green Campus",
+    "image": "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1200&q=80",
+    "category": "Proiecte"
+  },
+  {
+    "id": "gallery-6",
+    "title": "Voluntariat pentru sanatate",
+    "image": "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1200&q=80",
+    "category": "Extrascolare"
+  },
+  {
+    "id": "gallery-7",
+    "title": "Biblioteca liceului",
+    "image": "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1200&q=80",
+    "category": "Campus"
+  },
+  {
+    "id": "gallery-8",
+    "title": "Competitie scolara",
+    "image": "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=1200&q=80",
+    "category": "Concursuri"
+  },
+  {
+    "id": "gallery-9",
+    "title": "Ziua portilor deschise",
+    "image": "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80",
+    "category": "Evenimente"
+  }
+]

@@ -10,7 +10,11 @@ type ClassPageProps = {
 };
 
 export async function generateStaticParams() {
-  return getAllClasses().map((item) => ({ slug: item.slug }));
+  const classes = getAllClasses();
+  if (classes.length === 0) {
+    return [{ slug: "_empty" }];
+  }
+  return classes.map((item) => ({ slug: item.slug }));
 }
 
 export async function generateMetadata({ params }: ClassPageProps): Promise<Metadata> {
