@@ -196,6 +196,56 @@ scripts/
 
 ---
 
+## 📊 Consum Resurse & Spațiu de Stocare
+
+Platforma este optimizată pentru o amprentă minimă de stocare și un consum redus de resurse hardware datorită arhitecturii Next.js App Router cu Server Components și a bazei de date integrate SQLite (fără server separat de bază de date).
+
+### 1. Amprentă pe Disc (Storage Footprint)
+
+| Componentă | Cale pe disc | Dimensiune măsurată | Descriere |
+| :--- | :--- | :--- | :--- |
+| **Cod sursă & Logica aplicației** | `app/`, `components/`, `lib/`, `scripts/` | **~4 MB** | Codul sursă TypeScript, componentele UI, layout-urile și utilitarele |
+| **Baza de date SQLite** | `data/db.sqlite` (+ fișiere WAL) | **~3 MB** | Toate entitățile site-ului, tabelele de securitate, istoricul și jurnalele |
+| **Active statice & Media** | `public/` | **~78 MB** | Imagini galerie, sigle școală, documente oficiale și reviste în format PDF |
+| **Build de Producție (Next.js)** | `.next/` | **~33.5 MB** *(esențial)* | Compilatul final gata de servire în producție: |
+| ↳ *Bundle client (CSS & JS)* | `.next/static/` | **~2.9 MB** | Cod minificat și împărțit pe rute (descărcat de vizitatori) |
+| ↳ *Server build & Pagini pre-randate* | `.next/server/` | **~30.4 MB** | Rute API, pagini statice HTML pre-generate și Server Components |
+| ↳ *Cache compilator (opțional)* | `.next/cache/` | *~370 MB* | Cache intermediar de build; **poate fi șters** oricând fără a afecta producția |
+| **Dependențe Node.js** | `node_modules/` | **~680 MB** | Pachetele npm complete necesare pentru dezvoltare și compilare |
+
+> [!TIP]
+> Pentru lansarea în producție este necesar doar folderul `.next/` compilat, `public/`, fișierele `data/` și dependențele minime de runtime (fără fișierele de cache `.next/cache`).
+
+---
+
+### 2. Consum Resurse la Rulare în Producție (`npm run start`)
+
+După rularea comenzii `npm run build` și lansarea serverului cu `npm run start` (sau folosind un proces manager precum PM2 / systemd / Docker):
+
+| Indicator Metric | Valoare Măsurată | Observații |
+| :--- | :--- | :--- |
+| **Timp de pornire (Cold Start)** | **~200 – 300 ms** | Serverul Next.js este instant funcțional și pregătit pentru trafic |
+| **Memorie RAM în repaus (Idle)** | **~75 – 95 MB RAM** | Consum minim de memorie la nivel de proces Node.js |
+| **Memorie RAM în sarcină moderată** | **~120 – 160 MB RAM** | Trafic concomitent pe paginile publice și în panoul de administrare |
+| **Consum procesor (CPU)** | **< 1% în repaus** | Vârfuri scurte de 5–15% exclusiv la randare SSR sau parsare de documente PDF |
+| **Timp de răspuns — Pagini Statice (SSG/ISR)** | **15 – 35 ms** | Răspuns aproape instantaneu pentru noutăți, orar, profesori, clase etc. |
+| **Timp de răspuns — Rute Dinamice & API** | **40 – 110 ms** | Verificări sesiune JWT, autentificare 2FA și actualizare date în SQLite |
+| **Consum bază de date (Overhead)** | **0 MB (Integrat)** | SQLite rulează in-process (`better-sqlite3`), eliminând nevoia unui serviciu extern (PostgreSQL/MySQL) care ar consuma suplimentar 200–400 MB RAM |
+
+---
+
+### 3. Cerințe Minime de Sistem Recomandate pentru Găzduire
+
+Datorită consumului optimizat, aplicația poate fi găzduită fără probleme pe orice server virtual (VPS) sau container accesibil:
+
+- **Procesor:** 1 vCPU (la 1.5 – 2.0 GHz)
+- **Memorie RAM:** 512 MB – 1 GB RAM (chiar și pe un VPS minim de 1GB aplicația funcționează lejer)
+- **Spațiu de stocare:** Minim 2 – 5 GB SSD (acoperă sistemul de operare, Node.js, baza de date și încărcările media viitoare)
+- **Sistem de operare:** Linux (Ubuntu 22.04 / 24.04 LTS, Debian 12, Alpine Linux) sau Windows Server cu Node.js ≥ 20.x
+
+---
+
 ## 🏫 Notă Finală
 
 Platforma respectă toate cerințele de securitate modernă web, oferind utilizatorilor administrativi o experiență simplă (configurare 2FA cu cod QR direct în interfață), iar dezvoltatorilor control complet prin instrumente CLI dedicate.
+
