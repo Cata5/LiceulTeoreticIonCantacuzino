@@ -57,7 +57,7 @@ async function requireAdminWithRateLimit(request: NextRequest) {
 
   if (!rateLimit.allowed) {
     const response = NextResponse.json(
-      { error: "Too many requests. Try again later." },
+      { error: "Prea multe cereri. Reîncercați mai târziu." },
       { status: 429, headers: noStoreHeaders() }
     );
 
@@ -87,13 +87,13 @@ export async function PATCH(request: NextRequest) {
   try {
     payload = await request.json();
   } catch {
-    return jsonError(400, "Invalid JSON body");
+    return jsonError(400, "Corp cerere JSON invalid");
   }
 
   const parsedPayload = updateReadStateSchema.safeParse(payload);
 
   if (!parsedPayload.success) {
-    return jsonError(400, "Invalid message update payload");
+    return jsonError(400, "Date de actualizare a mesajului invalide");
   }
 
   try {
@@ -108,7 +108,7 @@ export async function PATCH(request: NextRequest) {
       .run(parsedPayload.data.isRead ? 1 : 0, parsedPayload.data.id);
 
     if (result.changes === 0) {
-      return jsonError(404, "Message not found");
+      return jsonError(404, "Mesajul nu a fost găsit");
     }
 
     await logAdminContentChange({
@@ -132,7 +132,7 @@ export async function PATCH(request: NextRequest) {
     return response;
   } catch (error) {
     logServerError("admin-messages-patch", error);
-    return jsonError(500, "Unable to update message");
+    return jsonError(500, "Nu am putut actualiza mesajul");
   }
 }
 
@@ -148,13 +148,13 @@ export async function DELETE(request: NextRequest) {
   try {
     payload = await request.json();
   } catch {
-    return jsonError(400, "Invalid JSON body");
+    return jsonError(400, "Corp cerere JSON invalid");
   }
 
   const parsedPayload = deleteMessageSchema.safeParse(payload);
 
   if (!parsedPayload.success) {
-    return jsonError(400, "Invalid message delete payload");
+    return jsonError(400, "Date de ștergere a mesajului invalide");
   }
 
   try {
@@ -168,7 +168,7 @@ export async function DELETE(request: NextRequest) {
       .run(parsedPayload.data.id);
 
     if (result.changes === 0) {
-      return jsonError(404, "Message not found");
+      return jsonError(404, "Mesajul nu a fost găsit");
     }
 
     await logAdminContentChange({
@@ -188,6 +188,6 @@ export async function DELETE(request: NextRequest) {
     return response;
   } catch (error) {
     logServerError("admin-messages-delete", error);
-    return jsonError(500, "Unable to delete message");
+    return jsonError(500, "Nu am putut șterge mesajul");
   }
 }

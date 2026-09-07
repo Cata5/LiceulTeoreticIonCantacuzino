@@ -44,9 +44,9 @@ export function AdminArrayItemEditor({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-base font-semibold">Editezi elementul {selectedIndex + 1}</p>
+        <p className="text-base font-semibold">Editare element #{selectedIndex + 1}</p>
         <Button size="sm" variant="outline" onClick={onRemoveSelected}>
-          Sterge elementul curent
+          Șterge elementul curent
         </Button>
       </div>
 

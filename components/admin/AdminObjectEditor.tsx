@@ -71,7 +71,7 @@ export function AdminObjectEditor({
 
               <AdminArrayEditor
                 entity={entity}
-                galleryTitle="Galerie elemente"
+                galleryTitle="Listă elemente"
                 itemLabelPrefix={formatFieldLabel(selectedSectionKey)}
                 items={selectedSectionValue}
                 selectedIndex={selectedSectionItemIndex}
@@ -79,8 +79,8 @@ export function AdminObjectEditor({
                 onSelectIndex={onSelectSectionItem}
                 onAdd={onAddSelectedSectionItem}
                 onRemoveSelected={onRemoveSelectedSectionItem}
-                emptyListMessage="Nu exista elemente in aceasta sectiune."
-                emptySelectionMessage="Selecteaza un element din aceasta sectiune pentru editare."
+                emptyListMessage="Nu există elemente în această secțiune."
+                emptySelectionMessage="Selectați un element din această secțiune pentru editare."
                 onValueChange={onValueChange}
                 onArrayAdd={onArrayAdd}
                 onArrayRemove={onArrayRemove}
@@ -102,12 +102,12 @@ export function AdminObjectEditor({
             />
           ) : (
             <div className="rounded-2xl border border-dashed border-border bg-background/70 p-4 text-sm text-muted-foreground">
-              Sectiunea selectata nu este disponibila.
+              Secțiunea selectată nu este disponibilă.
             </div>
           )
         ) : (
           <div className="rounded-2xl border border-dashed border-border bg-background/70 p-4 text-sm text-muted-foreground">
-            Selecteaza o sectiune pentru editare.
+            Selectați o secțiune pentru editare.
           </div>
         )}
       </div>

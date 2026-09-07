@@ -325,7 +325,7 @@ export function DocumentsTabEditor({
 
   const handleParsePdf = async () => {
     if (!canParseSource) {
-      setParseError("Pentru parsare, schedulePdfUrl trebuie sa fie un fisier din /documents/*.pdf");
+      setParseError("Pentru procesare, fișierul PDF trebuie să fie încărcat în /documents/.");
       return;
     }
 
@@ -353,7 +353,7 @@ export function DocumentsTabEditor({
       }
 
       if (!response.ok || !payload.ok || !payload.rows || !payload.pdfUrl) {
-        throw new Error(payload.error ?? "Parsarea PDF-ului a esuat.");
+        throw new Error(payload.error ?? "Procesarea fișierului PDF a eșuat.");
       }
 
       setParseResult(payload);
@@ -368,7 +368,7 @@ export function DocumentsTabEditor({
       setParseResult(null);
       setEditableRows([]);
       setTeacherCatalog([]);
-      setParseError(error instanceof Error ? error.message : "Eroare necunoscuta la parsare.");
+      setParseError(error instanceof Error ? error.message : "Eroare necunoscută la procesare.");
     } finally {
       setIsParsing(false);
     }
@@ -389,18 +389,18 @@ export function DocumentsTabEditor({
         <div className="space-y-4 rounded-2xl border border-border bg-background/50 p-4 lg:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-semibold">Import Orar Din PDF</h3>
+              <h3 className="text-base font-semibold">Import Orar din fișier PDF</h3>
               <p className="text-sm text-muted-foreground">
-                Incarca un PDF in documents, parseaza tabelul si aplica rezultatul in draft inainte de salvare.
+                Încărcați un fișier PDF, procesați tabelul și aplicați rezultatele înainte de salvare.
               </p>
             </div>
             <span className="rounded-full border border-border bg-background px-3 py-1 text-xs text-muted-foreground">
-              Randuri curente: {currentRowsCount}
+              Rânduri curente: {currentRowsCount}
             </span>
           </div>
 
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-muted-foreground">PDF sursa</span>
+            <span className="font-medium text-muted-foreground">Fișier PDF sursă</span>
             <Input value={currentPdfUrl} readOnly className="h-9 rounded-xl px-3 shadow-sm" />
           </label>
 
@@ -413,14 +413,14 @@ export function DocumentsTabEditor({
               onChange={handleSchedulePdfUpload}
             />
             <Button onClick={handleParsePdf} disabled={!canParseSource || isParsing || isSchedulePdfUploading}>
-              {isParsing ? "Se parseaza..." : "Parseaza PDF"}
+              {isParsing ? "Se procesează..." : "Procesează PDF"}
             </Button>
             <Button
               variant="secondary"
               onClick={handleApplyParsedRows}
               disabled={!parseResult?.pdfUrl || editableRows.length === 0}
             >
-              Aplica randurile in draft
+              Aplică rândurile în orar
             </Button>
           </div>
 
@@ -428,14 +428,14 @@ export function DocumentsTabEditor({
 
           {parseResult?.summary ? (
             <p className="text-sm text-muted-foreground">
-              Detectat {parseResult.summary.rowCount} randuri din {parseResult.summary.totalLines} linii analizate.
-              In preview sunt editabile {editableRows.length} randuri.
+              Au fost detectate {parseResult.summary.rowCount} rânduri din {parseResult.summary.totalLines} linii analizate.
+              În previzualizare sunt disponibile {editableRows.length} rânduri.
             </p>
           ) : null}
 
           {parseResult?.diagnostics ? (
             <p className="text-xs text-muted-foreground">
-              Tabele detectate in PDF: {parseResult.diagnostics.tableCount}
+              Tabele detectate în PDF: {parseResult.diagnostics.tableCount}
             </p>
           ) : null}
 
@@ -449,7 +449,7 @@ export function DocumentsTabEditor({
 
           {parseResult?.diagnostics?.skippedSamples && parseResult.diagnostics.skippedSamples.length > 0 ? (
             <details className="rounded-xl border border-border bg-background/70 p-3 text-sm">
-              <summary className="cursor-pointer font-medium">Exemple randuri neinterpretate</summary>
+              <summary className="cursor-pointer font-medium">Exemple de rânduri neinterpretate</summary>
               <div className="mt-2 space-y-1 text-muted-foreground">
                 {parseResult.diagnostics.skippedSamples.slice(0, 12).map((sample, index) => (
                   <p key={`sample-${index}`} className="rounded-md bg-muted/40 px-2 py-1">
@@ -464,7 +464,7 @@ export function DocumentsTabEditor({
             <div className="space-y-3">
               <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-5">
                 <label className="text-xs text-muted-foreground">
-                  Clasa
+                  Clasă
                   <select
                     className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2 text-sm"
                     value={classFilter}
@@ -496,7 +496,7 @@ export function DocumentsTabEditor({
                 </label>
 
                 <label className="text-xs text-muted-foreground">
-                  Disciplina
+                  Disciplină
                   <select
                     className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2 text-sm"
                     value={subjectFilter}
@@ -518,7 +518,7 @@ export function DocumentsTabEditor({
                     value={teacherFilter}
                     onChange={(event) => setTeacherFilter(event.target.value)}
                   >
-                    <option value="">Toti profesorii</option>
+                    <option value="">Toți profesorii</option>
                     {teacherOptions.map((option) => (
                       <option key={`filter-teacher-${option}`} value={option}>
                         {option}
@@ -528,22 +528,22 @@ export function DocumentsTabEditor({
                 </label>
 
                 <label className="text-xs text-muted-foreground">
-                  Cautare
+                  Căutare
                   <Input
                     className="mt-1 h-9"
                     value={searchFilter}
                     onChange={(event) => setSearchFilter(event.target.value)}
-                    placeholder="clasa, disciplina, sala"
+                    placeholder="clasă, disciplină, sală..."
                   />
                 </label>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-medium text-muted-foreground">
-                  Preview editabil (primele {previewRows.length} din {filteredRows.length} randuri filtrate)
+                  Previzualizare editabilă (primele {previewRows.length} din {filteredRows.length} rânduri filtrate)
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Profesorul este limitat la materia detectata, conform listei din pagina Profesori.
+                  Profesorul este limitat la materia detectată, conform listei din pagina Profesori.
                 </p>
               </div>
 
@@ -552,12 +552,12 @@ export function DocumentsTabEditor({
                   <table className="min-w-full text-left text-sm">
                     <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
                       <tr>
-                        <th className="px-3 py-2">Clasa</th>
+                        <th className="px-3 py-2">Clasă</th>
                         <th className="px-3 py-2">Zi</th>
                         <th className="px-3 py-2">Interval</th>
-                        <th className="px-3 py-2">Disciplina</th>
+                        <th className="px-3 py-2">Disciplină</th>
                         <th className="px-3 py-2">Profesor</th>
-                        <th className="px-3 py-2">Sala</th>
+                        <th className="px-3 py-2">Sală</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -574,7 +574,7 @@ export function DocumentsTabEditor({
                                 className="h-8 min-w-[120px]"
                                 value={row.subject}
                                 onChange={(event) =>
-                                  handleRowFieldChange(row.id, "subject", event.target.value)
+                                   handleRowFieldChange(row.id, "subject", event.target.value)
                                 }
                               />
                             </td>
@@ -601,7 +601,7 @@ export function DocumentsTabEditor({
                               <Input
                                 className="h-8 min-w-[120px]"
                                 value={row.room ?? ""}
-                                placeholder="Sala"
+                                placeholder="Sală"
                                 onChange={(event) =>
                                   handleRowFieldChange(row.id, "room", event.target.value)
                                 }
@@ -615,7 +615,7 @@ export function DocumentsTabEditor({
                 </div>
               ) : (
                 <p className="rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
-                  Nu exista randuri pentru filtrele curente. Ajusteaza filtrele pentru a vedea randurile.
+                  Nu există rânduri pentru filtrele selectate. Modificați filtrele pentru a vizualiza datele.
                 </p>
               )}
             </div>

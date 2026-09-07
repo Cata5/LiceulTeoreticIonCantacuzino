@@ -16,7 +16,7 @@ interface AdminEntityTabsProps {
 }
 
 const DOCUMENT_VIEW_TABS: Array<{ value: DocumentsAdminView; label: string }> = [
-  { value: "docs", label: "Docs" },
+  { value: "docs", label: "Documente" },
   { value: "reviste", label: "Reviste" },
   { value: "orar", label: "Orar" },
 ];

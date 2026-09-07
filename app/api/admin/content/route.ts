@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
   }
 
   if (!isAdminEntity(entity)) {
-    return jsonError(400, "Unknown entity");
+    return jsonError(400, "Entitate necunoscută");
   }
 
   try {
@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
     return Response.json({ entity, data }, { headers: noStoreHeaders() });
   } catch (error) {
     logServerError(`admin-content-read:${entity}`, error);
-    return jsonError(500, "Unable to read content");
+    return jsonError(500, "Nu am putut citi conținutul");
   }
 }
 
@@ -92,7 +92,7 @@ export async function PUT(request: NextRequest) {
 
   if (!rateLimit.allowed) {
     const response = NextResponse.json(
-      { error: "Too many requests. Try again later." },
+      { error: "Prea multe cereri. Reîncercați mai târziu." },
       { status: 429, headers: noStoreHeaders() }
     );
 
@@ -101,7 +101,7 @@ export async function PUT(request: NextRequest) {
   }
 
   if (isBodyTooLarge(request, MAX_JSON_BODY_BYTES)) {
-    return jsonError(413, "Request body too large");
+    return jsonError(413, "Dimensiunea cererii este prea mare");
   }
 
   let payload: unknown;
@@ -109,25 +109,25 @@ export async function PUT(request: NextRequest) {
   try {
     payload = await request.json();
   } catch {
-    return jsonError(400, "Invalid JSON body");
+    return jsonError(400, "Corp cerere JSON invalid");
   }
 
   const parsedPayload = parseAdminUpdatePayload(payload);
 
   if (!parsedPayload.success) {
-    return jsonError(400, "Invalid request payload");
+    return jsonError(400, "Date de cerere invalide");
   }
 
   const { entity, data } = parsedPayload.data;
 
   if (!isAdminEntity(entity)) {
-    return jsonError(400, "Missing or invalid entity");
+    return jsonError(400, "Entitate lipsă sau invalidă");
   }
 
   const parsedData = parseAndSanitizeEntityData(entity, data);
 
   if (!parsedData.success) {
-    return jsonError(400, "Payload does not match required schema");
+    return jsonError(400, "Datele transmise nu respectă structura cerută");
   }
 
   try {
@@ -150,6 +150,6 @@ export async function PUT(request: NextRequest) {
     return response;
   } catch (error) {
     logServerError(`admin-content-write:${entity}`, error);
-    return jsonError(500, "Unable to save content");
+    return jsonError(500, "Nu am putut salva conținutul");
   }
 }

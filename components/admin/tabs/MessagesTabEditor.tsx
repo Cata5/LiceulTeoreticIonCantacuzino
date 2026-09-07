@@ -197,12 +197,12 @@ export function MessagesTabEditor({
       }
 
       if (!response.ok) {
-        throw new Error(payload.error ?? "Could not update the message.");
+        throw new Error(payload.error ?? "Nu am putut actualiza starea mesajului.");
       }
 
       onReload();
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Unexpected update error.";
+      const message = error instanceof Error ? error.message : "Eroare neașteptată la actualizare.";
       setActionError(message);
     } finally {
       setIsMutating(false);
@@ -215,7 +215,7 @@ export function MessagesTabEditor({
     }
 
     const confirmed = window.confirm(
-      "Are you sure you want to delete this message? This action cannot be undone."
+      "Sigur doriți să ștergeți acest mesaj? Această acțiune este ireversibilă."
     );
 
     if (!confirmed) {
@@ -250,12 +250,12 @@ export function MessagesTabEditor({
       }
 
       if (!response.ok) {
-        throw new Error(payload.error ?? "Could not delete the message.");
+        throw new Error(payload.error ?? "Nu am putut șterge mesajul.");
       }
 
       onReload();
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Unexpected delete error.";
+      const message = error instanceof Error ? error.message : "Eroare neașteptată la ștergere.";
       setActionError(message);
     } finally {
       setIsMutating(false);
@@ -265,7 +265,7 @@ export function MessagesTabEditor({
   if (isLoading && messages.length === 0) {
     return (
       <div className="rounded-2xl border border-border bg-background/60 p-4 text-sm text-muted-foreground">
-        Loading messages...
+        Se încarcă mesajele...
       </div>
     );
   }
@@ -274,13 +274,13 @@ export function MessagesTabEditor({
     <div className="grid gap-8 lg:grid-cols-[380px_1fr]">
       <div className="flex h-[720px] flex-col rounded-xl border border-border/40 bg-card p-4 shadow-sm">
         <div className="mb-4 flex items-center justify-between border-b border-border/40 pb-4">
-          <h2 className="text-xl font-bold tracking-tight">Inbox messages</h2>
+          <h2 className="text-xl font-bold tracking-tight">Mesaje primite</h2>
           <div className="flex items-center gap-2">
             <Badge variant="secondary" className="rounded-full">
               {filteredMessages.length}
             </Badge>
             <Badge variant="outline" className="rounded-full text-xs">
-              {unreadCount} unread
+              {unreadCount} necitite
             </Badge>
           </div>
         </div>
@@ -291,8 +291,8 @@ export function MessagesTabEditor({
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search sender, email, subject or message"
-              aria-label="Search messages"
+              placeholder="Căutare după expeditor, email, subiect sau mesaj..."
+              aria-label="Căutare mesaje"
               className="h-10"
             />
 
@@ -303,7 +303,7 @@ export function MessagesTabEditor({
                 variant={statusFilter === "all" ? "default" : "outline"}
                 onClick={() => setStatusFilter("all")}
               >
-                All
+                Toate
               </Button>
               <Button
                 type="button"
@@ -311,7 +311,7 @@ export function MessagesTabEditor({
                 variant={statusFilter === "unread" ? "default" : "outline"}
                 onClick={() => setStatusFilter("unread")}
               >
-                Unread
+                Necitite
               </Button>
               <Button
                 type="button"
@@ -319,7 +319,7 @@ export function MessagesTabEditor({
                 variant={statusFilter === "read" ? "default" : "outline"}
                 onClick={() => setStatusFilter("read")}
               >
-                Read
+                Citite
               </Button>
               <Button
                 type="button"
@@ -327,7 +327,7 @@ export function MessagesTabEditor({
                 variant="outline"
                 onClick={() => setSortOrder((current) => (current === "newest" ? "oldest" : "newest"))}
               >
-                {sortOrder === "newest" ? "Newest first" : "Oldest first"}
+                {sortOrder === "newest" ? "Cele mai noi" : "Cele mai vechi"}
               </Button>
               {hasActiveFilters && (
                 <Button
@@ -336,7 +336,7 @@ export function MessagesTabEditor({
                   variant="ghost"
                   onClick={resetFilters}
                 >
-                  Clear filters
+                  Resetează filtrele
                 </Button>
               )}
             </div>
@@ -345,11 +345,11 @@ export function MessagesTabEditor({
 
         {messages.length === 0 ? (
           <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-border/60 bg-muted/20 p-6 text-center text-sm text-muted-foreground">
-            No messages received yet.
+            Nu a fost primit niciun mesaj de contact până acum.
           </div>
         ) : filteredMessages.length === 0 ? (
           <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-border/60 bg-muted/20 p-6 text-center text-sm text-muted-foreground">
-            No messages match your filters.
+            Niciun mesaj nu corespunde filtrelor aplicate.
           </div>
         ) : (
           <div className="flex-1 space-y-2 overflow-y-auto pr-2">
@@ -405,7 +405,7 @@ export function MessagesTabEditor({
       <div className="flex h-[720px] flex-col overflow-y-auto rounded-xl border border-border/40 bg-card p-6 shadow-sm lg:p-10">
         {!selectedMessage ? (
           <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-border/60 bg-muted/20 p-8 text-center text-base text-muted-foreground">
-            Select a message from the list on the left to read the details.
+            Selectați un mesaj din lista din stânga pentru a citi detaliile.
           </div>
         ) : (
           <>
@@ -432,7 +432,7 @@ export function MessagesTabEditor({
                     {formatSentAt(selectedMessage.sentAt)}
                   </span>
                   <Badge variant={selectedMessage.isRead ? "secondary" : "default"} className="font-medium">
-                    {selectedMessage.isRead ? "Read" : "New message"}
+                    {selectedMessage.isRead ? "Citit" : "Mesaj nou"}
                   </Badge>
                 </div>
               </div>
@@ -452,10 +452,10 @@ export function MessagesTabEditor({
                   className={selectedMessage.isRead ? "" : "bg-green-800 text-white hover:bg-green-900"}
                 >
                   {isMutating
-                    ? "Processing..."
+                    ? "Se procesează..."
                     : selectedMessage.isRead
-                      ? "Mark as unread"
-                      : "Mark as read"}
+                      ? "Marchează ca necitit"
+                      : "Marchează ca citit"}
                 </Button>
                 <Button
                   type="button"
@@ -464,7 +464,7 @@ export function MessagesTabEditor({
                   disabled={isMutating}
                   className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-900/30 dark:text-red-400 dark:hover:bg-red-950/30"
                 >
-                  {isMutating ? "Processing..." : "Delete message"}
+                  {isMutating ? "Se procesează..." : "Șterge mesajul"}
                 </Button>
               </div>
               {actionError && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{actionError}</p>}

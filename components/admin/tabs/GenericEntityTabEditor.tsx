@@ -28,7 +28,7 @@ export function GenericEntityTabEditor({
   if (draftData === null) {
     return (
       <div className="rounded-2xl border border-border bg-background/60 p-4 text-sm text-muted-foreground">
-        Se incarca datele...
+        Se încarcă datele...
       </div>
     );
   }
@@ -37,7 +37,7 @@ export function GenericEntityTabEditor({
     return (
       <AdminArrayEditor
         entity={entity}
-        galleryTitle="Galerie elemente"
+        galleryTitle="Listă elemente"
         itemLabelPrefix={entityLabels[entity]}
         items={draftData}
         selectedIndex={selectedItemIndex}

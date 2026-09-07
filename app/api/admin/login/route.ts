@@ -141,7 +141,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (isBodyTooLarge(request, MAX_LOGIN_BODY_BYTES)) {
-    return jsonError(413, "Request body too large");
+    return jsonError(413, "Corpul cererii este prea mare");
   }
 
   let payload: unknown;
@@ -149,7 +149,7 @@ export async function POST(request: NextRequest) {
   try {
     payload = await request.json();
   } catch {
-    return jsonError(400, "Invalid JSON body");
+    return jsonError(400, "Format JSON invalid");
   }
 
   const parsedPayload = loginRequestSchema.safeParse(payload);

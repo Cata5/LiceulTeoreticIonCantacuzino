@@ -50,12 +50,12 @@ export function JsonNodeEditor({
             <span className="ml-2 text-sm font-medium text-muted-foreground">({value.length})</span>
           </p>
           <Button size="sm" variant="secondary" onClick={() => onArrayAdd(path)}>
-            Adauga element
+            Adaugă element
           </Button>
         </div>
 
         {value.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Lista este goala.</p>
+          <p className="text-sm text-muted-foreground">Lista este goală.</p>
         ) : null}
 
         <div className="grid gap-3 lg:grid-cols-2">
@@ -69,7 +69,7 @@ export function JsonNodeEditor({
                   Element {index + 1}
                 </p>
                 <Button size="sm" variant="outline" onClick={() => onArrayRemove(path, index)}>
-                  Sterge
+                  Șterge
                 </Button>
               </div>
 
@@ -208,7 +208,7 @@ export function JsonNodeEditor({
           <div className="mt-2 overflow-hidden rounded-xl border border-border bg-background/60">
             <div className="flex items-center justify-between border-b border-border/70 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               <span>Previzualizare</span>
-              <span>Logo curent</span>
+              <span>Imagine curentă</span>
             </div>
             <div className="flex items-center justify-center p-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -224,7 +224,7 @@ export function JsonNodeEditor({
         {showFileBrowse ? (
           <div className="mt-2 flex flex-col gap-2 rounded-xl border border-border bg-background/50 p-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Incarca {isPdf ? "document PDF" : "imagine"} direct in camp
+              Încarcă {isPdf ? "document PDF" : "imagine"} direct în câmp
             </p>
             <Input
               type="file"
@@ -242,13 +242,13 @@ export function JsonNodeEditor({
                 await onFileBrowseUpload(path, selectedFile);
               }}
             />
-            {uploadBusy ? <p className="text-xs text-muted-foreground">Se urca fisierul...</p> : null}
+            {uploadBusy ? <p className="text-xs text-muted-foreground">Se încarcă fișierul...</p> : null}
           </div>
         ) : null}
 
         {hasInvalidUrl ? (
           <p className="text-xs text-red-600 dark:text-red-300">
-            Link invalid. Foloseste o cale locala (/cale-locala), caracterul # sau un URL complet cu http/https.
+            Link invalid. Folosiți o cale locală (/cale-locala), caracterul # sau un URL complet cu http/https.
           </p>
         ) : null}
       </label>

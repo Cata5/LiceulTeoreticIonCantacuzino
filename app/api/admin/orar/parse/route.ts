@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
 
   if (!rateLimit.allowed) {
     const response = NextResponse.json(
-      { error: "Too many parse requests. Try again later." },
+      { error: "Prea multe cereri de procesare. Încercați din nou mai târziu." },
       { status: 429, headers: noStoreHeaders() }
     );
 
@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (isBodyTooLarge(request, MAX_JSON_BODY_BYTES)) {
-    return jsonError(413, "Request body too large");
+    return jsonError(413, "Corpul cererii este prea mare");
   }
 
   let payload: unknown;
@@ -100,19 +100,19 @@ export async function POST(request: NextRequest) {
   try {
     payload = await request.json();
   } catch {
-    return jsonError(400, "Invalid JSON body");
+    return jsonError(400, "Format JSON invalid");
   }
 
   const parsedPayload = parsePayloadSchema.safeParse(payload);
 
   if (!parsedPayload.success) {
-    return jsonError(400, "Invalid parse payload");
+    return jsonError(400, "Date de procesare invalide");
   }
 
   const pdfPath = resolvePdfPath(parsedPayload.data.pdfUrl);
 
   if (!pdfPath) {
-    return jsonError(400, "Invalid PDF URL");
+    return jsonError(400, "URL fișier PDF invalid");
   }
 
   let pdfBuffer: Buffer;
@@ -121,11 +121,11 @@ export async function POST(request: NextRequest) {
     pdfBuffer = await readFile(pdfPath);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      return jsonError(404, "PDF file not found");
+      return jsonError(404, "Fișierul PDF nu a fost găsit");
     }
 
     logServerError("admin-orar-parse-read", error);
-    return jsonError(500, "Unable to read PDF file");
+    return jsonError(500, "Nu s-a putut citi fișierul PDF");
   }
 
   try {
@@ -166,6 +166,6 @@ export async function POST(request: NextRequest) {
     return response;
   } catch (error) {
     logServerError("admin-orar-parse", error);
-    return jsonError(500, "Unable to parse timetable PDF");
+    return jsonError(500, "Nu s-a putut procesa orarul din fișierul PDF");
   }
 }

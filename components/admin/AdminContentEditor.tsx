@@ -69,15 +69,15 @@ export function AdminContentEditor({
   return (
     <Card className={isCompactSettingsEditor ? "p-4" : "p-5"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Editor: {entityLabels[entity]}</h2>
+        <h2 className="text-xl font-semibold">Editare: {entityLabels[entity]}</h2>
         <div className="flex flex-col items-start gap-1 sm:items-end">
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="secondary" onClick={onReload} disabled={isLoading}>
-              Reincarca
+              Reîncarcă
             </Button>
             {!isImmediateActionEntity ? (
               <Button onClick={onSave} disabled={isLoading || isSaving || !dirty}>
-                {isSaving ? "Se salveaza..." : "Salveaza"}
+                {isSaving ? "Se salvează..." : "Salvează"}
               </Button>
             ) : null}
           </div>

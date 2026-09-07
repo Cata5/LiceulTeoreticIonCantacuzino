@@ -34,7 +34,7 @@ export function AdminArrayEditor({
   onAdd,
   onRemoveSelected,
   emptyListMessage,
-  emptySelectionMessage = "Selecteaza un element din galerie pentru editare.",
+  emptySelectionMessage = "Selectați un element din listă pentru editare.",
   onValueChange,
   onArrayAdd,
   onArrayRemove,

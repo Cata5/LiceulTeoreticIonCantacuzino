@@ -159,7 +159,7 @@ export async function POST(request: NextRequest) {
 
   if (!rateLimit.allowed) {
     const response = NextResponse.json(
-      { error: "Too many uploads. Try again later." },
+      { error: "Prea multe încărcări. Reîncercați mai târziu." },
       { status: 429, headers: noStoreHeaders() }
     );
 
@@ -170,7 +170,7 @@ export async function POST(request: NextRequest) {
   if (isBodyTooLarge(request, MAX_UPLOAD_BODY_BYTES)) {
     return jsonError(
       413,
-      `Upload body exceeds ${Math.floor(MAX_UPLOAD_BODY_BYTES / (1024 * 1024))}MB limit`
+      `Dimensiunea fișierului depășește limita de ${Math.floor(MAX_UPLOAD_BODY_BYTES / (1024 * 1024))}MB`
     );
   }
 
@@ -182,14 +182,14 @@ export async function POST(request: NextRequest) {
     logServerError("admin-upload:form-data", error);
     return jsonError(
       413,
-      "Upload body is incomplete or exceeds proxy body limit. Increase experimental.proxyClientMaxBodySize in next.config.ts."
+      "Corpul cererii este incomplet sau depășește limita de încărcare permisă."
     );
   }
 
   const maybeFile = formData.get("file");
 
   if (!(maybeFile instanceof File)) {
-    return jsonError(400, "Missing file");
+    return jsonError(400, "Fișierul lipsește");
   }
 
   const file = maybeFile;
@@ -197,11 +197,11 @@ export async function POST(request: NextRequest) {
   const mimeFromExtension = EXTENSION_TO_MIME.get(extension);
 
   if (!isAllowedMimeType(file.type)) {
-    return jsonError(400, "Unsupported upload type");
+    return jsonError(400, "Format de fișier neacceptat");
   }
 
   if (!mimeFromExtension || mimeFromExtension !== file.type) {
-    return jsonError(400, "Invalid file extension for MIME type");
+    return jsonError(400, "Extensia fișierului nu corespunde tipului MIME");
   }
 
   const maxFileSize =
@@ -209,8 +209,8 @@ export async function POST(request: NextRequest) {
 
   if (file.size > maxFileSize) {
     const limitMb = Math.floor(maxFileSize / (1024 * 1024));
-    const fileKind = file.type === "application/pdf" ? "PDF" : "Image";
-    return jsonError(400, `${fileKind} exceeds ${limitMb}MB limit`);
+    const fileKind = file.type === "application/pdf" ? "Documentul PDF" : "Imaginea";
+    return jsonError(400, `${fileKind} depășește limita de ${limitMb}MB`);
   }
 
   const entityRaw = formData.get("entity");
@@ -220,13 +220,13 @@ export async function POST(request: NextRequest) {
       : uploadEntitySchema.safeParse(undefined);
 
   if (!parsedEntity.success) {
-    return jsonError(400, "Invalid entity segment");
+    return jsonError(400, "Segment de entitate invalid");
   }
 
   const entitySegment = sanitizeSegment(parsedEntity.data ?? "misc");
 
   if (!allowedUploadEntities.has(entitySegment)) {
-    return jsonError(400, "Entity is not allowed for uploads");
+    return jsonError(400, "Entitatea nu permite încărcări de fișiere");
   }
 
   const fileName = `${Date.now()}-${randomUUID()}${MIME_TO_EXTENSION[file.type]}`;
@@ -235,7 +235,7 @@ export async function POST(request: NextRequest) {
   const fileBuffer = Buffer.from(arrayBuffer);
 
   if (!hasValidMagicSignature(fileBuffer, file.type)) {
-    return jsonError(400, "File signature does not match upload type");
+    return jsonError(400, "Semnătura fișierului nu corespunde formatului declarat");
   }
 
   let uploadDir: string;
@@ -244,7 +244,7 @@ export async function POST(request: NextRequest) {
   try {
     uploadDir = resolveSafeUploadDir(entitySegment, isPdf);
   } catch {
-    return jsonError(400, "Invalid upload destination");
+    return jsonError(400, "Destinație de încărcare invalidă");
   }
 
   await mkdir(uploadDir, { recursive: true });
@@ -277,6 +277,6 @@ export async function POST(request: NextRequest) {
     return response;
   } catch (error) {
     logServerError("admin-upload", error);
-    return jsonError(500, "Unable to store upload");
+    return jsonError(500, "Nu am putut salva fișierul încărcat");
   }
 }

@@ -19,8 +19,8 @@ export function AdminArrayGallery({
   selectedIndex,
   onSelectIndex,
   onAdd,
-  addLabel = "Adauga",
-  emptyMessage = "Nu exista elemente. Apasa Adauga pentru a crea primul element.",
+  addLabel = "Adaugă",
+  emptyMessage = "Nu există elemente. Apasă „Adaugă” pentru a crea primul element.",
 }: AdminArrayGalleryProps) {
   return (
     <div className="space-y-3 rounded-2xl border border-border bg-background/40 p-3.5">

@@ -242,11 +242,11 @@ export default function AdminPage() {
       }
 
       if (!response.ok) {
-        throw new Error(payload.error ?? "Nu am putut incarca datele.");
+        throw new Error(payload.error ?? "Nu am putut încărca datele.");
       }
 
       if (!isJsonValue(payload.data)) {
-        throw new Error("Datele primite nu sunt intr-un format JSON editabil.");
+        throw new Error("Datele primite nu sunt într-un format editabil.");
       }
 
       const normalizedData = normalizeEntityDataForAdmin(targetEntity, payload.data);
@@ -279,7 +279,7 @@ export default function AdminPage() {
       setSavedDataSnapshot(JSON.stringify(normalizedData));
     } catch (loadError) {
       const message =
-        loadError instanceof Error ? loadError.message : "Eroare necunoscuta la incarcare.";
+        loadError instanceof Error ? loadError.message : "Eroare necunoscută la încărcare.";
       setError(message);
     } finally {
       setIsLoading(false);
@@ -568,7 +568,7 @@ export default function AdminPage() {
     const invalidUrlPaths = collectInvalidUrlPaths(normalizedDraftData);
 
     if (invalidUrlPaths.length > 0) {
-      setError(`Exista link-uri invalide: ${invalidUrlPaths.slice(0, 3).join(", ")}`);
+      setError(`Există link-uri invalide: ${invalidUrlPaths.slice(0, 3).join(", ")}`);
       setStatus(null);
       return;
     }
@@ -601,14 +601,14 @@ export default function AdminPage() {
       }
 
       if (!response.ok) {
-        throw new Error(payload.error ?? "Nu am putut salva modificarile.");
+        throw new Error(payload.error ?? "Nu am putut salva modificările.");
       }
 
       setDraftData(normalizedDraftData);
       setSavedDataSnapshot(JSON.stringify(normalizedDraftData));
-      setStatus("Modificarile au fost salvate.");
+      setStatus("Modificările au fost salvate cu succes.");
     } catch (saveError) {
-      const message = saveError instanceof Error ? saveError.message : "Eroare necunoscuta la salvare.";
+      const message = saveError instanceof Error ? saveError.message : "Eroare necunoscută la salvare.";
       setError(message);
     } finally {
       setIsSaving(false);
@@ -643,7 +643,7 @@ export default function AdminPage() {
       }
 
       if (!response.ok || !payload.url) {
-        throw new Error(payload.error ?? "Upload-ul a esuat.");
+        throw new Error(payload.error ?? "Încărcarea fișierului a eșuat.");
       }
 
       return payload.url;
@@ -663,7 +663,7 @@ export default function AdminPage() {
         setStatus("Fișier încărcat și completat în câmp.");
       } catch (uploadError) {
         const message =
-          uploadError instanceof Error ? uploadError.message : "Eroare necunoscuta la upload.";
+          uploadError instanceof Error ? uploadError.message : "Eroare necunoscută la încărcare.";
         setError(message);
       } finally {
         setUploadingPathId(null);
@@ -694,13 +694,13 @@ export default function AdminPage() {
       });
 
       if (!response.ok) {
-        throw new Error("Nu am putut inchide sesiunea.");
+        throw new Error("Nu am putut închide sesiunea.");
       }
 
       window.location.href = "/admin/login";
     } catch (logoutError) {
       const message =
-        logoutError instanceof Error ? logoutError.message : "Eroare necunoscuta la delogare.";
+        logoutError instanceof Error ? logoutError.message : "Eroare necunoscută la deconectare.";
       setError(message);
       setIsLoggingOut(false);
     }
@@ -710,14 +710,14 @@ export default function AdminPage() {
     <div className="mx-auto w-full max-w-7xl px-4 pb-8 pt-32 sm:px-6 sm:pt-36 lg:px-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Panou Admin</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Panou de Administrare</h1>
           <p className="mt-2 max-w-3xl text-sm text-muted-foreground sm:text-base">
-            Modifica continutul website-ului prin formular. Schimbarile sunt persistate in
-            fisierele din data/ si devin vizibile dupa salvare si refresh.
+            Modificați conținutul website-ului prin formulare. Schimbările sunt salvate direct în
+            baza de date SQLite și devin vizibile imediat pe site.
           </p>
         </div>
         <Button variant="outline" onClick={handleLogout} disabled={isLoggingOut}>
-          {isLoggingOut ? "Se delogheaza..." : "Logout"}
+          {isLoggingOut ? "Se deconectează..." : "Deconectare"}
         </Button>
       </div>
 

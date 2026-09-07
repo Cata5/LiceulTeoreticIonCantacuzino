@@ -58,20 +58,121 @@ export function isJsonValue(value: unknown): value is JsonValue {
 
 export function formatFieldLabel(key: string) {
   const translatedLabels: Record<string, string> = {
+    // Entities & top sections
+    settings: "Setări generale",
+    news: "Noutăți",
+    projects: "Proiecte",
+    classes: "Clase",
+    teachers: "Profesori",
+    gallery: "Galerie",
     documents: "Documente",
-    magazineIssues: "Numere revistei",
-    scheduleBlocks: "Orar",
-    timetableRows: "Rânduri orar",
-    schedulePdfUrl: "PDF orar",
-    bacResults: "Rezultate BAC",
-    admitereResults: "Rezultate admitere",
-    contestResults: "Rezultate concursuri",
-    navbar: "Bară de navigare",
-    footer: "Subsol",
-    logoDesktopLight: "Logo desktop deschis",
-    logoDesktopDark: "Logo desktop închis",
-    logoMobileLight: "Logo mobil deschis",
-    logoMobileDark: "Logo mobil închis",
+    results: "Rezultate",
+    pages: "Pagini",
+    messages: "Mesaje",
+
+    // Common fields
+    id: "Identificator (ID)",
+    title: "Titlu",
+    name: "Nume",
+    slug: "Identificator URL (slug)",
+    excerpt: "Rezumat / Extras",
+    summary: "Rezumat",
+    description: "Descriere",
+    content: "Conținut",
+    date: "Data publicării",
+    category: "Categorie",
+    image: "Imagine",
+    alt: "Text alternativ imagine",
+    sourceUrl: "Link sursă externă",
+    sortOrder: "Ordine de afișare",
+    tags: "Etichete",
+    period: "Perioadă",
+    type: "Tip",
+    href: "Link (URL)",
+    url: "Link (URL)",
+    value: "Valoare",
+    label: "Etichetă",
+    links: "Link-uri",
+    status: "Stare",
+
+    // Classes & Teachers
+    grade: "Nivel / Clasă (ex: IX, X, XI, XII)",
+    profile: "Profil (ex: Real, Uman)",
+    specialization: "Specializare",
+    teacher: "Profesor diriginte",
+    subject: "Disciplină / Materie",
+    room: "Sală de clasă",
+    students: "Număr elevi",
+    role: "Rol / Funcție",
+    email: "Adresă email",
+
+    // Documents, Magazine & Schedule
+    magazineIssues: "Ediții revistă",
+    scheduleBlocks: "Intervale orare",
+    timetableRows: "Linii orar școlar",
+    schedulePdfUrl: "Fișier PDF orar",
+    pdfUrl: "Fișier PDF",
+    cover: "Copertă revistă",
+    interval: "Interval orar",
+    note: "Notă / Pauză",
+    classId: "Identificator clasă",
+    className: "Nume clasă",
+    day: "Ziua săptămânii",
+
+    // Results
+    bacResults: "Rezultate Bacalaureat",
+    admitereResults: "Rezultate Admitere / Evaluare",
+    contestResults: "Rezultate Concursuri & Olimpiade",
+    year: "An școlar",
+    promoted: "Rată promovare",
+    countyAverage: "Medie pe județ",
+    details: "Detalii suplimentare",
+
+    // Settings
+    siteName: "Nume website",
+    siteDescription: "Descriere website",
+    siteUrl: "Adresă URL website",
+    siteOgImage: "Imagine socială (OG Image)",
+    contactAddress: "Adresă fizică",
+    contactPostalCode: "Cod poștal",
+    contactPhone: "Telefon contact",
+    contactRds: "Telefon RDS",
+    contactEmail: "Email contact",
+    socialFacebook: "Link Facebook",
+    socialMoodle: "Link Moodle",
+    socialOrientare: "Link Orientare Școlară",
+    socialCisco: "Link Cisco",
+    logoDesktopLight: "Siglă desktop (temă deschisă)",
+    logoDesktopDark: "Siglă desktop (temă întunecată)",
+    logoMobileLight: "Siglă mobil (temă deschisă)",
+    logoMobileDark: "Siglă mobil (temă întunecată)",
+    navbar: "Meniu de navigare",
+    footer: "Subsol pagină",
+
+    // Pages
+    homeHeroBadge: "Insignă / Text evidențiat Acasă",
+    homeHeroTitle: "Titlu principal Acasă",
+    homeHeroTagline: "Slogan principal Acasă",
+    homeHeroDescription: "Descriere principală Acasă",
+    homeHeroImage: "Imagine principală Acasă",
+    homeHeroAlt: "Text alternativ imagine Acasă",
+    homeAboutTitle: "Titlu secțiune „Despre noi”",
+    homeAboutSubtitle: "Subtitlu secțiune „Despre noi”",
+    homeStats: "Statistici reprezentative Acasă",
+    contactTitle: "Titlu pagină Contact",
+    contactDescription: "Descriere pagină Contact",
+    contactImage: "Imagine pagină Contact",
+    contactAlt: "Text alternativ imagine Contact",
+    ofertaTitle: "Titlu Ofertă Educațională",
+    ofertaDescription: "Descriere Ofertă Educațională",
+    ofertaImage: "Imagine Ofertă Educațională",
+    ofertaAlt: "Text alternativ Ofertă Educațională",
+
+    // Messages
+    senderName: "Nume expeditor",
+    senderEmail: "Email expeditor",
+    sentAt: "Data primirii",
+    isRead: "Stare citire",
   };
 
   const translated = translatedLabels[key];
@@ -204,7 +305,7 @@ export function getCollectionItemPreview(item: JsonValue, index: number) {
 
     const subtitle = subtitleEntry
       ? truncateText(`${formatFieldLabel(subtitleEntry)}: ${String(item[subtitleEntry])}`)
-      : `${Object.keys(item).length} campuri`;
+      : `${Object.keys(item).length} câmpuri`;
 
     return { title, subtitle };
   }
@@ -214,11 +315,11 @@ export function getCollectionItemPreview(item: JsonValue, index: number) {
   }
 
   if (typeof item === "number") {
-    return { title: String(item), subtitle: "Numar" };
+    return { title: String(item), subtitle: "Număr" };
   }
 
   if (typeof item === "boolean") {
-    return { title: item ? "true" : "false", subtitle: "Boolean" };
+    return { title: item ? "Adevărat" : "Fals", subtitle: "Comutator" };
   }
 
   return { title: fallbackTitle, subtitle: "Valoare" };
