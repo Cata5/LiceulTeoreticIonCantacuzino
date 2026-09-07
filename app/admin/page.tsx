@@ -23,7 +23,6 @@ import {
   updateAtPath,
 } from "@/lib/admin-editor";
 
-export const runtime = "nodejs";
 const ADMIN_ENTITY_STORAGE_KEY = "admin:selectedEntity";
 const ADMIN_DOCUMENT_VIEW_STORAGE_KEY = "admin:selectedDocumentsView";
 
@@ -290,18 +289,22 @@ export default function AdminPage() {
   useEffect(() => {
     try {
       const storedEntity = window.localStorage.getItem(ADMIN_ENTITY_STORAGE_KEY);
-      if (isKnownAdminEntity(storedEntity)) {
-        setEntity(storedEntity);
-      }
-
       const storedView = window.localStorage.getItem(ADMIN_DOCUMENT_VIEW_STORAGE_KEY);
-      if (storedView === "reviste" || storedView === "orar") {
-        setDocumentView(storedView);
-      }
+
+      setTimeout(() => {
+        if (isKnownAdminEntity(storedEntity)) {
+          setEntity(storedEntity);
+        }
+
+        if (storedView === "reviste" || storedView === "orar") {
+          setDocumentView(storedView);
+        }
+        setPreferencesHydrated(true);
+      }, 0);
     } catch {
-      // Ignore storage failures (private mode, disabled storage, etc.).
-    } finally {
-      setPreferencesHydrated(true);
+      setTimeout(() => {
+        setPreferencesHydrated(true);
+      }, 0);
     }
   }, []);
 
@@ -310,7 +313,11 @@ export default function AdminPage() {
       return;
     }
 
-    loadEntity(entity);
+    const timer = setTimeout(() => {
+      void loadEntity(entity);
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [entity, loadEntity, preferencesHydrated]);
 
   useEffect(() => {
@@ -338,72 +345,62 @@ export default function AdminPage() {
   }, [documentView, preferencesHydrated]);
 
   useEffect(() => {
-    if (!Array.isArray(draftData)) {
-      if (selectedItemIndex !== null) {
-        setSelectedItemIndex(null);
+    const timer = setTimeout(() => {
+      if (!Array.isArray(draftData) || draftData.length === 0) {
+        setSelectedItemIndex((prev) => (prev !== null ? null : prev));
+        return;
       }
-      return;
-    }
 
-    if (draftData.length === 0) {
-      if (selectedItemIndex !== null) {
-        setSelectedItemIndex(null);
-      }
-      return;
-    }
+      setSelectedItemIndex((prev) => {
+        if (prev === null || prev >= draftData.length) {
+          return 0;
+        }
+        return prev;
+      });
+    }, 0);
 
-    if (selectedItemIndex === null || selectedItemIndex >= draftData.length) {
-      setSelectedItemIndex(0);
-    }
-  }, [draftData, selectedItemIndex]);
+    return () => clearTimeout(timer);
+  }, [draftData]);
 
   useEffect(() => {
-    if (!isJsonObject(draftData)) {
-      if (selectedSectionKey !== null) {
-        setSelectedSectionKey(null);
+    const timer = setTimeout(() => {
+      if (!isJsonObject(draftData)) {
+        setSelectedSectionKey((prev) => (prev !== null ? null : prev));
+        setSelectedSectionItemIndex((prev) => (prev !== null ? null : prev));
+        return;
       }
-      if (selectedSectionItemIndex !== null) {
-        setSelectedSectionItemIndex(null);
+
+      const keys = Object.keys(draftData);
+
+      if (keys.length === 0) {
+        setSelectedSectionKey((prev) => (prev !== null ? null : prev));
+        setSelectedSectionItemIndex((prev) => (prev !== null ? null : prev));
+        return;
       }
-      return;
-    }
 
-    const keys = Object.keys(draftData);
+      setSelectedSectionKey((prevKey) => {
+        const normalizedSection = prevKey && keys.includes(prevKey) ? prevKey : keys[0];
+        const sectionValue = draftData[normalizedSection];
 
-    if (keys.length === 0) {
-      if (selectedSectionKey !== null) {
-        setSelectedSectionKey(null);
-      }
-      if (selectedSectionItemIndex !== null) {
-        setSelectedSectionItemIndex(null);
-      }
-      return;
-    }
+        setSelectedSectionItemIndex((prevItem) => {
+          if (Array.isArray(sectionValue)) {
+            if (sectionValue.length === 0) {
+              return null;
+            }
+            if (prevItem === null || prevItem >= sectionValue.length) {
+              return 0;
+            }
+            return prevItem;
+          }
+          return null;
+        });
 
-    const normalizedSection =
-      selectedSectionKey && keys.includes(selectedSectionKey) ? selectedSectionKey : keys[0];
+        return normalizedSection;
+      });
+    }, 0);
 
-    if (normalizedSection !== selectedSectionKey) {
-      setSelectedSectionKey(normalizedSection);
-    }
-
-    const sectionValue = draftData[normalizedSection];
-
-    if (Array.isArray(sectionValue)) {
-      if (sectionValue.length === 0) {
-        if (selectedSectionItemIndex !== null) {
-          setSelectedSectionItemIndex(null);
-        }
-      } else if (
-        selectedSectionItemIndex === null ||
-        selectedSectionItemIndex >= sectionValue.length
-      ) {
-        setSelectedSectionItemIndex(0);
-      }
-    } else if (selectedSectionItemIndex !== null) {
-      setSelectedSectionItemIndex(null);
-    }
-  }, [draftData, selectedSectionKey, selectedSectionItemIndex]);
+    return () => clearTimeout(timer);
+  }, [draftData]);
 
   const handleValueChange = useCallback((path: PathSegment[], nextValue: JsonValue) => {
     setDraftData((current) => {

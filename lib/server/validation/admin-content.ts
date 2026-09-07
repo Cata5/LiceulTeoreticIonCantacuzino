@@ -35,7 +35,7 @@ function isSafeUrl(value: string) {
     return true;
   }
 
-  if (value.startsWith("/")) {
+  if (value.startsWith("/") && !value.startsWith("//")) {
     return true;
   }
 
@@ -111,7 +111,7 @@ const teacherItemSchema = z
     subject: requiredString(180),
     role: boundedString(180).optional(),
     email: optionalEmail.optional(),
-    image: boundedString(2048).optional(),
+    image: safeUrl.optional(),
   })
   .strict();
 

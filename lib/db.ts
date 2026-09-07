@@ -248,3 +248,8 @@ export function setMetadataValue(key: string, value: string) {
     )
     .run(key, value);
 }
+
+export function deleteMetadataValue(key: string) {
+  getDb().prepare("DELETE FROM metadata WHERE key = ?").run(key);
+}
+

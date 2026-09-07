@@ -23,7 +23,7 @@ const cspDirectives = [
   "default-src 'self'",
   scriptSrcDirective,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: http: https:",
+  "img-src 'self' data: blob: https://images.unsplash.com",
   "font-src 'self' data:",
   "connect-src 'self'",
   "frame-src 'self' https://mozilla.github.io",
@@ -71,7 +71,7 @@ type ProxyBodySizeLimit = NonNullable<
 const proxyClientMaxBodySize: ProxyBodySizeLimit =
   (process.env.ADMIN_PROXY_CLIENT_MAX_BODY_SIZE as
     | ProxyBodySizeLimit
-    | undefined) ?? "650mb";
+    | undefined) ?? "40mb";
 
 if (isProduction) {
   securityHeaders.push({

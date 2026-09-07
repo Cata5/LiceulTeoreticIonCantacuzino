@@ -33,7 +33,8 @@ export async function requireAdminSession(
     };
   }
 
-  const session = await verifyAdminSessionToken(token);
+  const userAgent = request.headers.get("user-agent") ?? undefined;
+  const session = await verifyAdminSessionToken(token, { userAgent });
 
   if (!session || session.role !== "admin") {
     return {

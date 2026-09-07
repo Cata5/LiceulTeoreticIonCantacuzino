@@ -8,6 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "admin:hash": "node scripts/generate-admin-hash.mjs",
+    "admin:2fa": "node scripts/setup-admin-2fa.mjs",
+    "admin:reset-2fa": "node scripts/reset-admin-2fa.mjs",
+    "admin:credentials": "node scripts/set-admin-credentials.mjs",
+    "test:security": "tsx scripts/test-2fa-lifecycle.ts",
     "db:migrate": "tsx scripts/migrate-json-to-sqlite.ts"
   },
   "dependencies": {
@@ -16,6 +20,7 @@
     "@radix-ui/react-separator": "^1.1.8",
     "@radix-ui/react-slot": "^1.2.4",
     "@types/pdf-parse": "^1.1.5",
+    "@types/qrcode": "^1.5.6",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^11.8.1",
     "class-variance-authority": "^0.7.1",
@@ -26,8 +31,10 @@
     "next": "^16.3.0",
     "pdf-parse": "^2.4.5",
     "pdfjs-dist": "^6.2.108",
+    "qrcode": "^1.5.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "server-only": "^0.0.1",
     "tailwind-merge": "^3.5.0",
     "zod": "^4.3.6"
   },

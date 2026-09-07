@@ -183,16 +183,21 @@ export default function OrarTableClient({ rows, classes, schedulePdfUrl }: OrarT
     const dayMap: Record<number, TimetableDay> = {
       1: "Luni", 2: "Marti", 3: "Miercuri", 4: "Joi", 5: "Vineri"
     };
-    if (dayMap[todayNum]) {
-      setActiveMobileDay(dayMap[todayNum]);
+    const todayDay = dayMap[todayNum];
+    if (todayDay) {
+      setTimeout(() => {
+        setActiveMobileDay(todayDay);
+      }, 0);
     }
   }, []);
 
   // LocalStorage persistence for the selected class
   useEffect(() => {
     const saved = localStorage.getItem("orar_selected_class");
-    if (saved && !classQuery) {
-      setClassQuery(saved);
+    if (saved) {
+      setTimeout(() => {
+        setClassQuery((prev) => prev || saved);
+      }, 0);
     }
   }, []);
 

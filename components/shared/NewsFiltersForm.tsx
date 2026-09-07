@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useState, useTransition } from "react";
+import { type FormEvent, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
@@ -39,14 +39,18 @@ export default function NewsFiltersForm({
   const [isPending, startTransition] = useTransition();
   const [searchValue, setSearchValue] = useState(query);
   const [selectedCategory, setSelectedCategory] = useState(category);
+  const [prevQuery, setPrevQuery] = useState(query);
+  const [prevCategory, setPrevCategory] = useState(category);
 
-  useEffect(() => {
+  if (query !== prevQuery) {
+    setPrevQuery(query);
     setSearchValue(query);
-  }, [query]);
+  }
 
-  useEffect(() => {
+  if (category !== prevCategory) {
+    setPrevCategory(category);
     setSelectedCategory(category);
-  }, [category]);
+  }
 
   const applyFilters = (nextQuery: string, nextCategory: string) => {
     const href = buildNewsFiltersHref(nextQuery, nextCategory, categories);

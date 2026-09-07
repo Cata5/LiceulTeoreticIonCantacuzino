@@ -114,9 +114,13 @@ function readJsonSnapshot(
 }
 
 function applySnapshotToDb(db: Database.Database, snapshot: Record<AdminEntity, unknown>) {
-  for (const entity of ADMIN_ENTITIES) {
-    writeEntityToDb(db, entity, snapshot[entity]);
-  }
+  const transaction = db.transaction(() => {
+    for (const entity of ADMIN_ENTITIES) {
+      writeEntityToDb(db, entity, snapshot[entity]);
+    }
+  });
+
+  transaction();
 }
 
 function markerValue() {

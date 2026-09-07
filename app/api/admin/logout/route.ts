@@ -1,7 +1,10 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-import { clearAdminSessionCookies } from "@/lib/server/security/auth";
+import {
+  clearAdminSessionCookies,
+  invalidateAllAdminSessions,
+} from "@/lib/server/security/auth";
 import { logLogout } from "@/lib/server/security/audit-log";
 import { requireAdminSession } from "@/lib/server/security/guard";
 import { getClientIp, getUserAgent } from "@/lib/server/security/request";
@@ -18,6 +21,8 @@ export async function POST(request: NextRequest) {
 
   const ip = getClientIp(request);
   const userAgent = getUserAgent(request);
+
+  invalidateAllAdminSessions();
 
   const response = NextResponse.json({ ok: true }, { headers: noStoreHeaders() });
   clearAdminSessionCookies(response);

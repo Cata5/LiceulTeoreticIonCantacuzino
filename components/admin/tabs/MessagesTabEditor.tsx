@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import type { AdminEntityTabProps } from "@/components/admin/editor-types";
 import { Badge } from "@/components/ui/badge";
@@ -85,6 +86,7 @@ export function MessagesTabEditor({
   isLoading,
   onReload,
 }: AdminEntityTabProps) {
+  const router = useRouter();
   const [selectedMessageId, setSelectedMessageId] = useState<string | null>(null);
   const [isMutating, setIsMutating] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -137,24 +139,20 @@ export function MessagesTabEditor({
     });
   }, [messages, searchQuery, sortOrder, statusFilter]);
 
-  useEffect(() => {
+  const selectedMessage = useMemo(() => {
     if (filteredMessages.length === 0) {
-      if (selectedMessageId !== null) {
-        setSelectedMessageId(null);
+      return null;
+    }
+
+    if (selectedMessageId !== null) {
+      const match = filteredMessages.find((message) => message.id === selectedMessageId);
+      if (match) {
+        return match;
       }
-      return;
     }
 
-    const messageStillExists =
-      selectedMessageId !== null && filteredMessages.some((message) => message.id === selectedMessageId);
-
-    if (!messageStillExists) {
-      setSelectedMessageId(filteredMessages[0].id);
-    }
+    return filteredMessages[0];
   }, [filteredMessages, selectedMessageId]);
-
-  const selectedMessage =
-    filteredMessages.find((message) => message.id === selectedMessageId) ?? null;
 
   const hasActiveFilters =
     searchQuery.trim().length > 0 || statusFilter !== "all" || sortOrder !== "newest";
@@ -194,7 +192,7 @@ export function MessagesTabEditor({
       };
 
       if (response.status === 401 || response.status === 403) {
-        window.location.href = "/admin/login";
+        router.replace("/admin/login");
         return;
       }
 
@@ -247,7 +245,7 @@ export function MessagesTabEditor({
       };
 
       if (response.status === 401 || response.status === 403) {
-        window.location.href = "/admin/login";
+        router.replace("/admin/login");
         return;
       }
 
@@ -356,7 +354,7 @@ export function MessagesTabEditor({
         ) : (
           <div className="flex-1 space-y-2 overflow-y-auto pr-2">
             {filteredMessages.map((message) => {
-              const active = message.id === selectedMessageId;
+              const active = message.id === selectedMessage?.id;
 
               return (
                 <button

@@ -107,7 +107,7 @@ export function isSafeAdminUrl(value: string) {
     return true;
   }
 
-  if (normalized.startsWith("/")) {
+  if (normalized.startsWith("/") && !normalized.startsWith("//")) {
     return true;
   }
 

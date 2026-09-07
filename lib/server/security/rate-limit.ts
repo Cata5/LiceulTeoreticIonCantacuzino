@@ -12,16 +12,29 @@ type BucketEntry = {
   resetAt: number;
 };
 
+const MAX_BUCKETS = 5000;
 const buckets = new Map<string, BucketEntry>();
 
 function cleanupExpiredBuckets(now: number) {
-  if (buckets.size < 2500) {
+  if (buckets.size < 500) {
     return;
   }
 
   for (const [key, entry] of buckets.entries()) {
     if (entry.resetAt <= now) {
       buckets.delete(key);
+    }
+  }
+
+  if (buckets.size >= MAX_BUCKETS) {
+    const keysToDelete = buckets.size - Math.floor(MAX_BUCKETS * 0.8);
+    let count = 0;
+    for (const key of buckets.keys()) {
+      buckets.delete(key);
+      count += 1;
+      if (count >= keysToDelete) {
+        break;
+      }
     }
   }
 }
