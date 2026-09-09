@@ -10,6 +10,7 @@ import { entityLabels } from "@/lib/admin-editor";
 import type { AdminEntityTabProps } from "@/components/admin/editor-types";
 import { ClassesTabEditor } from "@/components/admin/tabs/ClassesTabEditor";
 import { DocumentsTabEditor } from "@/components/admin/tabs/DocumentsTabEditor";
+import { FaqsTabEditor } from "@/components/admin/tabs/FaqsTabEditor";
 import { GalleryTabEditor } from "@/components/admin/tabs/GalleryTabEditor";
 import { MessagesTabEditor } from "@/components/admin/tabs/MessagesTabEditor";
 import { NewsTabEditor } from "@/components/admin/tabs/NewsTabEditor";
@@ -32,6 +33,7 @@ const entityEditorMap: Record<AdminEntity, ComponentType<AdminEntityTabProps>> =
   results: ResultsTabEditor,
   pages: PagesTabEditor,
   messages: MessagesTabEditor,
+  faqs: FaqsTabEditor,
 };
 
 export function AdminContentEditor({

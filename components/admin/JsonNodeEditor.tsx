@@ -39,8 +39,6 @@ export function JsonNodeEditor({
   onFileBrowseUpload,
   isPathUploading,
 }: JsonNodeEditorProps) {
-  const isSettingsNavbarField = entity === "settings" && path.includes("navbar");
-
   if (Array.isArray(value)) {
     return (
       <div className="space-y-3 rounded-2xl border border-border bg-background/40 p-3.5 md:p-4">
@@ -93,13 +91,12 @@ export function JsonNodeEditor({
 
   if (isJsonObject(value)) {
     const entries = Object.entries(value);
-    const isNavbarLinkObject = isSettingsNavbarField && path.includes("links");
 
     return (
       <div className="space-y-3 rounded-xl border border-border bg-background/40 p-3.5 md:p-4">
-        {(path.length > 0 && !isNavbarLinkObject) ? <p className="text-base font-semibold text-foreground">{label}</p> : null}
+        {path.length > 0 ? <p className="text-base font-semibold text-foreground">{label}</p> : null}
 
-        <div className={isNavbarLinkObject ? "grid gap-3 grid-cols-1 md:grid-cols-2" : "grid gap-3 md:grid-cols-2 lg:grid-cols-4"}>
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
           {entries.map(([key, nestedValue]) => {
             const nestedPath = [...path, key];
             const isComplex = Array.isArray(nestedValue) || isJsonObject(nestedValue);
@@ -110,19 +107,17 @@ export function JsonNodeEditor({
             const isUrlOrImage =
               typeof nestedValue === "string" && isLikelyUrlField(nestedPath, formatFieldLabel(key));
 
-            const takeFullWidth = isComplex || isLongString || (!isSettingsNavbarField && isUrlOrImage);
+            const takeFullWidth = isComplex || isLongString || isUrlOrImage;
 
             return (
               <div
                 key={`${pathToId(nestedPath)}-${key}`}
                 className={
-                  isNavbarLinkObject
-                    ? "col-span-1"
-                    : takeFullWidth
-                      ? "md:col-span-2 lg:col-span-4"
-                      : isShortPrimitive
-                        ? "col-span-1 lg:col-span-1"
-                        : "md:col-span-1 lg:col-span-2"
+                  takeFullWidth
+                    ? "md:col-span-2 lg:col-span-4"
+                    : isShortPrimitive
+                      ? "col-span-1 lg:col-span-1"
+                      : "md:col-span-1 lg:col-span-2"
                 }
               >
                 <JsonNodeEditor
@@ -180,8 +175,7 @@ export function JsonNodeEditor({
     const isImage = isLikelyImageField(path, label);
     const isPdf = isLikelyPdfField(entity, path, label);
     const showFileBrowse = (isImage || isPdf) && typeof onFileBrowseUpload === "function";
-    const isSettingsNavbarLinksField = isSettingsNavbarField && path.includes("links");
-    const useTextarea = (value.length > 60 || value.includes("\n") || (showUrlValidation && !isSettingsNavbarLinksField));
+    const useTextarea = value.length > 60 || value.includes("\n") || showUrlValidation;
     const uploadBusy = isPathUploading ? isPathUploading(path) : false;
     const hasInvalidUrl = showUrlValidation && !isSafeAdminUrl(value);
     const previewSrc = resolveRuntimeAssetPath(value);

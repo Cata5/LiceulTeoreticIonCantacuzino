@@ -36,6 +36,9 @@ export async function generateMetadata({ params }: NewsDetailPageProps): Promise
   return {
     title: article.title,
     description: article.excerpt,
+    alternates: {
+      canonical: `/noutati/${article.slug}`,
+    },
     openGraph: {
       title: article.title,
       description: article.excerpt,
@@ -56,6 +59,36 @@ export default async function NoutateDetaliuPage({ params }: NewsDetailPageProps
     .filter((item) => item.slug !== article.slug)
     .slice(0, 3);
 
+  const newsArticleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: article.title,
+    description: article.excerpt,
+    datePublished: article.date,
+    dateModified: article.date,
+    image: article.image.startsWith("http")
+      ? article.image
+      : `https://liceulteoreticioncantacuzino.ro${article.image}`,
+    author: {
+      "@type": "EducationalOrganization",
+      name: "Liceul Teoretic Ion Cantacuzino",
+      url: "https://liceulteoreticioncantacuzino.ro",
+    },
+    publisher: {
+      "@type": "EducationalOrganization",
+      name: "Liceul Teoretic Ion Cantacuzino",
+      url: "https://liceulteoreticioncantacuzino.ro",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://liceulteoreticioncantacuzino.ro/logo/logo_big.png",
+      },
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `https://liceulteoreticioncantacuzino.ro/noutati/${article.slug}`,
+    },
+  };
+
   return (
     <Layout
       title={article.title}
@@ -65,6 +98,10 @@ export default async function NoutateDetaliuPage({ params }: NewsDetailPageProps
         { label: article.title },
       ]}
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(newsArticleJsonLd) }}
+      />
       <article className="space-y-8">
         <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border shadow-xl  dark:border-border dark:shadow-2xl sm:rounded-xl">
           <Image

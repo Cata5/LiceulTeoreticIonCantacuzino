@@ -16,10 +16,15 @@ export function AdminSectionTabs({
   hiddenSectionKeys = [],
 }: AdminSectionTabsProps) {
   const hiddenKeys = new Set(hiddenSectionKeys);
+  const visibleKeys = Object.keys(sections).filter((key) => !hiddenKeys.has(key));
+
+  if (visibleKeys.length <= 1) {
+    return null;
+  }
 
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-background/40 p-2">
-      {Object.keys(sections).filter((key) => !hiddenKeys.has(key)).map((key) => {
+      {visibleKeys.map((key) => {
         const sectionValue = sections[key];
         const isActive = selectedSectionKey === key;
         const countLabel = Array.isArray(sectionValue) ? ` (${sectionValue.length})` : "";

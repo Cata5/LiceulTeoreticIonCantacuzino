@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 
 import {
   getAdminEntities,
@@ -132,6 +133,12 @@ export async function PUT(request: NextRequest) {
 
   try {
     await writeEntity(entity, parsedData.data);
+
+    try {
+      revalidatePath("/", "layout");
+    } catch {
+      // Ignore if cache revalidation is not supported in current environment
+    }
 
     await logAdminContentChange({
       username: auth.session.username,

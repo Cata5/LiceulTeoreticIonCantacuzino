@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   CalendarDays,
+  Clock,
   FileText,
   GraduationCap,
   HeartPulse,
@@ -10,6 +11,7 @@ import {
   Phone,
 } from "lucide-react";
 
+import FaqAccordion from "@/components/FaqAccordion";
 import Hero from "@/components/Hero";
 import { MotionReveal } from "@/components/MotionReveal";
 import NewsCard from "@/components/NewsCard";
@@ -19,7 +21,9 @@ import QuickLinks from "@/components/shared/QuickLinks";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatRoDate } from "@/lib/date";
-import { getLatestNews, getPagesData, getSettingsData } from "@/lib/content";
+import { getAllFaqs, getLatestNews, getPagesData, getSettingsData } from "@/lib/content";
+
+export const dynamic = "force-dynamic";
 
 const offers = [
   {
@@ -48,7 +52,9 @@ const offers = [
 export default function HomePage() {
   const latestNews = getLatestNews(3);
   const pagesData = getPagesData();
-  const siteConfig = getSettingsData().site;
+  const settingsData = getSettingsData();
+  const siteConfig = settingsData.site;
+  const faqs = getAllFaqs();
   const mapsSearchUrl =
     "https://www.google.com/maps/place/Ion+Cantacuzino+Theoretical+High+School/@44.8707775,24.8420988,17z/data=!3m1!4b1!4m6!3m5!1s0x40b2bb9f67a51027:0xa10ee536dcca1535!8m2!3d44.8707775!4d24.8446791!16s%2Fg%2F11c1xdr4hn?entry=ttu&g_ep=EgoyMDI2MDQwOC4wIKXMDSoASAFQAw%3D%3D";
 
@@ -220,6 +226,11 @@ export default function HomePage() {
         <QuickLinks />
       </SectionWrapper>
 
+      {/* FAQ - Intrebari frecvente */}
+      <SectionWrapper>
+        <FaqAccordion faqs={faqs} />
+      </SectionWrapper>
+
       {/* Contact */}
       <SectionWrapper className="pt-0 sm:pt-0">
         <Card className="p-8">
@@ -240,6 +251,17 @@ export default function HomePage() {
                   <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
                   {siteConfig.contact.address}, {siteConfig.contact.postalCode}
                 </a>
+                <div className="flex items-start gap-3 text-muted-foreground">
+                  <Clock className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <div className="space-y-0.5">
+                    <p className="text-foreground font-medium">
+                      Secretariat: {siteConfig.contact.scheduleSecretariat || "Luni – Vineri: 08:00 – 16:00"}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Public: {siteConfig.contact.schedulePublic || "Luni – Joi: 10:00 – 14:00"} · Audiențe: {siteConfig.contact.scheduleAudiente || "Marți & Joi: 11:00 – 13:00"}
+                    </p>
+                  </div>
+                </div>
                 <a
                   href={`tel:${siteConfig.contact.phone.replace(/[^\d+]/g, "")}`}
                   className="flex items-center gap-3 text-muted-foreground transition-colors hover:text-foreground"

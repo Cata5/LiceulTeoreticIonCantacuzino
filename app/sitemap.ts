@@ -27,6 +27,8 @@ const staticRoutes = [
   "/elearning",
   "/orientare",
   "/contact",
+  "/politica-de-confidentialitate",
+  "/termeni-si-conditii",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

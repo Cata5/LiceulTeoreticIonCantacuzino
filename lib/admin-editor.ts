@@ -9,6 +9,7 @@ export const entities = [
   "results",
   "pages",
   "messages",
+  "faqs",
 ] as const;
 
 export type AdminEntity = (typeof entities)[number];
@@ -30,6 +31,7 @@ export const entityLabels: Record<AdminEntity, string> = {
   results: "Rezultate",
   pages: "Pagini statice",
   messages: "Mesaje",
+  faqs: "Întrebări frecvente (FAQ)",
 };
 
 export function isJsonObject(value: unknown): value is JsonObject {
@@ -69,12 +71,29 @@ export function formatFieldLabel(key: string) {
     results: "Rezultate",
     pages: "Pagini",
     messages: "Mesaje",
+    faqs: "Întrebări frecvente (FAQ)",
+
+    // FAQ & schedule fields
+    question: "Întrebare",
+    answer: "Răspuns",
+    scheduleSecretariat: "Program Secretariat",
+    scheduleAudiente: "Program Audiențe",
+    schedulePublic: "Program Relații cu Publicul",
+
+    // Legal / Terms fields
+    termeniSiConditii: "Termeni și Condiții",
+    dispozitiiGenerale: "Dispoziții generale",
+    scopulPlatformei: "Scopul platformei",
+    proprietateIntelectuala: "Proprietate intelectuală",
+    acurateteInformatii: "Acuratețea informațiilor",
+    utilizareAcceptabila: "Utilizare acceptabilă",
+    contactLitigii: "Contact și litigii",
 
     // Common fields
     id: "Identificator (ID)",
     title: "Titlu",
     name: "Nume",
-    slug: "Identificator URL (slug)",
+    slug: "Identificator (slug)",
     excerpt: "Rezumat / Extras",
     summary: "Rezumat",
     description: "Descriere",
@@ -226,12 +245,34 @@ function getPathKey(path: PathSegment[]) {
 }
 
 export function isLikelyUrlField(path: PathSegment[], label: string) {
-  const key = getPathKey(path);
+  const key = getPathKey(path).toLowerCase();
+  const normalizedLabel = label.toLowerCase();
+  if (
+    key === "slug" ||
+    key.endsWith("slug") ||
+    key === "id" ||
+    key.endsWith("id") ||
+    normalizedLabel.includes("slug") ||
+    normalizedLabel.includes("identificator")
+  ) {
+    return false;
+  }
   return /(url|href|link|image|cover|photo|avatar|logo|src|pdf)/i.test(`${key} ${label}`);
 }
 
 export function isLikelyImageField(path: PathSegment[], label: string) {
-  const key = getPathKey(path);
+  const key = getPathKey(path).toLowerCase();
+  const normalizedLabel = label.toLowerCase();
+  if (
+    key === "slug" ||
+    key.endsWith("slug") ||
+    key === "id" ||
+    key.endsWith("id") ||
+    normalizedLabel.includes("slug") ||
+    normalizedLabel.includes("identificator")
+  ) {
+    return false;
+  }
   return /(image|cover|photo|avatar|logo|thumbnail|banner|poster|icon)/i.test(
     `${key} ${label}`
   );

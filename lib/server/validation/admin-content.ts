@@ -224,6 +224,19 @@ const pagesDataSchema = z
         alt: requiredString(220),
       })
       .strict(),
+    termeniSiConditii: z
+      .object({
+        title: requiredString(220),
+        description: requiredString(1200),
+        dispozitiiGenerale: requiredString(5000),
+        scopulPlatformei: requiredString(5000),
+        proprietateIntelectuala: requiredString(5000),
+        acurateteInformatii: requiredString(5000),
+        utilizareAcceptabila: requiredString(5000),
+        contactLitigii: requiredString(5000),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -245,6 +258,16 @@ const messageItemSchema = z
   })
   .strict();
 
+const faqItemSchema = z
+  .object({
+    id: idString,
+    question: requiredString(300),
+    answer: requiredString(4000),
+    category: requiredString(100),
+    sortOrder: z.number().int().min(0).max(1000),
+  })
+  .strict();
+
 const settingsDataSchema = z
   .object({
     site: z
@@ -260,6 +283,9 @@ const settingsDataSchema = z
             phone: requiredString(50),
             rds: boundedString(50),
             email: requiredString(100),
+            scheduleSecretariat: boundedString(120).optional(),
+            scheduleAudiente: boundedString(120).optional(),
+            schedulePublic: boundedString(120).optional(),
           })
           .strict(),
         social: z
@@ -332,6 +358,7 @@ const entitySchemaMap: Record<AdminEntity, z.ZodTypeAny> = {
     .strict(),
   pages: pagesDataSchema,
   messages: z.array(messageItemSchema).max(20000),
+  faqs: z.array(faqItemSchema).max(500),
 };
 
 const updatePayloadSchema = z

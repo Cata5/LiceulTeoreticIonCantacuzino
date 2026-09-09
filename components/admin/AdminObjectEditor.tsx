@@ -44,13 +44,19 @@ export function AdminObjectEditor({
   isPathUploading,
 }: AdminObjectEditorProps) {
   const isCompactSettingsEditor = entity === "settings";
-  const selectedSectionValue = selectedSectionKey ? data[selectedSectionKey] : undefined;
+  const hiddenKeys = new Set(hiddenSectionKeys ?? []);
+  const visibleKeys = Object.keys(data).filter((key) => !hiddenKeys.has(key));
+  const activeSectionKey =
+    selectedSectionKey && !hiddenKeys.has(selectedSectionKey)
+      ? selectedSectionKey
+      : visibleKeys[0] ?? null;
+  const selectedSectionValue = activeSectionKey ? data[activeSectionKey] : undefined;
 
   return (
     <div className={isCompactSettingsEditor ? "space-y-4" : "space-y-6"}>
       <AdminSectionTabs
         sections={data}
-        selectedSectionKey={selectedSectionKey}
+        selectedSectionKey={activeSectionKey}
         onSelectSection={onSelectSection}
         hiddenSectionKeys={hiddenSectionKeys}
       />
@@ -62,20 +68,20 @@ export function AdminObjectEditor({
             : "space-y-6 rounded-2xl border border-border bg-background/40 p-5 lg:p-6"
         }
       >
-        {selectedSectionKey ? (
+        {activeSectionKey ? (
           Array.isArray(selectedSectionValue) ? (
             <>
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-lg font-semibold">{formatFieldLabel(selectedSectionKey)}</p>
+                <p className="text-lg font-semibold">{formatFieldLabel(activeSectionKey)}</p>
               </div>
 
               <AdminArrayEditor
                 entity={entity}
                 galleryTitle="Listă elemente"
-                itemLabelPrefix={formatFieldLabel(selectedSectionKey)}
+                itemLabelPrefix={formatFieldLabel(activeSectionKey)}
                 items={selectedSectionValue}
                 selectedIndex={selectedSectionItemIndex}
-                basePath={[selectedSectionKey]}
+                basePath={[activeSectionKey]}
                 onSelectIndex={onSelectSectionItem}
                 onAdd={onAddSelectedSectionItem}
                 onRemoveSelected={onRemoveSelectedSectionItem}
@@ -90,9 +96,9 @@ export function AdminObjectEditor({
             </>
           ) : selectedSectionValue !== undefined ? (
             <JsonNodeEditor
-              label={formatFieldLabel(selectedSectionKey)}
+              label={formatFieldLabel(activeSectionKey)}
               value={selectedSectionValue}
-              path={[selectedSectionKey]}
+              path={[activeSectionKey]}
               entity={entity}
               onValueChange={onValueChange}
               onArrayAdd={onArrayAdd}

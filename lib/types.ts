@@ -123,6 +123,9 @@ export interface SettingsData {
       phone: string;
       rds: string;
       email: string;
+      scheduleSecretariat?: string;
+      scheduleAudiente?: string;
+      schedulePublic?: string;
     };
     social: {
       facebook: string;
@@ -175,6 +178,16 @@ export interface PagesData {
     image: string;
     alt: string;
   };
+  termeniSiConditii?: {
+    title: string;
+    description: string;
+    dispozitiiGenerale: string;
+    scopulPlatformei: string;
+    proprietateIntelectuala: string;
+    acurateteInformatii: string;
+    utilizareAcceptabila: string;
+    contactLitigii: string;
+  };
 }
 
 export interface ContactMessage {
@@ -192,4 +205,12 @@ export interface ContactMessageInput {
   email: string;
   subject: string;
   message: string;
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+  category: string;
+  sortOrder: number;
 }

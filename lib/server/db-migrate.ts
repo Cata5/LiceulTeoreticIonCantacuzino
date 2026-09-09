@@ -40,10 +40,12 @@ const ENTITY_FILE_NAMES: Record<AdminEntity, string> = {
   results: "results.json",
   pages: "pages.json",
   messages: "messages.json",
+  faqs: "faqs.json",
 };
 
 const OPTIONAL_ENTITY_DEFAULTS: Partial<Record<AdminEntity, unknown>> = {
   messages: [],
+  faqs: [],
 };
 
 function readMetadataValue(db: Database.Database, key: string) {

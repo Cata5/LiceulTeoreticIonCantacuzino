@@ -1,0 +1,542 @@
+{
+  "tool": "SiteFlight signal collector",
+  "version": "1.0.0",
+  "target": "http://localhost:3000/",
+  "generated_at_epoch": 1788890413,
+  "duration_seconds": 16.73,
+  "disclaimer": "Signals are not final PASS/FAIL decisions. Finish the audit in source, rendered UI, production, and external accounts.",
+  "crawl": {
+    "pages_parsed": 25,
+    "max_pages": 25,
+    "pages": [
+      {
+        "url": "http://localhost:3000/",
+        "status": 200,
+        "title": "Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/oferta-educationala",
+        "status": 200,
+        "title": "Ofertă educațională | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/orar",
+        "status": 200,
+        "title": "Orar | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/clase",
+        "status": 200,
+        "title": "Clase | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/rezultate",
+        "status": 200,
+        "title": "Rezultate | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/documente",
+        "status": 200,
+        "title": "Documente | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/elearning",
+        "status": 200,
+        "title": "E-learning | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/orientare",
+        "status": 200,
+        "title": "Orientare | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/istoric-liceu",
+        "status": 200,
+        "title": "Istoric Liceu | Liceul Teoretic Ion Cantacuzino | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/noutati",
+        "status": 200,
+        "title": "Noutăți | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/proiecte",
+        "status": 200,
+        "title": "Proiecte | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/profesori",
+        "status": 200,
+        "title": "Profesori | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/contact",
+        "status": 200,
+        "title": "Contact | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/galerie",
+        "status": 200,
+        "title": "Galerie | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/revista",
+        "status": 200,
+        "title": "Revista | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/noutati/inscriere-liceu-clasa-a-ix-a-2026",
+        "status": 200,
+        "title": "Înscriere liceu clasa a IX-a | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/noutati/etwinning-digital-minimalism-2026",
+        "status": 200,
+        "title": "eTwinning – the community for schools in Europe | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/noutati/bac-toamna-2026",
+        "status": 200,
+        "title": "BAC Toamna 2026 | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/oferta-educationala/liceu",
+        "status": 200,
+        "title": "Ofertă Educațională Liceu | Liceul Teoretic Ion Cantacuzino | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/oferta-educationala/postliceala",
+        "status": 200,
+        "title": "Ofertă Educațională Postliceală | Liceul Teoretic Ion Cantacuzino | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/clase/ix-a-stiinte-ale-naturii",
+        "status": 200,
+        "title": "IX A - Matematica-Informatica | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/clase/ix-b-filologie",
+        "status": 200,
+        "title": "IX B - Stiinte ale naturii | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/clase/ix-c",
+        "status": 200,
+        "title": "IX C - Stiinte ale naturii | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/clase/ix-d",
+        "status": 200,
+        "title": "IX D - Filologie | Liceul Teoretic Ion Cantacuzino"
+      },
+      {
+        "url": "http://localhost:3000/clase/ix-e",
+        "status": 200,
+        "title": "IX E - Filologie | Liceul Teoretic Ion Cantacuzino"
+      }
+    ],
+    "fetch_log": {
+      "http://localhost:3000/": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/"
+      },
+      "http://localhost:3000/oferta-educationala": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/oferta-educationala"
+      },
+      "http://localhost:3000/orar": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/orar"
+      },
+      "http://localhost:3000/clase": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/clase"
+      },
+      "http://localhost:3000/rezultate": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/rezultate"
+      },
+      "http://localhost:3000/documente": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/documente"
+      },
+      "http://localhost:3000/elearning": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/elearning"
+      },
+      "http://localhost:3000/orientare": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/orientare"
+      },
+      "http://localhost:3000/istoric-liceu": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/istoric-liceu"
+      },
+      "http://localhost:3000/noutati": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/noutati"
+      },
+      "http://localhost:3000/proiecte": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/proiecte"
+      },
+      "http://localhost:3000/profesori": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/profesori"
+      },
+      "http://localhost:3000/contact": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/contact"
+      },
+      "http://localhost:3000/galerie": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/galerie"
+      },
+      "http://localhost:3000/revista": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/revista"
+      },
+      "http://localhost:3000/noutati/inscriere-liceu-clasa-a-ix-a-2026": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/noutati/inscriere-liceu-clasa-a-ix-a-2026"
+      },
+      "http://localhost:3000/noutati/etwinning-digital-minimalism-2026": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/noutati/etwinning-digital-minimalism-2026"
+      },
+      "http://localhost:3000/noutati/bac-toamna-2026": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/noutati/bac-toamna-2026"
+      },
+      "http://localhost:3000/oferta-educationala/liceu": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/oferta-educationala/liceu"
+      },
+      "http://localhost:3000/oferta-educationala/postliceala": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/oferta-educationala/postliceala"
+      },
+      "http://localhost:3000/clase/ix-a-stiinte-ale-naturii": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/clase/ix-a-stiinte-ale-naturii"
+      },
+      "http://localhost:3000/clase/ix-b-filologie": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/clase/ix-b-filologie"
+      },
+      "http://localhost:3000/clase/ix-c": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/clase/ix-c"
+      },
+      "http://localhost:3000/clase/ix-d": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/clase/ix-d"
+      },
+      "http://localhost:3000/clase/ix-e": {
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "http://localhost:3000/clase/ix-e"
+      }
+    }
+  },
+  "endpoints": {
+    "/sitemap.xml": {
+      "url": "http://localhost:3000/sitemap.xml",
+      "status": 200,
+      "content_type": "application/xml",
+      "bytes": 7781,
+      "final_url": "http://localhost:3000/sitemap.xml",
+      "preview": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"> <url> <loc>https://liceulteoreticioncantacuzino.ro</loc> <lastmod>2026-09-08T18:"
+    },
+    "/robots.txt": {
+      "url": "http://localhost:3000/robots.txt",
+      "status": 200,
+      "content_type": "text/plain",
+      "bytes": 85,
+      "final_url": "http://localhost:3000/robots.txt",
+      "preview": "User-Agent: * Allow: /  Sitemap: https://liceulteoreticioncantacuzino.ro/sitemap.xml "
+    },
+    "/llms.txt": {
+      "url": "http://localhost:3000/llms.txt",
+      "status": 404,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 51332,
+      "final_url": "http://localhost:3000/llms.txt",
+      "preview": "<!DOCTYPE html><html lang=\"ro\" class=\"sora_53a4f7ee-module__lOHCoq__variable lora_1ae38320-module__0WfQHW__variable\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"wid"
+    },
+    "/__siteflight_missing_page_8f30b1": {
+      "url": "http://localhost:3000/__siteflight_missing_page_8f30b1",
+      "status": 404,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 51356,
+      "final_url": "http://localhost:3000/__siteflight_missing_page_8f30b1",
+      "preview": "<!DOCTYPE html><html lang=\"ro\" class=\"sora_53a4f7ee-module__lOHCoq__variable lora_1ae38320-module__0WfQHW__variable\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"wid"
+    }
+  },
+  "signals": [
+    {
+      "id": "01",
+      "check": "Sitemap.xml",
+      "signal": "present",
+      "evidence": "HTTP 200; 7781 bytes"
+    },
+    {
+      "id": "02",
+      "check": "Rich results readiness",
+      "signal": "detected",
+      "evidence": "JSON-LD types: EducationalOrganization, PostalAddress; invalid blocks: 0"
+    },
+    {
+      "id": "03",
+      "check": "Canonical tags",
+      "signal": "incomplete",
+      "evidence": "0/25 crawled HTML pages expose a canonical"
+    },
+    {
+      "id": "04",
+      "check": "Site favicon",
+      "signal": "detected",
+      "evidence": "75 favicon declarations"
+    },
+    {
+      "id": "05",
+      "check": "Tap-to-call phone number",
+      "signal": "detected",
+      "evidence": "53 tel links"
+    },
+    {
+      "id": "06",
+      "check": "Form error messages",
+      "signal": "review",
+      "evidence": "2 forms; rendered invalid/error/success testing required"
+    },
+    {
+      "id": "07",
+      "check": "Opening hours",
+      "signal": "review",
+      "evidence": "No obvious hours signal"
+    },
+    {
+      "id": "08",
+      "check": "Google Search Console",
+      "signal": "blocked",
+      "evidence": "No account-side evidence available to crawler"
+    },
+    {
+      "id": "09",
+      "check": "Five useful blog posts",
+      "signal": "incomplete",
+      "evidence": "0 distinct blog/article links found; quality requires review"
+    },
+    {
+      "id": "10",
+      "check": "About page with a story",
+      "signal": "review",
+      "evidence": "No crawled About route"
+    },
+    {
+      "id": "11",
+      "check": "Before-and-after gallery",
+      "signal": "review",
+      "evidence": "No obvious before/after signal"
+    },
+    {
+      "id": "12",
+      "check": "Separate page per service",
+      "signal": "review",
+      "evidence": "0 distinct service/solution detail links found"
+    },
+    {
+      "id": "13",
+      "check": "Visible email address",
+      "signal": "detected",
+      "evidence": "52 mailto links"
+    },
+    {
+      "id": "14",
+      "check": "Working social links",
+      "signal": "detected",
+      "evidence": "50 social links found; destinations require verification"
+    },
+    {
+      "id": "15",
+      "check": "Compressed images",
+      "signal": "review",
+      "evidence": "87 images; 34 srcset; 29 lazy; delivered bytes require review"
+    },
+    {
+      "id": "16",
+      "check": "Working cookie consent",
+      "signal": "detected",
+      "evidence": "Consent-related text/code detected; behavior requires testing"
+    },
+    {
+      "id": "17",
+      "check": "llms.txt",
+      "signal": "missing",
+      "evidence": "HTTP 404; 51332 bytes"
+    },
+    {
+      "id": "18",
+      "check": "Terms of service",
+      "signal": "review",
+      "evidence": "No obvious Terms link"
+    },
+    {
+      "id": "19",
+      "check": "Clear payment methods",
+      "signal": "review",
+      "evidence": "No obvious payment-method wording"
+    },
+    {
+      "id": "20",
+      "check": "Guarantee statement",
+      "signal": "review",
+      "evidence": "No obvious guarantee wording"
+    },
+    {
+      "id": "21",
+      "check": "Custom 404 page",
+      "signal": "detected",
+      "evidence": "Unknown route returned HTTP 404; 51356 bytes"
+    },
+    {
+      "id": "22",
+      "check": "Clear CTA above the fold",
+      "signal": "review",
+      "evidence": "Requires rendered desktop and phone inspection"
+    },
+    {
+      "id": "23",
+      "check": "Internal links",
+      "signal": "detected",
+      "evidence": "1169 total links found across 25 HTML pages; broken-link review still required"
+    },
+    {
+      "id": "24",
+      "check": "Thank-you page after inquiry",
+      "signal": "review",
+      "evidence": "No obvious confirmation route; form success requires testing"
+    },
+    {
+      "id": "25",
+      "check": "Breadcrumbs",
+      "signal": "detected",
+      "evidence": "No obvious breadcrumb signal"
+    },
+    {
+      "id": "26",
+      "check": "Case study section",
+      "signal": "detected",
+      "evidence": "No obvious case-study signal"
+    },
+    {
+      "id": "27",
+      "check": "Five FAQs",
+      "signal": "detected",
+      "evidence": "163 visible question marks; FAQPage schema: no"
+    },
+    {
+      "id": "28",
+      "check": "Response-time promise",
+      "signal": "review",
+      "evidence": "No obvious response-time promise"
+    },
+    {
+      "id": "29",
+      "check": "Sticky mobile CTA",
+      "signal": "review",
+      "evidence": "Requires rendered mobile, keyboard, safe-area, and overlap testing"
+    },
+    {
+      "id": "30",
+      "check": "robots.txt",
+      "signal": "present",
+      "evidence": "HTTP 200; 85 bytes; directives require review"
+    },
+    {
+      "id": "31",
+      "check": "Unique page titles",
+      "signal": "detected",
+      "evidence": "25 titles across 25 pages; 0 duplicated values"
+    },
+    {
+      "id": "32",
+      "check": "Meta descriptions",
+      "signal": "detected",
+      "evidence": "25/25 pages have descriptions"
+    },
+    {
+      "id": "33",
+      "check": "Social share images",
+      "signal": "detected",
+      "evidence": "25/25 pages expose og:image"
+    },
+    {
+      "id": "34",
+      "check": "Maps and directions",
+      "signal": "detected",
+      "evidence": "Map/directions link detected"
+    },
+    {
+      "id": "35",
+      "check": "Real customer reviews",
+      "signal": "review",
+      "evidence": "No obvious review signal"
+    },
+    {
+      "id": "36",
+      "check": "Alt text on images",
+      "signal": "detected",
+      "evidence": "0/87 images omit the alt attribute; quality requires contextual review"
+    },
+    {
+      "id": "37",
+      "check": "Local business schema",
+      "signal": "review",
+      "evidence": "JSON-LD types: EducationalOrganization, PostalAddress"
+    },
+    {
+      "id": "38",
+      "check": "Privacy policy",
+      "signal": "review",
+      "evidence": "No obvious privacy link"
+    },
+    {
+      "id": "39",
+      "check": "Google Analytics",
+      "signal": "blocked",
+      "evidence": "No account-side analytics evidence available"
+    },
+    {
+      "id": "40",
+      "check": "Real team photo",
+      "signal": "review",
+      "evidence": "87 images found; authenticity and permission cannot be inferred by crawler"
+    }
+  ]
+}

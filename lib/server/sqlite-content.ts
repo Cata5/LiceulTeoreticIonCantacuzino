@@ -4,6 +4,7 @@ import type {
   ClassItem,
   ContactMessage,
   DocumentsData,
+  FaqItem,
   GalleryItem,
   NewsArticle,
   PagesData,
@@ -26,6 +27,7 @@ export const ADMIN_ENTITIES = [
   "results",
   "pages",
   "messages",
+  "faqs",
 ] as const;
 
 export type AdminEntity = (typeof ADMIN_ENTITIES)[number];
@@ -181,6 +183,9 @@ type SettingsRow = {
   contact_phone: string;
   contact_rds: string;
   contact_email: string;
+  contact_schedule_secretariat: string | null;
+  contact_schedule_audiente: string | null;
+  contact_schedule_public: string | null;
   social_facebook: string;
   social_moodle: string;
   social_orientare: string;
@@ -208,6 +213,9 @@ function readSettings(db: Database.Database): Partial<SettingsData> {
         contact_phone,
         contact_rds,
         contact_email,
+        contact_schedule_secretariat,
+        contact_schedule_audiente,
+        contact_schedule_public,
         social_facebook,
         social_moodle,
         social_orientare,
@@ -239,6 +247,10 @@ function readSettings(db: Database.Database): Partial<SettingsData> {
         phone: row.contact_phone,
         rds: row.contact_rds,
         email: row.contact_email,
+        scheduleSecretariat: row.contact_schedule_secretariat ?? "Luni – Vineri: 08:00 – 16:00",
+        scheduleAudiente: row.contact_schedule_audiente ?? "Marți & Joi: 11:00 – 13:00",
+        schedulePublic:
+          row.contact_schedule_public ?? "Luni – Joi: 10:00 – 14:00 (Eliberare acte & adeverințe)",
       },
       social: {
         facebook: row.social_facebook,
@@ -299,6 +311,9 @@ function writeSettings(db: Database.Database, data: unknown) {
         contact_phone,
         contact_rds,
         contact_email,
+        contact_schedule_secretariat,
+        contact_schedule_audiente,
+        contact_schedule_public,
         social_facebook,
         social_moodle,
         social_orientare,
@@ -330,6 +345,9 @@ function writeSettings(db: Database.Database, data: unknown) {
         ?,
         ?,
         ?,
+        ?,
+        ?,
+        ?,
         ?
       )
       ON CONFLICT(id) DO UPDATE SET
@@ -342,6 +360,9 @@ function writeSettings(db: Database.Database, data: unknown) {
         contact_phone = excluded.contact_phone,
         contact_rds = excluded.contact_rds,
         contact_email = excluded.contact_email,
+        contact_schedule_secretariat = excluded.contact_schedule_secretariat,
+        contact_schedule_audiente = excluded.contact_schedule_audiente,
+        contact_schedule_public = excluded.contact_schedule_public,
         social_facebook = excluded.social_facebook,
         social_moodle = excluded.social_moodle,
         social_orientare = excluded.social_orientare,
@@ -363,6 +384,12 @@ function writeSettings(db: Database.Database, data: unknown) {
     toString(siteContact.phone),
     toString(siteContact.rds),
     toString(siteContact.email),
+    toString(siteContact.scheduleSecretariat, "Luni – Vineri: 08:00 – 16:00"),
+    toString(siteContact.scheduleAudiente, "Marți & Joi: 11:00 – 13:00"),
+    toString(
+      siteContact.schedulePublic,
+      "Luni – Joi: 10:00 – 14:00 (Eliberare acte & adeverințe)"
+    ),
     toString(siteSocial.facebook),
     toString(siteSocial.moodle),
     toString(siteSocial.orientare),
@@ -1147,6 +1174,14 @@ type PagesRow = {
   oferta_description: string;
   oferta_image: string;
   oferta_alt: string;
+  termeni_title?: string | null;
+  termeni_description?: string | null;
+  termeni_dispozitii?: string | null;
+  termeni_scopul?: string | null;
+  termeni_proprietate?: string | null;
+  termeni_acuratete?: string | null;
+  termeni_utilizare?: string | null;
+  termeni_contact?: string | null;
 };
 
 function readPages(db: Database.Database): PagesData {
@@ -1171,7 +1206,15 @@ function readPages(db: Database.Database): PagesData {
         oferta_title,
         oferta_description,
         oferta_image,
-        oferta_alt
+        oferta_alt,
+        termeni_title,
+        termeni_description,
+        termeni_dispozitii,
+        termeni_scopul,
+        termeni_proprietate,
+        termeni_acuratete,
+        termeni_utilizare,
+        termeni_contact
       FROM pages
       WHERE id = 1
     `
@@ -1209,6 +1252,30 @@ function readPages(db: Database.Database): PagesData {
       image: row.oferta_image,
       alt: row.oferta_alt,
     },
+    termeniSiConditii: {
+      title: row.termeni_title || "Termeni și Condiții de Utilizare",
+      description:
+        row.termeni_description ||
+        "Condițiile generale de utilizare a platformei web oficiale a Liceului Teoretic „Ion Cantacuzino” din Pitești.",
+      dispozitiiGenerale:
+        row.termeni_dispozitii ||
+        "Prezentul document stabilește termenii și condițiile de utilizare a site-ului oficial al unității de învățământ preuniversitar de stat Liceul Teoretic „Ion Cantacuzino” Pitești. Prin navigarea pe acest site, acceptați necondiționat termenii prezentați mai jos.",
+      scopulPlatformei:
+        row.termeni_scopul ||
+        "Site-ul este creat și administrat cu scop educațional, civic și de utilitate publică, pentru a facilita informarea elevilor, părinților și publicului privind oferta educațională, orarul cursurilor, calendarele examenelor și proiectele liceului.",
+      proprietateIntelectuala:
+        row.termeni_proprietate ||
+        "Toate materialele publicate pe acest site (sigla, elementele de identitate vizuală ale liceului, articolele de presă școlară, revista liceului, fotografiile și documentele) sunt protejate de legislația privind dreptul de autor (Legea nr. 8/1996). Preluarea este permisă doar în scop educațional și non-comercial cu citarea sursei.",
+      acurateteInformatii:
+        row.termeni_acuratete ||
+        "Conducerea și colectivul liceului depun toate eforturile pentru ca datele publicate să fie actuale și corecte. În cazul oricăror neconcordanțe, documentele aprobate oficial de Consiliul de Administrație și afișate la avizierul fizic al liceului prevalează din punct de vedere juridic.",
+      utilizareAcceptabila:
+        row.termeni_utilizare ||
+        "Utilizatorii se obligă să nu utilizeze formularele de contact pentru mesaje nesolicitate (spam), conținut calomnios sau tentative de compromitere a securității platformei. Orice tentativă de acces neautorizat va fi sesizată autorităților competente.",
+      contactLitigii:
+        row.termeni_contact ||
+        "Pentru orice întrebări sau sesizări privind termenii de utilizare, vă rugăm să vă adresați secretariatului liceului la telefon (+40 248) 282 250 sau prin email la liceulteoreticioncantacuzino@yahoo.com.",
+    },
   };
 }
 
@@ -1219,6 +1286,7 @@ function writePages(db: Database.Database, data: unknown) {
   const aboutOverview = toObject(home.aboutOverview);
   const contact = toObject(source.contact);
   const ofertaEducationala = toObject(source.ofertaEducationala);
+  const termeni = toObject(source.termeniSiConditii);
 
   const homeStats = toArray<unknown>(home.stats).map((item) => {
     const value = toObject(item);
@@ -1251,10 +1319,26 @@ function writePages(db: Database.Database, data: unknown) {
         oferta_title,
         oferta_description,
         oferta_image,
-        oferta_alt
+        oferta_alt,
+        termeni_title,
+        termeni_description,
+        termeni_dispozitii,
+        termeni_scopul,
+        termeni_proprietate,
+        termeni_acuratete,
+        termeni_utilizare,
+        termeni_contact
       )
       VALUES (
         1,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
+        ?,
         ?,
         ?,
         ?,
@@ -1290,7 +1374,15 @@ function writePages(db: Database.Database, data: unknown) {
         oferta_title = excluded.oferta_title,
         oferta_description = excluded.oferta_description,
         oferta_image = excluded.oferta_image,
-        oferta_alt = excluded.oferta_alt
+        oferta_alt = excluded.oferta_alt,
+        termeni_title = excluded.termeni_title,
+        termeni_description = excluded.termeni_description,
+        termeni_dispozitii = excluded.termeni_dispozitii,
+        termeni_scopul = excluded.termeni_scopul,
+        termeni_proprietate = excluded.termeni_proprietate,
+        termeni_acuratete = excluded.termeni_acuratete,
+        termeni_utilizare = excluded.termeni_utilizare,
+        termeni_contact = excluded.termeni_contact
     `
   ).run(
     toString(hero.badge),
@@ -1309,7 +1401,36 @@ function writePages(db: Database.Database, data: unknown) {
     toString(ofertaEducationala.title),
     toString(ofertaEducationala.description),
     toString(ofertaEducationala.image),
-    toString(ofertaEducationala.alt)
+    toString(ofertaEducationala.alt),
+    toString(termeni.title, "Termeni și Condiții de Utilizare"),
+    toString(
+      termeni.description,
+      "Condițiile generale de utilizare a platformei web oficiale a Liceului Teoretic „Ion Cantacuzino” din Pitești."
+    ),
+    toString(
+      termeni.dispozitiiGenerale,
+      "Prezentul document stabilește termenii și condițiile de utilizare a site-ului oficial al unității de învățământ preuniversitar de stat Liceul Teoretic „Ion Cantacuzino” Pitești. Prin navigarea pe acest site, acceptați necondiționat termenii prezentați mai jos."
+    ),
+    toString(
+      termeni.scopulPlatformei,
+      "Site-ul este creat și administrat cu scop educațional, civic și de utilitate publică, pentru a facilita informarea elevilor, părinților și publicului privind oferta educațională, orarul cursurilor, calendarele examenelor și proiectele liceului."
+    ),
+    toString(
+      termeni.proprietateIntelectuala,
+      "Toate materialele publicate pe acest site (sigla, elementele de identitate vizuală ale liceului, articolele de presă școlară, revista liceului, fotografiile și documentele) sunt protejate de legislația privind dreptul de autor (Legea nr. 8/1996). Preluarea este permisă doar în scop educațional și non-comercial cu citarea sursei."
+    ),
+    toString(
+      termeni.acurateteInformatii,
+      "Conducerea și colectivul liceului depun toate eforturile pentru ca datele publicate să fie actuale și corecte. În cazul oricăror neconcordanțe, documentele aprobate oficial de Consiliul de Administrație și afișate la avizierul fizic al liceului prevalează din punct de vedere juridic."
+    ),
+    toString(
+      termeni.utilizareAcceptabila,
+      "Utilizatorii se obligă să nu utilizeze formularele de contact pentru mesaje nesolicitate (spam), conținut calomnios sau tentative de compromitere a securității platformei. Orice tentativă de acces neautorizat va fi sesizată autorităților competente."
+    ),
+    toString(
+      termeni.contactLitigii,
+      "Pentru orice întrebări sau sesizări privind termenii de utilizare, vă rugăm să vă adresați secretariatului liceului la telefon (+40 248) 282 250 sau prin email la liceulteoreticioncantacuzino@yahoo.com."
+    )
   );
 }
 
@@ -1439,6 +1560,8 @@ export function readEntityFromDb(db: Database.Database, entity: AdminEntity): un
     }
     case "messages":
       return readMessages(db);
+    case "faqs":
+      return readFaqs(db);
     default:
       return null;
   }
@@ -1476,9 +1599,62 @@ export function writeEntityToDb(db: Database.Database, entity: AdminEntity, data
     case "messages":
       writeMessages(db, data);
       return;
+    case "faqs":
+      writeFaqs(db, data);
+      return;
     default:
       return;
   }
+}
+
+export function readFaqs(db: Database.Database): FaqItem[] {
+  return prepare(
+    db,
+    "faqs:select-all",
+    `
+      SELECT id, question, answer, category, sort_order AS sortOrder
+      FROM faqs
+      ORDER BY sort_order ASC
+    `
+  ).all() as FaqItem[];
+}
+
+export function writeFaqs(db: Database.Database, data: unknown) {
+  const rows = toArray<unknown>(data);
+
+  const deleteStatement = prepare(db, "faqs:delete-all", "DELETE FROM faqs");
+  const insertStatement = prepare(
+    db,
+    "faqs:insert",
+    `
+      INSERT INTO faqs (
+        id,
+        question,
+        answer,
+        category,
+        sort_order
+      )
+      VALUES (?, ?, ?, ?, ?)
+    `
+  );
+
+  const transaction = db.transaction((items: unknown[]) => {
+    deleteStatement.run();
+
+    items.forEach((item, index) => {
+      const value = toObject(item);
+      const id = toString(value.id) || `faq-${index + 1}`;
+      insertStatement.run(
+        id,
+        toString(value.question),
+        toString(value.answer),
+        toString(value.category, "General"),
+        index
+      );
+    });
+  });
+
+  transaction(rows);
 }
 
 export function hasAnyContentRows(db: Database.Database) {
@@ -1501,7 +1677,8 @@ export function hasAnyContentRows(db: Database.Database) {
           (SELECT COUNT(*) FROM documents_meta) +
           (SELECT COUNT(*) FROM results_entries) +
           (SELECT COUNT(*) FROM pages) +
-          (SELECT COUNT(*) FROM contact_messages)
+          (SELECT COUNT(*) FROM contact_messages) +
+          (SELECT COUNT(*) FROM faqs)
         ) AS total
     `
   ).get() as { total: number } | undefined;
@@ -1526,5 +1703,6 @@ export function getEntityCounts(db: Database.Database) {
     results: getCount("results_entries"),
     pages: getCount("pages"),
     messages: getCount("contact_messages"),
+    faqs: getCount("faqs"),
   } satisfies Record<AdminEntity, number>;
 }

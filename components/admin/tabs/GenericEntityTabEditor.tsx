@@ -6,12 +6,17 @@ import { AdminPrimitiveEditor } from "@/components/admin/AdminPrimitiveEditor";
 import type { AdminEntityTabProps } from "@/components/admin/editor-types";
 import { entityLabels, isJsonObject } from "@/lib/admin-editor";
 
+export interface GenericEntityTabEditorProps extends AdminEntityTabProps {
+  hiddenSectionKeys?: string[];
+}
+
 export function GenericEntityTabEditor({
   entity,
   draftData,
   selectedItemIndex,
   selectedSectionKey,
   selectedSectionItemIndex,
+  hiddenSectionKeys,
   onAddRootItem,
   onRemoveRootItem,
   onSelectRootItem,
@@ -24,7 +29,7 @@ export function GenericEntityTabEditor({
   onArrayRemove,
   onFileBrowseUpload,
   isPathUploading,
-}: AdminEntityTabProps) {
+}: GenericEntityTabEditorProps) {
   if (draftData === null) {
     return (
       <div className="rounded-2xl border border-border bg-background/60 p-4 text-sm text-muted-foreground">
@@ -62,6 +67,7 @@ export function GenericEntityTabEditor({
         selectedSectionKey={selectedSectionKey}
         selectedSectionItemIndex={selectedSectionItemIndex}
         onSelectSection={onSelectSection}
+        hiddenSectionKeys={hiddenSectionKeys}
         onSelectSectionItem={onSelectSectionItem}
         onAddSelectedSectionItem={onAddSelectedSectionItem}
         onRemoveSelectedSectionItem={onRemoveSelectedSectionItem}

@@ -188,6 +188,14 @@ function ensureSchema(db: Database.Database) {
       is_read INTEGER NOT NULL DEFAULT 0
     );
 
+    CREATE TABLE IF NOT EXISTS faqs (
+      id TEXT PRIMARY KEY,
+      question TEXT NOT NULL,
+      answer TEXT NOT NULL,
+      category TEXT NOT NULL DEFAULT 'General',
+      sort_order INTEGER NOT NULL
+    );
+
     CREATE INDEX IF NOT EXISTS idx_news_sort_order ON news(sort_order);
     CREATE INDEX IF NOT EXISTS idx_projects_sort_order ON projects(sort_order);
     CREATE INDEX IF NOT EXISTS idx_classes_sort_order ON classes(sort_order);
@@ -200,7 +208,37 @@ function ensureSchema(db: Database.Database) {
     CREATE INDEX IF NOT EXISTS idx_results_entries_group_order ON results_entries(result_group, sort_order);
     CREATE INDEX IF NOT EXISTS idx_contact_messages_sent_at ON contact_messages(sent_at DESC);
     CREATE INDEX IF NOT EXISTS idx_contact_messages_is_read_sent_at ON contact_messages(is_read, sent_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_faqs_sort_order ON faqs(sort_order);
   `);
+
+  const settingsColumns = db.prepare("PRAGMA table_info(settings)").all() as Array<{ name: string }>;
+  const columnNames = new Set(settingsColumns.map((c) => c.name));
+
+  if (!columnNames.has("contact_schedule_secretariat")) {
+    db.exec("ALTER TABLE settings ADD COLUMN contact_schedule_secretariat TEXT;");
+  }
+  if (!columnNames.has("contact_schedule_audiente")) {
+    db.exec("ALTER TABLE settings ADD COLUMN contact_schedule_audiente TEXT;");
+  }
+  if (!columnNames.has("contact_schedule_public")) {
+    db.exec("ALTER TABLE settings ADD COLUMN contact_schedule_public TEXT;");
+  }
+
+  const pagesColumns = db.prepare("PRAGMA table_info(pages)").all() as Array<{ name: string }>;
+  const pagesColNames = new Set(pagesColumns.map((c) => c.name));
+
+  if (!pagesColNames.has("termeni_dispozitii")) {
+    db.exec(`
+      ALTER TABLE pages ADD COLUMN termeni_title TEXT;
+      ALTER TABLE pages ADD COLUMN termeni_description TEXT;
+      ALTER TABLE pages ADD COLUMN termeni_dispozitii TEXT;
+      ALTER TABLE pages ADD COLUMN termeni_scopul TEXT;
+      ALTER TABLE pages ADD COLUMN termeni_proprietate TEXT;
+      ALTER TABLE pages ADD COLUMN termeni_acuratete TEXT;
+      ALTER TABLE pages ADD COLUMN termeni_utilizare TEXT;
+      ALTER TABLE pages ADD COLUMN termeni_contact TEXT;
+    `);
+  }
 }
 
 function createDatabaseConnection() {

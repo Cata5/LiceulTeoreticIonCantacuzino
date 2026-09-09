@@ -3,6 +3,7 @@ import { Lora, Sora } from "next/font/google";
 
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import StickyMobileBar from "@/components/StickyMobileBar";
 import { getSettingsData } from "@/lib/content";
 import "./globals.css";
 
@@ -38,6 +39,9 @@ export async function generateMetadata(): Promise<Metadata> {
       shortcut: logoIconPath,
       apple: logoIconPath,
     },
+    alternates: {
+      canonical: "./",
+    },
     openGraph: {
       type: "website",
       locale: "ro_RO",
@@ -64,11 +68,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 function buildOrganizationSchema(settings: ReturnType<typeof getSettingsData>) {
+  const siteUrl = settings.site.url;
   return {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
     name: settings.site.name,
-    url: settings.site.url,
+    url: siteUrl,
+    logo: `${siteUrl}/logo/logo_big.png`,
+    image: `${siteUrl}${settings.site.ogImage}`,
     email: settings.site.contact.email,
     telephone: settings.site.contact.phone,
     address: {
@@ -79,7 +86,25 @@ function buildOrganizationSchema(settings: ReturnType<typeof getSettingsData>) {
       addressRegion: "Argeș",
       addressCountry: "RO",
     },
-    sameAs: [settings.site.social.facebook],
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "https://schema.org/Monday",
+          "https://schema.org/Tuesday",
+          "https://schema.org/Wednesday",
+          "https://schema.org/Thursday",
+          "https://schema.org/Friday",
+        ],
+        opens: "08:00",
+        closes: "16:00",
+      },
+    ],
+    sameAs: [
+      settings.site.social.facebook,
+      settings.site.social.moodle,
+      settings.site.social.cisco,
+    ].filter(Boolean),
   };
 }
 
@@ -92,7 +117,7 @@ export default function RootLayout({
 
   return (
     <html lang="ro" className={`${sora.variable} ${lora.variable}`}>
-      <body className="min-h-dvh bg-background text-foreground antialiased">
+      <body className="min-h-dvh bg-background text-foreground antialiased pb-16 md:pb-0">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -104,6 +129,7 @@ export default function RootLayout({
           <main>{children}</main>
           <Footer />
         </div>
+        <StickyMobileBar data={settings} />
       </body>
     </html>
   );

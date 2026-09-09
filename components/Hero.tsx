@@ -17,7 +17,7 @@ interface HeroProps {
 }
 
 export default function Hero({
-  badge = "Învățământ liceal și postliceal",
+  badge = "✦ Învățământ liceal și postliceal · Pitești, Argeș",
   title = "Liceul Teoretic Ion Cantacuzino",
   tagline = "„Fii precum o stea, având propria ta lege și propria ta traiectorie” – Ion Cantacuzino",
   description =
@@ -34,10 +34,7 @@ export default function Hero({
       <div className="relative mx-auto flex min-h-[480px] w-full max-w-7xl items-center px-4 py-20 sm:min-h-[540px] sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-green-300 sm:text-sm">
-            <span aria-hidden="true" className="text-green-400">
-              ✦
-            </span>
-            {badge} · Pitești, Argeș
+            {badge}
           </p>
           <h1 className="mt-5 font-serif text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl">
             {title}

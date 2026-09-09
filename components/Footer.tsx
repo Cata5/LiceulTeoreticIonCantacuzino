@@ -167,10 +167,27 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-2 px-4 py-5 text-xs text-white/50 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <p>
-            © {new Date().getFullYear()} {siteConfig.name}, Pitești. Toate drepturile rezervate.
-          </p>
+        <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-4 px-4 py-5 text-xs text-white/50 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <p>
+              © {new Date().getFullYear()} {siteConfig.name}, Pitești. Toate drepturile rezervate.
+            </p>
+            <div className="flex items-center gap-3 text-white/60">
+              <Link
+                href="/politica-de-confidentialitate"
+                className="transition-colors hover:text-white underline-offset-4 hover:underline"
+              >
+                Politică de confidențialitate (GDPR)
+              </Link>
+              <span>·</span>
+              <Link
+                href="/termeni-si-conditii"
+                className="transition-colors hover:text-white underline-offset-4 hover:underline"
+              >
+                Termeni și condiții
+              </Link>
+            </div>
+          </div>
           <p>Unitate de învățământ preuniversitar de stat · județul Argeș</p>
         </div>
       </div>
