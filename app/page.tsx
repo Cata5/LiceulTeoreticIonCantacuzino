@@ -23,7 +23,6 @@ import { Card } from "@/components/ui/card";
 import { formatRoDate } from "@/lib/date";
 import { getAllFaqs, getLatestNews, getPagesData, getSettingsData } from "@/lib/content";
 
-export const dynamic = "force-dynamic";
 
 const offers = [
   {

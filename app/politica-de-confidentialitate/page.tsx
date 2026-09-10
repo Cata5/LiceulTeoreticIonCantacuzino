@@ -5,7 +5,6 @@ import Layout from "@/components/Layout";
 import { Card } from "@/components/ui/card";
 import { getSettingsData } from "@/lib/content";
 
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Politică de Confidențialitate (GDPR) | Liceul Teoretic Ion Cantacuzino",

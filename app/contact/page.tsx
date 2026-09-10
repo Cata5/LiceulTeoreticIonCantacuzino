@@ -7,7 +7,6 @@ import ContactMessageForm from "@/components/shared/ContactMessageForm";
 import { Card } from "@/components/ui/card";
 import { getAllFaqs, getPagesData, getSettingsData } from "@/lib/content";
 
-export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const pagesData = getPagesData();

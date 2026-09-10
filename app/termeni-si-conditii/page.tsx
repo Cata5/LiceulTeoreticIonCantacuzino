@@ -5,7 +5,6 @@ import Layout from "@/components/Layout";
 import { Card } from "@/components/ui/card";
 import { getPagesData, getSettingsData } from "@/lib/content";
 
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Termeni și Condiții de Utilizare | Liceul Teoretic Ion Cantacuzino",
