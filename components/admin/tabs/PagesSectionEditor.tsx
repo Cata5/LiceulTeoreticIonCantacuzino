@@ -6,6 +6,7 @@ import {
   FileText,
   Home,
   Info,
+  Layers,
   Mail,
   Scale,
   Sparkles,
@@ -16,6 +17,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { CustomPagesEditor } from "./CustomPagesEditor";
+import type { CustomPageItem } from "@/lib/types";
 import {
   isJsonObject,
   type JsonValue,
@@ -31,7 +34,12 @@ interface PagesSectionEditorProps {
   isPathUploading?: (path: PathSegment[]) => boolean;
 }
 
-type PageKey = "home" | "ofertaEducationala" | "contact" | "termeniSiConditii";
+type PageKey =
+  | "home"
+  | "ofertaEducationala"
+  | "contact"
+  | "termeniSiConditii"
+  | "customPages";
 
 export function PagesSectionEditor({
   data,
@@ -42,6 +50,12 @@ export function PagesSectionEditor({
   const [activePage, setActivePage] = useState<PageKey>("home");
 
   const rootObj = useMemo(() => (isJsonObject(data) ? data : {}), [data]);
+  const customPages = useMemo(() => {
+    if (Array.isArray(rootObj.customPages)) {
+      return rootObj.customPages as unknown as CustomPageItem[];
+    }
+    return [];
+  }, [rootObj]);
   const homeObj = useMemo(
     () => (isJsonObject(rootObj.home) ? rootObj.home : {}),
     [rootObj]
@@ -195,6 +209,17 @@ export function PagesSectionEditor({
           >
             <Scale className="mr-2 size-4" />
             Termeni și Condiții
+          </Button>
+
+          <Button
+            type="button"
+            variant={activePage === "customPages" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setActivePage("customPages")}
+            className="rounded-xl font-semibold shadow-xs"
+          >
+            <Layers className="mr-2 size-4" />
+            Pagini Personalizate ({customPages.length})
           </Button>
         </div>
       </div>
@@ -542,6 +567,18 @@ export function PagesSectionEditor({
             </label>
           </Card>
         </div>
+      )}
+
+      {/* 5. CUSTOM MODULAR PAGES */}
+      {activePage === "customPages" && (
+        <CustomPagesEditor
+          customPages={customPages}
+          onChange={(updated) =>
+            onValueChange(["customPages"], updated as unknown as JsonValue)
+          }
+          onFileBrowseUpload={onFileBrowseUpload}
+          isPathUploading={isPathUploading}
+        />
       )}
     </div>
   );

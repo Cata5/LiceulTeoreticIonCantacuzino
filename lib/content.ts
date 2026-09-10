@@ -7,9 +7,11 @@ import type {
   PagesData,
   ProjectItem,
   ResultsData,
+  CustomResultSection,
   TeacherItem,
   TimetableRow,
   SettingsData,
+  CustomPageItem,
 } from "@/lib/types";
 import { resolveRuntimeAssetPath } from "@/lib/asset-path";
 import { readEntitySync } from "@/lib/server/content-store";
@@ -154,9 +156,45 @@ const documentsFallback: DocumentsData = {
 };
 
 const resultsFallback: ResultsData = {
-  bacResults: [],
-  admitereResults: [],
+  bacResults: [
+    { id: "CANT-BAC-01", romana: "9.70", mate: "9.90", proba3: "10.00", medie: "9.86", specializare: "Matematică-Informatică", details: "Reușit", year: 2025 },
+    { id: "CANT-BAC-02", romana: "9.55", mate: "10.00", proba3: "9.85", medie: "9.80", specializare: "Științe ale Naturii", details: "Reușit", year: 2025 },
+    { id: "CANT-BAC-03", romana: "9.80", mate: "9.60", proba3: "9.70", medie: "9.70", specializare: "Filologie", details: "Reușit", year: 2025 },
+    { id: "CANT-BAC-04", romana: "9.40", mate: "9.75", proba3: "9.90", medie: "9.68", specializare: "Științe Sociale", details: "Reușit", year: 2025 },
+    { id: "CANT-BAC-05", romana: "9.60", mate: "9.50", proba3: "9.80", medie: "9.63", specializare: "Matematică-Informatică", details: "Reușit", year: 2025 },
+    { id: "CANT-BAC-06", romana: "9.25", mate: "9.80", proba3: "9.70", medie: "9.58", specializare: "Științe ale Naturii", details: "Reușit", year: 2025 },
+  ],
+  admitereResults: [
+    { id: "CANT-ADM-01", romana: "9.80", mate: "10.00", medie: "9.90", specializare: "Matematică-Informatică", details: "Admis", year: 2025 },
+    { id: "CANT-ADM-02", romana: "9.65", mate: "9.90", medie: "9.77", specializare: "Științe ale Naturii", details: "Admis", year: 2025 },
+    { id: "CANT-ADM-03", romana: "9.80", mate: "9.65", medie: "9.72", specializare: "Filologie", details: "Admis", year: 2025 },
+    { id: "CANT-ADM-04", romana: "9.50", mate: "9.80", medie: "9.65", specializare: "Științe Sociale", details: "Admis", year: 2025 },
+    { id: "CANT-ADM-05", romana: "9.60", mate: "9.60", medie: "9.60", specializare: "Matematică-Informatică", details: "Admis", year: 2025 },
+    { id: "CANT-ADM-06", romana: "9.40", mate: "9.70", medie: "9.55", specializare: "Științe ale Naturii", details: "Admis", year: 2025 },
+  ],
   contestResults: [],
+  specializari: [
+    "Matematică-Informatică",
+    "Științe ale Naturii",
+    "Filologie",
+    "Științe Sociale",
+  ],
+  customSections: [
+    {
+      id: "simulare-bac",
+      slug: "simulare-bac",
+      title: "Simulare Examen Bacalaureat",
+      description: "Rezultatele înregistrate la simularea județeană a probelor scrise ale Examenului de Bacalaureat.",
+      year: 2025,
+      type: "bac",
+      entries: [
+        { id: "SIM-BAC-01", romana: "9.40", mate: "9.80", proba3: "9.70", medie: "9.63", specializare: "Matematică-Informatică", details: "Reușit", year: 2025 },
+        { id: "SIM-BAC-02", romana: "9.20", mate: "9.60", proba3: "9.50", medie: "9.43", specializare: "Științe ale Naturii", details: "Reușit", year: 2025 },
+        { id: "SIM-BAC-03", romana: "9.60", mate: "9.10", proba3: "9.30", medie: "9.33", specializare: "Filologie", details: "Reușit", year: 2025 },
+        { id: "SIM-BAC-04", romana: "9.10", mate: "9.30", proba3: "9.20", medie: "9.20", specializare: "Științe Sociale", details: "Reușit", year: 2025 },
+      ],
+    },
+  ],
 };
 
 const pagesFallback: PagesData = {
@@ -207,6 +245,7 @@ const pagesFallback: PagesData = {
     contactLitigii:
       "Pentru orice întrebări sau sesizări privind termenii de utilizare, vă rugăm să vă adresați secretariatului liceului la telefon (+40 248) 282 250 sau prin email la liceulteoreticioncantacuzino@yahoo.com.",
   },
+  customPages: [],
 };
 
 export function getLatestNews(limit = 3) {
@@ -631,6 +670,29 @@ export function getContestResults() {
   return getResultsData().contestResults;
 }
 
+export function getResultsSpecializari(): string[] {
+  const data = getResultsData();
+  if (Array.isArray(data.specializari) && data.specializari.length > 0) {
+    return data.specializari;
+  }
+  return [
+    "Matematică-Informatică",
+    "Științe ale Naturii",
+    "Filologie",
+    "Științe Sociale",
+  ];
+}
+
+export function getCustomResultSections(): CustomResultSection[] {
+  const data = getResultsData();
+  return Array.isArray(data.customSections) ? data.customSections : [];
+}
+
+export function getCustomResultSectionBySlug(slug: string): CustomResultSection | undefined {
+  const sections = getCustomResultSections();
+  return sections.find((s) => s.slug.toLowerCase() === slug.toLowerCase());
+}
+
 export function getPagesData() {
   const data = safeReadEntity<PagesData>("pages", pagesFallback);
 
@@ -652,6 +714,20 @@ export function getPagesData() {
       image: resolveRuntimeAssetPath(data.ofertaEducationala.image),
     },
   };
+}
+
+export function getAllCustomPages(): CustomPageItem[] {
+  const pagesData = getPagesData();
+  const pages = pagesData.customPages || [];
+  return pages.map((page) => ({
+    ...page,
+    heroImage: page.heroImage ? resolveRuntimeAssetPath(page.heroImage) : undefined,
+  }));
+}
+
+export function getCustomPageBySlug(slug: string): CustomPageItem | undefined {
+  const all = getAllCustomPages();
+  return all.find((p) => p.slug.toLowerCase() === slug.toLowerCase());
 }
 
 const faqsFallback: FaqItem[] = [

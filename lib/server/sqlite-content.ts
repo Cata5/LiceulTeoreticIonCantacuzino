@@ -11,9 +11,13 @@ import type {
   ProjectItem,
   ResultEntry,
   ResultsData,
+  CustomResultSection,
   SettingsData,
   TeacherItem,
   TimetableRow,
+  CustomPageItem,
+  PageBlock,
+  HeroType,
 } from "@/lib/types";
 
 export const ADMIN_ENTITIES = [
@@ -45,6 +49,13 @@ const EMPTY_RESULTS_DATA: ResultsData = {
   bacResults: [],
   admitereResults: [],
   contestResults: [],
+  specializari: [
+    "Matematică-Informatică",
+    "Științe ale Naturii",
+    "Filologie",
+    "Științe Sociale",
+  ],
+  customSections: [],
 };
 
 const EMPTY_PAGES_DATA: PagesData = {
@@ -75,6 +86,7 @@ const EMPTY_PAGES_DATA: PagesData = {
     image: "",
     alt: "",
   },
+  customPages: [],
 };
 
 const statementCache = new Map<string, Database.Statement>();
@@ -1233,6 +1245,11 @@ type ResultEntryRow = {
   promoted: string;
   county_average: string;
   details: string;
+  romana: string | null;
+  mate: string | null;
+  proba3: string | null;
+  medie: string | null;
+  specializare: string | null;
 };
 
 function readResults(db: Database.Database): ResultsData {
@@ -1240,16 +1257,79 @@ function readResults(db: Database.Database): ResultsData {
     db,
     "results:select-all",
     `
-      SELECT result_group, id, year, promoted, county_average, details
+      SELECT
+        result_group,
+        id,
+        year,
+        promoted,
+        county_average,
+        details,
+        romana,
+        mate,
+        proba3,
+        medie,
+        specializare
       FROM results_entries
       ORDER BY result_group ASC, sort_order ASC
     `
   ).all() as ResultEntryRow[];
 
+  const specRows = prepare(
+    db,
+    "results-specializari:select",
+    "SELECT name FROM results_specializari ORDER BY sort_order ASC"
+  ).all() as { name: string }[];
+
+  const specializari =
+    specRows.length > 0
+      ? specRows.map((r) => r.name)
+      : [
+          "Matematică-Informatică",
+          "Științe ale Naturii",
+          "Filologie",
+          "Științe Sociale",
+        ];
+
+  type CustomSectionRow = {
+    id: string;
+    slug: string;
+    title: string;
+    description: string | null;
+    year: number;
+    type: "bac" | "admitere" | "custom";
+    sort_order: number;
+  };
+
+  let customSecRows: CustomSectionRow[] = [];
+  try {
+    customSecRows = prepare(
+      db,
+      "results-custom-sections:select",
+      "SELECT id, slug, title, description, year, type, sort_order FROM results_custom_sections ORDER BY sort_order ASC"
+    ).all() as CustomSectionRow[];
+  } catch {
+    customSecRows = [];
+  }
+
+  const customSectionsMap = new Map<string, CustomResultSection>();
+  customSecRows.forEach((sec) => {
+    customSectionsMap.set(`custom_${sec.id}`, {
+      id: sec.id,
+      slug: sec.slug,
+      title: sec.title,
+      description: sec.description || undefined,
+      year: sec.year,
+      type: sec.type,
+      entries: [],
+    });
+  });
+
   const grouped: ResultsData = {
     bacResults: [],
     admitereResults: [],
     contestResults: [],
+    specializari,
+    customSections: [],
   };
 
   rows.forEach((row) => {
@@ -1258,6 +1338,11 @@ function readResults(db: Database.Database): ResultsData {
       promoted: row.promoted,
       countyAverage: row.county_average,
       details: row.details,
+      romana: row.romana || undefined,
+      mate: row.mate || undefined,
+      proba3: row.proba3 || undefined,
+      medie: row.medie || undefined,
+      specializare: row.specializare || undefined,
     };
 
     if (row.id) {
@@ -1274,8 +1359,15 @@ function readResults(db: Database.Database): ResultsData {
       return;
     }
 
+    if (customSectionsMap.has(row.result_group)) {
+      customSectionsMap.get(row.result_group)!.entries.push(baseEntry);
+      return;
+    }
+
     grouped.contestResults.push(baseEntry);
   });
+
+  grouped.customSections = Array.from(customSectionsMap.values());
 
   return grouped;
 }
@@ -1286,6 +1378,8 @@ function writeResults(db: Database.Database, data: unknown) {
   const bacResults = toArray<unknown>(source.bacResults);
   const admitereResults = toArray<unknown>(source.admitereResults);
   const contestResults = toArray<unknown>(source.contestResults);
+  const rawSpecializari = toArray<unknown>(source.specializari);
+  const rawCustomSections = toArray<unknown>(source.customSections);
 
   const deleteStatement = prepare(db, "results:delete-all", "DELETE FROM results_entries");
   const insertStatement = prepare(
@@ -1299,18 +1393,68 @@ function writeResults(db: Database.Database, data: unknown) {
         year,
         promoted,
         county_average,
-        details
+        details,
+        romana,
+        mate,
+        proba3,
+        medie,
+        specializare
       )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `
+  );
+
+  const deleteSpecializari = prepare(
+    db,
+    "results-specializari:delete-all",
+    "DELETE FROM results_specializari"
+  );
+  const insertSpecializare = prepare(
+    db,
+    "results-specializari:insert",
+    `
+      INSERT INTO results_specializari (id, name, sort_order)
+      VALUES (?, ?, ?)
+    `
+  );
+
+  const deleteCustomSections = prepare(
+    db,
+    "results-custom-sections:delete-all",
+    "DELETE FROM results_custom_sections"
+  );
+  const insertCustomSection = prepare(
+    db,
+    "results-custom-sections:insert",
+    `
+      INSERT INTO results_custom_sections (id, slug, title, description, year, type, sort_order)
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `
   );
 
   const transaction = db.transaction(() => {
     deleteStatement.run();
+    deleteSpecializari.run();
+    deleteCustomSections.run();
+
+    const specializariToInsert =
+      rawSpecializari.length > 0
+        ? rawSpecializari.map((item) => String(item).trim()).filter(Boolean)
+        : [
+            "Matematică-Informatică",
+            "Științe ale Naturii",
+            "Filologie",
+            "Științe Sociale",
+          ];
+
+    specializariToInsert.forEach((name, index) => {
+      insertSpecializare.run(`spec-${index + 1}`, name, index);
+    });
 
     const insertGroup = (
-      resultGroup: "bac" | "admitere" | "contest",
-      items: unknown[]
+      resultGroup: string,
+      items: unknown[],
+      defaultYear = 2025
     ) => {
       items.forEach((item, index) => {
         const value = toObject(item);
@@ -1319,10 +1463,15 @@ function writeResults(db: Database.Database, data: unknown) {
           resultGroup,
           index,
           toOptionalString(value.id) ?? null,
-          toInteger(value.year),
-          toString(value.promoted),
+          toInteger(value.year, defaultYear),
+          toString(value.promoted, toString(value.medie, "100%")),
           toString(value.countyAverage),
-          toString(value.details)
+          toString(value.details, "Reușit"),
+          toOptionalString(value.romana) ?? null,
+          toOptionalString(value.mate) ?? null,
+          toOptionalString(value.proba3) ?? null,
+          toOptionalString(value.medie) ?? null,
+          toOptionalString(value.specializare) ?? null
         );
       });
     };
@@ -1330,6 +1479,21 @@ function writeResults(db: Database.Database, data: unknown) {
     insertGroup("bac", bacResults);
     insertGroup("admitere", admitereResults);
     insertGroup("contest", contestResults);
+
+    rawCustomSections.forEach((secItem, sIdx) => {
+      const secObj = toObject(secItem);
+      const sId = toString(secObj.id, `section-${sIdx + 1}`);
+      const sSlug = toString(secObj.slug, sId);
+      const sTitle = toString(secObj.title, `Secțiune ${sIdx + 1}`);
+      const sDesc = toOptionalString(secObj.description) ?? null;
+      const sYear = toInteger(secObj.year, 2025);
+      const sType = toString(secObj.type, "bac") as "bac" | "admitere" | "custom";
+
+      insertCustomSection.run(sId, sSlug, sTitle, sDesc, sYear, sType, sIdx);
+
+      const sEntries = toArray<unknown>(secObj.entries);
+      insertGroup(`custom_${sId}`, sEntries, sYear);
+    });
   });
 
   transaction();
@@ -1363,7 +1527,118 @@ type PagesRow = {
   termeni_contact?: string | null;
 };
 
+type CustomPageRow = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  hero_type: string;
+  hero_image: string | null;
+  badge: string | null;
+  blocks_json: string;
+  is_published: number;
+  sort_order: number;
+};
+
+export function readCustomPages(db: Database.Database): CustomPageItem[] {
+  const rows = prepare(
+    db,
+    "custom_pages:select-all",
+    `
+      SELECT
+        id,
+        slug,
+        title,
+        description,
+        hero_type,
+        hero_image,
+        badge,
+        blocks_json,
+        is_published,
+        sort_order
+      FROM custom_pages
+      ORDER BY sort_order ASC, id ASC
+    `
+  ).all() as CustomPageRow[];
+
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    description: row.description,
+    heroType: (row.hero_type as HeroType) || "standard",
+    heroImage: row.hero_image || undefined,
+    badge: row.badge || undefined,
+    blocks: parseJson<PageBlock[]>(row.blocks_json, []),
+    isPublished: row.is_published === 1,
+    sortOrder: row.sort_order,
+  }));
+}
+
+export function writeCustomPages(db: Database.Database, data: unknown) {
+  const rows = toArray<unknown>(data);
+
+  const deleteStatement = prepare(db, "custom_pages:delete-all", "DELETE FROM custom_pages");
+  const insertStatement = prepare(
+    db,
+    "custom_pages:insert",
+    `
+      INSERT INTO custom_pages (
+        id,
+        slug,
+        title,
+        description,
+        hero_type,
+        hero_image,
+        badge,
+        blocks_json,
+        is_published,
+        sort_order
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `
+  );
+
+  const transaction = db.transaction((items: unknown[]) => {
+    deleteStatement.run();
+
+    items.forEach((item, index) => {
+      const value = toObject(item);
+      const id = toString(value.id) || `page-${index + 1}`;
+      const slug = toString(value.slug)
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9-_]/g, "-")
+        .replace(/-+/g, "-");
+      const title = toString(value.title, "Pagină");
+      const description = toString(value.description);
+      const heroType = toString(value.heroType, "standard");
+      const heroImage = toOptionalString(value.heroImage);
+      const badge = toOptionalString(value.badge);
+      const blocks = Array.isArray(value.blocks) ? value.blocks : [];
+      const isPublished = value.isPublished === false ? 0 : 1;
+      const sortOrder = toInteger(value.sortOrder, index);
+
+      insertStatement.run(
+        id,
+        slug,
+        title,
+        description,
+        heroType,
+        heroImage || null,
+        badge || null,
+        JSON.stringify(blocks),
+        isPublished,
+        sortOrder
+      );
+    });
+  });
+
+  transaction(rows);
+}
+
 function readPages(db: Database.Database): PagesData {
+  const customPages = readCustomPages(db);
   const row = prepare(
     db,
     "pages:select",
@@ -1400,7 +1675,10 @@ function readPages(db: Database.Database): PagesData {
   ).get() as PagesRow | undefined;
 
   if (!row) {
-    return EMPTY_PAGES_DATA;
+    return {
+      ...EMPTY_PAGES_DATA,
+      customPages,
+    };
   }
 
   return {
@@ -1455,6 +1733,7 @@ function readPages(db: Database.Database): PagesData {
         row.termeni_contact ||
         "Pentru orice întrebări sau sesizări privind termenii de utilizare, vă rugăm să vă adresați secretariatului liceului la telefon (+40 248) 282 250 sau prin email la liceulteoreticioncantacuzino@yahoo.com.",
     },
+    customPages,
   };
 }
 
@@ -1611,6 +1890,10 @@ function writePages(db: Database.Database, data: unknown) {
       "Pentru orice întrebări sau sesizări privind termenii de utilizare, vă rugăm să vă adresați secretariatului liceului la telefon (+40 248) 282 250 sau prin email la liceulteoreticioncantacuzino@yahoo.com."
     )
   );
+
+  if (source.customPages !== undefined) {
+    writeCustomPages(db, source.customPages);
+  }
 }
 
 type ContactMessageRow = {
@@ -1856,6 +2139,7 @@ export function hasAnyContentRows(db: Database.Database) {
           (SELECT COUNT(*) FROM documents_meta) +
           (SELECT COUNT(*) FROM results_entries) +
           (SELECT COUNT(*) FROM pages) +
+          (SELECT COUNT(*) FROM custom_pages) +
           (SELECT COUNT(*) FROM contact_messages) +
           (SELECT COUNT(*) FROM faqs)
         ) AS total
@@ -1880,7 +2164,7 @@ export function getEntityCounts(db: Database.Database) {
     gallery: getCount("gallery"),
     documents: getCount("documents") + getCount("magazine_issues") + getCount("schedule_blocks") + getCount("timetable_rows") + getCount("documents_meta"),
     results: getCount("results_entries"),
-    pages: getCount("pages"),
+    pages: getCount("pages") + getCount("custom_pages"),
     messages: getCount("contact_messages"),
     faqs: getCount("faqs"),
   } satisfies Record<AdminEntity, number>;

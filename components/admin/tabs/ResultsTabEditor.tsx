@@ -1,8 +1,13 @@
 "use client";
 
 import type { AdminEntityTabProps } from "@/components/admin/editor-types";
-import { GenericEntityTabEditor } from "@/components/admin/tabs/GenericEntityTabEditor";
+import { ResultsSectionEditor } from "@/components/admin/tabs/ResultsSectionEditor";
 
 export function ResultsTabEditor(props: AdminEntityTabProps) {
-  return <GenericEntityTabEditor {...props} />;
+  return (
+    <ResultsSectionEditor
+      data={props.draftData ?? undefined}
+      onValueChange={props.onValueChange}
+    />
+  );
 }

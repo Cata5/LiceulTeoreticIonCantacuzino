@@ -31,7 +31,7 @@ const slugString = requiredString(160).refine(
 );
 
 function isSafeUrl(value: string) {
-  if (value === "#") {
+  if (value === "" || value === "#") {
     return true;
   }
 
@@ -73,8 +73,8 @@ const newsItemSchema = z
       "Examene",
     ]),
     image: safeUrl,
-    sourceUrl: safeUrl,
-    externalUrl: safeUrl.optional(),
+    sourceUrl: safeUrl.or(z.literal("")).optional().default(""),
+    externalUrl: safeUrl.or(z.literal("")).optional(),
   })
   .strict();
 
@@ -176,10 +176,27 @@ const timetableRowSchema = z
 const resultEntrySchema = z
   .object({
     id: boundedString(120).optional(),
-    year: z.number().int().min(1900).max(2100),
-    promoted: requiredString(120),
-    countyAverage: requiredString(120),
-    details: requiredString(1200),
+    year: z.number().int().min(1900).max(2100).optional().default(2025),
+    promoted: requiredString(120).optional().default("100%"),
+    countyAverage: requiredString(120).optional().default(""),
+    details: requiredString(1200).optional().default("Reușit"),
+    romana: z.union([z.string(), z.number()]).optional(),
+    mate: z.union([z.string(), z.number()]).optional(),
+    proba3: z.union([z.string(), z.number()]).optional(),
+    medie: z.union([z.string(), z.number()]).optional(),
+    specializare: boundedString(200).optional(),
+  })
+  .strict();
+
+const customResultSectionSchema = z
+  .object({
+    id: requiredString(120),
+    slug: requiredString(120),
+    title: requiredString(200),
+    description: boundedString(1200).optional(),
+    year: z.number().int().min(1900).max(2100).optional().default(2025),
+    type: z.enum(["bac", "admitere", "custom"]).optional().default("bac"),
+    entries: z.array(resultEntrySchema).max(1000).default([]),
   })
   .strict();
 
@@ -375,6 +392,8 @@ const entitySchemaMap: Record<AdminEntity, z.ZodTypeAny> = {
       bacResults: z.array(resultEntrySchema).max(600),
       admitereResults: z.array(resultEntrySchema).max(600),
       contestResults: z.array(resultEntrySchema).max(600),
+      specializari: z.array(requiredString(120)).max(100).optional().default([]),
+      customSections: z.array(customResultSectionSchema).max(50).optional().default([]),
     })
     .strict(),
   pages: pagesDataSchema,

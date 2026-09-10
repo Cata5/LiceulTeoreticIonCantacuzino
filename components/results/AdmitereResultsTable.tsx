@@ -1,0 +1,349 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  Search,
+  X,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+} from "lucide-react";
+
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import type { ResultEntry } from "@/lib/types";
+
+interface AdmitereResultsTableProps {
+  initialData: ResultEntry[];
+  specializari?: string[];
+}
+
+type SortField = "id" | "romana" | "mate" | "medie";
+type SortDirection = "asc" | "desc";
+
+export default function AdmitereResultsTable({
+  initialData = [],
+  specializari: passedSpecializari,
+}: AdmitereResultsTableProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedSpecializare, setSelectedSpecializare] = useState<string>("Toate");
+  const [sortField, setSortField] = useState<SortField>("medie");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+
+  // Extract specializations: prioritize configured specializari from admin
+  const specializariList = useMemo(() => {
+    if (passedSpecializari && passedSpecializari.length > 0) {
+      return ["Toate", ...passedSpecializari];
+    }
+    const defaultList = [
+      "Matematică-Informatică",
+      "Științe ale Naturii",
+      "Filologie",
+      "Științe Sociale",
+    ];
+    return ["Toate", ...defaultList];
+  }, [passedSpecializari]);
+
+  // Filter & Sort
+  const filteredData = useMemo(() => {
+    let result = [...initialData];
+
+    if (selectedSpecializare !== "Toate") {
+      result = result.filter(
+        (item) =>
+          item.specializare?.toLowerCase().trim() ===
+          selectedSpecializare.toLowerCase().trim()
+      );
+    }
+
+    if (searchQuery.trim() !== "") {
+      const q = searchQuery.toLowerCase().trim();
+      result = result.filter(
+        (item) =>
+          (item.id && item.id.toLowerCase().includes(q)) ||
+          (item.specializare && item.specializare.toLowerCase().includes(q)) ||
+          (item.details && item.details.toLowerCase().includes(q))
+      );
+    }
+
+    result.sort((a, b) => {
+      let aVal = a[sortField];
+      let bVal = b[sortField];
+
+      const aNum = Number(aVal);
+      const bNum = Number(bVal);
+
+      if (!isNaN(aNum) && !isNaN(bNum)) {
+        return sortDirection === "asc" ? aNum - bNum : bNum - aNum;
+      }
+
+      const aStr = String(aVal || "");
+      const bStr = String(bVal || "");
+      return sortDirection === "asc" ? aStr.localeCompare(bStr) : bStr.localeCompare(aStr);
+    });
+
+    return result;
+  }, [initialData, selectedSpecializare, searchQuery, sortField, sortDirection]);
+
+  // Statistics
+  const stats = useMemo(() => {
+    if (!initialData.length) {
+      return { total: 0, highest: "—", lowest: "—", average: "—" };
+    }
+
+    const medii = initialData
+      .map((item) => parseFloat(String(item.medie || item.promoted || "0")))
+      .filter((n) => !isNaN(n) && n > 0);
+
+    if (!medii.length) {
+      return { total: initialData.length, highest: "—", lowest: "—", average: "—" };
+    }
+
+    const max = Math.max(...medii).toFixed(2);
+    const min = Math.min(...medii).toFixed(2);
+    const avg = (medii.reduce((sum, n) => sum + n, 0) / medii.length).toFixed(2);
+
+    return {
+      total: initialData.length,
+      highest: max,
+      lowest: min,
+      average: avg,
+    };
+  }, [initialData]);
+
+  const handleSort = (field: SortField) => {
+    if (sortField === field) {
+      setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortField(field);
+      setSortDirection("desc");
+    }
+  };
+
+  const renderSortIcon = (field: SortField) => {
+    if (sortField !== field) {
+      return <ArrowUpDown className="size-3 text-muted-foreground/60" />;
+    }
+    return sortDirection === "asc" ? (
+      <ArrowUp className="size-3 text-primary font-bold" />
+    ) : (
+      <ArrowDown className="size-3 text-primary font-bold" />
+    );
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* 1. KPI STATS CARDS */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="p-5 rounded-xl border border-border bg-card shadow-xs">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Cea mai mare medie
+          </p>
+          <p className="mt-2 text-3xl font-bold tracking-tight text-foreground tabular-nums">
+            {stats.highest}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">Prima medie la repartizare</p>
+        </Card>
+
+        <Card className="p-5 rounded-xl border border-border bg-card shadow-xs">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Ultima medie de intrare
+          </p>
+          <p className="mt-2 text-3xl font-bold tracking-tight text-foreground tabular-nums">
+            {stats.lowest}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">Ultimul elev repartizat</p>
+        </Card>
+
+        <Card className="p-5 rounded-xl border border-border bg-card shadow-xs">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Media de admitere liceu
+          </p>
+          <p className="mt-2 text-3xl font-bold tracking-tight text-foreground tabular-nums">
+            {stats.average}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">Media claselor a IX-a</p>
+        </Card>
+
+        <Card className="p-5 rounded-xl border border-border bg-card shadow-xs">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Elevi admiși
+          </p>
+          <p className="mt-2 text-3xl font-bold tracking-tight text-foreground tabular-nums">
+            {filteredData.length} <span className="text-sm font-normal text-muted-foreground">/ {stats.total}</span>
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">Repartizați în etapa curentă</p>
+        </Card>
+      </div>
+
+      {/* 2. SEARCH & FILTER TOOLBAR */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+          <Input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Caută după cod ID elev (ex: CANT-ADM-01)..."
+            className="pl-9 pr-9 rounded-xl text-sm"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            >
+              <X className="size-3.5" />
+            </button>
+          )}
+        </div>
+
+        {specializariList.length > 1 && (
+          <div className="flex flex-wrap items-center gap-1.5 bg-muted/40 p-1 rounded-xl border border-border">
+            {specializariList.map((spec) => (
+              <button
+                key={spec}
+                type="button"
+                onClick={() => setSelectedSpecializare(spec)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                  selectedSpecializare === spec
+                    ? "bg-card text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {spec}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* 3. RESULTS TABLE */}
+      <Card className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm p-0">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-border/80 bg-muted/30">
+                <th
+                  onClick={() => handleSort("id")}
+                  className="px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors select-none"
+                >
+                  <div className="flex items-center gap-1.5">
+                    <span>ID Elev</span>
+                    {renderSortIcon("id")}
+                  </div>
+                </th>
+                <th
+                  onClick={() => handleSort("romana")}
+                  className="px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground text-center cursor-pointer hover:text-foreground transition-colors select-none"
+                >
+                  <div className="flex items-center justify-center gap-1.5">
+                    <span>Română (EN)</span>
+                    {renderSortIcon("romana")}
+                  </div>
+                </th>
+                <th
+                  onClick={() => handleSort("mate")}
+                  className="px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground text-center cursor-pointer hover:text-foreground transition-colors select-none"
+                >
+                  <div className="flex items-center justify-center gap-1.5">
+                    <span>Matematică (EN)</span>
+                    {renderSortIcon("mate")}
+                  </div>
+                </th>
+                <th
+                  onClick={() => handleSort("medie")}
+                  className="px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-primary text-center cursor-pointer hover:text-primary-dark transition-colors select-none bg-primary/5"
+                >
+                  <div className="flex items-center justify-center gap-1.5">
+                    <span>Medie Admitere</span>
+                    {renderSortIcon("medie")}
+                  </div>
+                </th>
+                <th className="px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Specializare Repartizată
+                </th>
+                <th className="px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground text-right">
+                  Rezultat
+                </th>
+              </tr>
+            </thead>
+
+            <tbody className="divide-y divide-border/60">
+              {filteredData.length > 0 ? (
+                filteredData.map((item, index) => {
+                  const numMedie = parseFloat(String(item.medie || "0"));
+                  const isTopMedie = numMedie >= 9.7;
+
+                  return (
+                    <tr
+                      key={item.id || index}
+                      className="transition-colors hover:bg-muted/30 group"
+                    >
+                      {/* ID ELEV */}
+                      <td className="px-5 py-4 whitespace-nowrap">
+                        <span className="font-mono text-xs font-bold bg-muted px-2.5 py-1 rounded-md text-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                          {item.id || `CANT-ADM-${String(index + 1).padStart(2, "0")}`}
+                        </span>
+                      </td>
+
+                      {/* NOTA ROMANA */}
+                      <td className="px-5 py-4 text-center whitespace-nowrap">
+                        <span className="inline-flex items-center justify-center font-semibold text-sm font-mono px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100">
+                          {item.romana ? Number(item.romana).toFixed(2) : "—"}
+                        </span>
+                      </td>
+
+                      {/* NOTA MATE */}
+                      <td className="px-5 py-4 text-center whitespace-nowrap">
+                        <span className="inline-flex items-center justify-center font-semibold text-sm font-mono px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100">
+                          {item.mate ? Number(item.mate).toFixed(2) : "—"}
+                        </span>
+                      </td>
+
+                      {/* MEDIE ADMITERE */}
+                      <td className="px-5 py-4 text-center whitespace-nowrap bg-primary/5">
+                        <span
+                          className={`inline-flex items-center justify-center font-bold text-sm font-mono px-3 py-1 rounded-lg ${
+                            isTopMedie
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-primary/20 text-primary"
+                          }`}
+                        >
+                          {item.medie
+                            ? Number(item.medie).toFixed(2)
+                            : item.promoted || "—"}
+                        </span>
+                      </td>
+
+                      {/* SPECIALIZARE */}
+                      <td className="px-5 py-4 whitespace-nowrap">
+                        <span className="text-xs font-medium text-foreground">
+                          {item.specializare || "Științe ale Naturii"}
+                        </span>
+                      </td>
+
+                      {/* STATUS REZULTAT */}
+                      <td className="px-5 py-4 text-right whitespace-nowrap">
+                        <span className="inline-flex items-center rounded-md bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                          {item.details || "Admis"}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={6} className="px-5 py-12 text-center text-muted-foreground">
+                    <Search className="size-8 mx-auto text-muted-foreground/40 mb-2" />
+                    <p className="font-semibold text-sm">Nu a fost găsit niciun elev</p>
+                    <p className="text-xs mt-1">Încercați un alt cod de elev sau resetați filtrele.</p>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  );
+}

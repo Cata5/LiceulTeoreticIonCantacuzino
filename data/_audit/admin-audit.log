@@ -50,3 +50,5 @@
 {"at":"2026-09-10T12:15:05.547Z","event":"content_update","username":"admin","entity":"documents","ip":"::1","userAgent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36"}
 {"at":"2026-09-10T12:34:08.155Z","event":"content_update","username":"admin","entity":"documents","ip":"::1","userAgent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36"}
 {"at":"2026-09-10T12:34:13.037Z","event":"content_update","username":"admin","entity":"documents","ip":"::1","userAgent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36"}
+{"at":"2026-09-10T13:28:51.470Z","event":"content_update","username":"admin","entity":"news","ip":"::1","userAgent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36"}
+{"at":"2026-09-10T13:29:56.720Z","event":"content_update","username":"admin","entity":"news","ip":"::1","userAgent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36"}

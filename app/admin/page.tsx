@@ -230,7 +230,7 @@ function getEmptyStringFallback(path: PathSegment[]) {
   }
 
   if (isLikelyUrlField(path, label)) {
-    return "#";
+    return "";
   }
 
   // Zero-width char keeps schema non-empty but remains visually neutral.
@@ -250,10 +250,20 @@ function normalizeEmptyStringsForSave(
     const lastSegment = path[path.length - 1];
     const fieldLabel = typeof lastSegment === "string" ? formatFieldLabel(lastSegment) : "Field";
     const isImageField = isLikelyImageField(path, fieldLabel);
+    const isUrlField = isLikelyUrlField(path, fieldLabel);
 
-    // Explicitly keep image removals by avoiding old-value restoration for cleared image fields.
+    // Explicitly keep image and URL removals by avoiding old-value restoration for cleared fields.
     if (isImageField) {
       return getEmptyStringFallback(path);
+    }
+
+    if (isUrlField) {
+      return "";
+    }
+
+    const key = typeof lastSegment === "string" ? lastSegment.toLowerCase() : "";
+    if (["sourceurl", "link", "linktext", "externalurl", "pdfurl", "role", "email", "details", "notes", "description"].includes(key)) {
+      return "";
     }
 
     if (typeof previousValue === "string" && previousValue.trim().length > 0) {
@@ -616,7 +626,7 @@ export default function AdminPage() {
               date: new Date().toISOString().slice(0, 10),
               category: "Activitati",
               image: "/images/transparent.svg",
-              sourceUrl: "#",
+              sourceUrl: "",
             },
           ];
         }

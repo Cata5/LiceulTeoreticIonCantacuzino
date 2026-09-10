@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Calendar, Tag } from "lucide-react";
 
 import Layout from "@/components/Layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { getAllProjects, getProjectBySlug } from "@/lib/content";
 
 type ProjectPageProps = {
@@ -83,6 +83,52 @@ export default async function ProiectDetaliuPage({ params }: ProjectPageProps) {
     .filter((item) => item.slug !== project.slug)
     .slice(0, 3);
 
+  const hasProjectLink = Boolean(
+    project.link &&
+    project.link.trim().length > 0 &&
+    project.link.trim() !== "#"
+  );
+
+  const quickInfoCard = (
+    <Card className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        {project.tags.map((tag) => (
+          <Badge
+            key={tag}
+            variant="secondary"
+            className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary"
+          >
+            <Tag className="size-3 mr-1 inline" />
+            {tag}
+          </Badge>
+        ))}
+        <Badge
+          variant="outline"
+          className="rounded-full border-border px-3 py-1 text-xs font-semibold text-muted-foreground"
+        >
+          <Calendar className="size-3 mr-1 inline" />
+          {project.period}
+        </Badge>
+      </div>
+
+      {hasProjectLink && (
+        <Button asChild className="w-full rounded-xl gap-2 font-semibold shadow-xs">
+          <a href={project.link} target="_blank" rel="noopener noreferrer">
+            {project.linkText?.trim() || "Vezi aici (platformă externă)"}
+            <ArrowUpRight className="size-4" />
+          </a>
+        </Button>
+      )}
+
+      <Button asChild variant="outline" className="w-full rounded-xl text-xs font-medium">
+        <Link href="/proiecte" className="flex items-center justify-center gap-1.5">
+          <ArrowLeft className="size-3.5" />
+          Înapoi la toate proiectele
+        </Link>
+      </Button>
+    </Card>
+  );
+
   return (
     <Layout
       title={project.title}
@@ -92,111 +138,87 @@ export default async function ProiectDetaliuPage({ params }: ProjectPageProps) {
         { label: project.title },
       ]}
     >
-      <article className="space-y-8">
-        <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border shadow-xl  dark:border-border dark:shadow-2xl sm:rounded-xl">
-          <Image
-            src={project.image}
-            alt={project.title}
-            fill
-            className="object-cover"
-            sizes="100vw"
-            priority
-          />
+      {/* 2-COLUMN BALANCED LAYOUT: IMAGE ON LEFT, CONTENT ON RIGHT */}
+      <article className="grid gap-8 lg:grid-cols-12 lg:items-start">
+        {/* Left Column: Image & Quick Info (lg:col-span-5) */}
+        <div className="space-y-5 lg:col-span-5 lg:sticky lg:top-24">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border bg-card shadow-md">
+            <Image
+              src={project.image}
+              alt={project.title}
+              fill
+              className="object-cover transition-transform duration-500 hover:scale-105"
+              sizes="(max-width: 1024px) 100vw, 40vw"
+              priority
+            />
+          </div>
+
+          {/* Desktop sidebar */}
+          <div className="hidden lg:block">
+            {quickInfoCard}
+          </div>
         </div>
 
-        <Card className="rounded-xl border-border bg-white p-8 shadow-sm  dark:border-border dark:bg-[#051a1e]/60 sm:rounded-xl sm:p-12">
-          <div className="mb-8 flex flex-wrap items-center gap-3">
-            {project.tags.map((tag) => (
-              <Badge 
-                key={tag} 
-                variant="secondary"
-                className="rounded-full bg-green-100/80 px-4 py-1.5 text-sm font-semibold text-green-900 hover:bg-green-200/80 dark:bg-green-950/40 dark:text-green-200"
-              >
-                {tag}
-              </Badge>
-            ))}
-            <Badge 
-              variant="outline" 
-              className="rounded-full border-border px-4 py-1.5 text-sm font-semibold text-muted-foreground dark:border-border"
-            >
-              {project.period}
-            </Badge>
-          </div>
-          
-          <div className="space-y-6 text-lg leading-relaxed text-foreground/90 dark:text-slate-300">
-            {project.description.map((paragraph, index) => (
-              <p key={index}>{renderParagraphWithLinks(paragraph)}</p>
-            ))}
-          </div>
+        {/* Right Column: Detailed Narrative Content (lg:col-span-7) */}
+        <div className="space-y-6 lg:col-span-7">
+          <Card className="rounded-2xl border border-border bg-card p-6 sm:p-8 md:p-10 shadow-sm space-y-6">
+            <div className="border-b border-border/70 pb-4">
+              <span className="text-xs uppercase tracking-wider font-bold text-primary">
+                Proiect Educațional Oficial
+              </span>
+              <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+                {project.title}
+              </h1>
+              <p className="mt-2 text-base font-medium text-muted-foreground">
+                {project.summary}
+              </p>
+            </div>
 
-          <div className="mt-10 flex flex-wrap items-center gap-4 pt-6 border-t border-border/70">
-            <Button asChild className="rounded-full bg-green-800 px-6 py-6 text-base font-semibold text-white transition-all hover:bg-green-900 dark:bg-green-700 dark:hover:bg-green-600">
-              <Link href="/proiecte">Înapoi la toate proiectele</Link>
-            </Button>
-            {project.link && project.link.trim() !== "" && (
-              <Button asChild variant="outline" className="rounded-full px-6 py-6 text-base font-semibold gap-2 border-primary/40 hover:border-primary">
-                <a href={project.link} target="_blank" rel="noopener noreferrer">
-                  {project.linkText?.trim() || "Vezi aici (platformă externă)"}
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
-              </Button>
-            )}
+            <div className="space-y-5 text-base sm:text-lg leading-relaxed text-foreground/90 dark:text-slate-300">
+              {project.description.map((paragraph, index) => (
+                <p key={index}>{renderParagraphWithLinks(paragraph)}</p>
+              ))}
+            </div>
+          </Card>
+
+          {/* Mobile sidebar (placed below article narrative on phone view) */}
+          <div className="block lg:hidden">
+            {quickInfoCard}
           </div>
-        </Card>
+        </div>
       </article>
 
+      {/* RELATED PROJECTS */}
       {related.length > 0 && (
         <section className="mt-16 sm:mt-24">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground">Alte proiecte</h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Alte proiecte de interes
+          </h2>
+          <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {related.map((item) => (
               <Card
                 key={item.id}
-                className="group relative flex h-full flex-col overflow-hidden border-border bg-white p-0 shadow-xl   transition duration-300 hover:-translate-y-1 hover:border-green-700/40 hover:shadow-green-700/15 dark:border-border dark:bg-[#051a1e]/80 dark:shadow-[0_14px_30px_rgba(0,0,0,0.28)] dark:hover:border-green-600/40 dark:hover:shadow-[0_22px_36px_rgba(16,185,129,0.18)]"
+                className="group flex h-full flex-col justify-between p-6 rounded-2xl border border-border bg-card shadow-xs transition duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-sm"
               >
-                <div className="relative h-52 overflow-hidden">
-                  <Image
-                    src={item.image}
-                    alt={item.title}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent dark:from-[#031014] dark:via-[#031014]/35" />
-                  <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
-                    <Badge
-                      variant="secondary"
-                      className="bg-black/40 text-green-500  dark:bg-black/35 dark:text-green-200"
-                    >
-                      {item.period}
-                    </Badge>
-                    <span className="rounded-full bg-black/40 px-3 py-1 text-xs font-medium text-white  dark:bg-black/35 dark:text-slate-100">
-                      {item.tags.length} etichete
-                    </span>
-                  </div>
-                </div>
-
-                <CardHeader className="p-5 pb-2">
-                  <CardTitle className="line-clamp-2 text-2xl tracking-tight text-foreground">
+                <div>
+                  <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
                     {item.title}
-                  </CardTitle>
-                </CardHeader>
-
-                <CardContent className="px-5 pb-3">
-                  <p className="line-clamp-3 text-base leading-relaxed text-muted-foreground">
+                  </h3>
+                  <p className="mt-2 line-clamp-3 text-sm text-muted-foreground leading-relaxed">
                     {item.summary}
                   </p>
-                </CardContent>
+                </div>
 
-                <CardFooter className="mt-auto border-t border-border px-5 pb-5 pt-4">
+                <div className="mt-6 pt-4 border-t border-border flex items-center justify-between">
                   <Link
                     href={`/proiecte/${item.slug}`}
-                    className="relative inline-flex items-center gap-2 text-base font-semibold text-green-800 transition-colors after:absolute after:-bottom-1 after:left-1/2 after:h-px after:w-0 after:bg-green-800 after:transition-all after:duration-300 hover:text-green-700 group-hover:after:left-0 group-hover:after:w-full dark:text-green-500 dark:after:bg-green-500 dark:hover:text-green-200"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
                   >
-                    Vezi proiectul
-                    <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    Vezi detalii
+                    <ArrowUpRight className="size-4" />
                   </Link>
-                </CardFooter>
+                  <span className="text-xs text-muted-foreground">{item.period}</span>
+                </div>
               </Card>
             ))}
           </div>

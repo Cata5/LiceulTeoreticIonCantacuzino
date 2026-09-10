@@ -1,8 +1,9 @@
 # Listă de Activități (To-Do)
 
-- [ ] **1. Șablon standard pentru pagini noi**
+- [x] **1. Șablon standard pentru pagini noi**
   - Crearea unui template modular și reutilizabil pentru pagini noi (header/hero, breadcrumbs, structură conținut, stiluri tipografice unitare).
   - Asigurarea consistenței vizuale și responsive pe toate dispozitivele.
+  - Constructor complet customizabil în Admin (4 variante Hero, 7 tipuri de blocuri modulare, rută dinamică `/pagini/[slug]`).
 
 - [x] **2. Categorisire și filtrare documente**
   - Structurarea documentelor pe categorii distincte (Examene, Activitati extrascolare, Tipizate – Şabloane).

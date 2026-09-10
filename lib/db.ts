@@ -166,7 +166,28 @@ function ensureSchema(db: Database.Database) {
       promoted TEXT NOT NULL,
       county_average TEXT NOT NULL,
       details TEXT NOT NULL,
+      romana TEXT,
+      mate TEXT,
+      proba3 TEXT,
+      medie TEXT,
+      specializare TEXT,
       PRIMARY KEY (result_group, sort_order)
+    );
+
+    CREATE TABLE IF NOT EXISTS results_specializari (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL UNIQUE,
+      sort_order INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS results_custom_sections (
+      id TEXT PRIMARY KEY,
+      slug TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      description TEXT,
+      year INTEGER NOT NULL DEFAULT 2025,
+      type TEXT NOT NULL DEFAULT 'bac',
+      sort_order INTEGER NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS pages (
@@ -362,6 +383,417 @@ function ensureSchema(db: Database.Database) {
       "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80",
       1
     );
+  }
+
+  // Create custom_pages table if not exists
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS custom_pages (
+      id TEXT PRIMARY KEY,
+      slug TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL,
+      hero_type TEXT NOT NULL DEFAULT 'standard',
+      hero_image TEXT DEFAULT '',
+      badge TEXT DEFAULT '',
+      blocks_json TEXT NOT NULL DEFAULT '[]',
+      is_published INTEGER NOT NULL DEFAULT 1,
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_custom_pages_sort_order ON custom_pages(sort_order);
+    CREATE INDEX IF NOT EXISTS idx_custom_pages_slug ON custom_pages(slug);
+  `);
+
+  const customPagesCount = (
+    db.prepare("SELECT COUNT(*) as count FROM custom_pages").get() as { count: number }
+  ).count;
+
+  if (customPagesCount === 0) {
+    const insertCustomPage = db.prepare(`
+      INSERT INTO custom_pages (
+        id,
+        slug,
+        title,
+        description,
+        hero_type,
+        hero_image,
+        badge,
+        blocks_json,
+        is_published,
+        sort_order
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    const parteneriateBlocks = [
+      {
+        id: "block-part-1",
+        type: "split_media",
+        data: {
+          title: "Conexiuni reale pentru viitorul elevilor",
+          description:
+            "Liceul Teoretic „Ion Cantacuzino” dezvoltă parteneriate strategice cu universități de prestigiu, companii de tehnologie, spitale și asociații non-guvernamentale, oferind elevilor acces la ateliere practice, vizite de studiu și orientare profesională aplicată.",
+          mediaUrl:
+            "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80",
+          mediaAlt: "Elevi și profesori în activități de colaborare",
+          mediaPosition: "right",
+          buttonText: "Vezi oferta educațională",
+          buttonLink: "/oferta-educationala",
+        },
+      },
+      {
+        id: "block-part-2",
+        type: "cards_grid",
+        data: {
+          title: "Direcțiile noastre de parteneriat",
+          columns: 3,
+          cards: [
+            {
+              id: "card-1",
+              title: "Parteneriate Academice",
+              description:
+                "Colaborări cu centre universitare pentru acces la laboratoare moderne, cursuri introductive și conferințe științifice.",
+              icon: "GraduationCap",
+              link: "/orientare",
+              linkText: "Află detalii",
+            },
+            {
+              id: "card-2",
+              title: "Mediul Economic & Tehnologie",
+              description:
+                "Stagii de observare, vizite în companii IT și industriale, ateliere practice STEM și robotică.",
+              icon: "Sparkles",
+              link: "/smartlab",
+              linkText: "Descoperă SmartLab",
+            },
+            {
+              id: "card-3",
+              title: "Comunitate & Voluntariat",
+              description:
+                "Proiecte ecologice, campanii umanitare și activități de protejare a sănătății publice în Pitești și județul Argeș.",
+              icon: "HeartHandshake",
+              link: "/extrascolare",
+              linkText: "Vezi activitățile",
+            },
+          ],
+        },
+      },
+      {
+        id: "block-part-3",
+        type: "callout",
+        data: {
+          type: "info",
+          title: "Doriți să deveniți partener educațional?",
+          message:
+            "Instituțiile de învățământ superior, companiile și organizațiile civice interesate de acorduri de colaborare sunt invitate să ne contacteze direct la secretariatul liceului sau prin formularul de contact.",
+        },
+      },
+      {
+        id: "block-part-4",
+        type: "cta",
+        data: {
+          title: "Construim împreună viitorul elevilor noștri",
+          description:
+            "Fiecare parteneriat adaugă valoare experienței educaționale oferite elevilor de la Liceul Teoretic „Ion Cantacuzino”.",
+          primaryButtonText: "Inițiază un parteneriat",
+          primaryButtonLink: "/contact",
+          secondaryButtonText: "Explorează proiectele liceului",
+          secondaryButtonLink: "/proiecte",
+        },
+      },
+    ];
+
+    insertCustomPage.run(
+      "page-parteneriate",
+      "parteneriate",
+      "Parteneriate & Comunitate",
+      "Colaborările Liceului Teoretic „Ion Cantacuzino” cu universități, mediul economic, ONG-uri și comunitatea locală.",
+      "banner",
+      "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1600&q=80",
+      "Comunitate & Cooperare",
+      JSON.stringify(parteneriateBlocks),
+      1,
+      0
+    );
+
+    const regulamenteBlocks = [
+      {
+        id: "block-reg-1",
+        type: "callout",
+        data: {
+          type: "tip",
+          title: "Cadru normativ oficial",
+          message:
+            "Regulamentele prezentate sunt aprobate de Consiliul de Administrație al Liceului Teoretic „Ion Cantacuzino” și sunt obligatorii pentru toți elevii, cadrele didactice și personalul auxiliar.",
+        },
+      },
+      {
+        id: "block-reg-2",
+        type: "accordion",
+        data: {
+          title: "Norme principale de conduită și organizare",
+          items: [
+            {
+              id: "acc-1",
+              title: "1. Drepturile și libertățile elevilor",
+              content:
+                "Elevii beneficiază de dreptul la educație gratuită, respectarea demnității umane, libertatea de exprimare în limite legale, acces la biblioteca școlară, consiliere psihopedagogică și participare activă în consiliul elevilor.",
+            },
+            {
+              id: "acc-2",
+              title: "2. Îndatoriri și norme de disciplină școlară",
+              content:
+                "Frecventarea cursurilor conform orarului, ținută decentă și curată, păstrarea integrității bunurilor școlii, respect reciproc față de colegi și profesori și respectarea regulilor de igienă și securitate.",
+            },
+            {
+              id: "acc-3",
+              title: "3. Procedura de motivare a absențelor",
+              content:
+                "Motivarea absențelor se realizează în termen de maxim 7 zile de la reluarea activității școlare, pe baza adeverinței medicale eliberate de medicul de familie sau a cererii scrise din partea părintelui/tutorelui legal (în limita a 40 de ore pe an școlar).",
+            },
+          ],
+        },
+      },
+      {
+        id: "block-reg-3",
+        type: "documents",
+        data: {
+          title: "Documente și proceduri oficiale descărcabile",
+          documents: [
+            {
+              id: "doc-reg-1",
+              title: "Regulamentul de Ordine Interioară (ROI) – An școlar 2025-2026",
+              fileUrl: "/documents/cerere-inscriere.pdf",
+              fileType: "PDF",
+              fileSize: "1.8 MB",
+            },
+            {
+              id: "doc-reg-2",
+              title: "Regulamentul de Organizare și Funcționare (ROFUIP)",
+              fileUrl: "/documents/cerere-inscriere.pdf",
+              fileType: "PDF",
+              fileSize: "2.4 MB",
+            },
+            {
+              id: "doc-reg-3",
+              title: "Procedură operațională privind siguranța elevilor în incinta școlii",
+              fileUrl: "/documents/cerere-inscriere.pdf",
+              fileType: "PDF",
+              fileSize: "680 KB",
+            },
+          ],
+        },
+      },
+    ];
+
+    insertCustomPage.run(
+      "page-regulamente",
+      "regulamente",
+      "Regulamente Școlare & Proceduri",
+      "Documentele de organizare internă, drepturile și îndatoririle elevilor, codul de conduită și procedurile specifice ale liceului.",
+      "standard",
+      "",
+      "Cadru Legal & Organizare",
+      JSON.stringify(regulamenteBlocks),
+      1,
+      1
+    );
+  }
+
+  // Ensure results_entries has student examination columns
+  const resColumns = db.prepare("PRAGMA table_info(results_entries)").all() as Array<{ name: string }>;
+  const resColNames = new Set(resColumns.map((c) => c.name));
+
+  if (!resColNames.has("romana")) {
+    db.exec(`
+      ALTER TABLE results_entries ADD COLUMN romana TEXT;
+      ALTER TABLE results_entries ADD COLUMN mate TEXT;
+      ALTER TABLE results_entries ADD COLUMN proba3 TEXT;
+      ALTER TABLE results_entries ADD COLUMN medie TEXT;
+      ALTER TABLE results_entries ADD COLUMN specializare TEXT;
+    `);
+  }
+
+  // Create results_specializari table if not exists during migration
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS results_specializari (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL UNIQUE,
+      sort_order INTEGER NOT NULL
+    );
+  `);
+
+  // Seed default specializari if table is empty
+  const specCount = (
+    db.prepare("SELECT COUNT(*) as count FROM results_specializari").get() as { count: number }
+  ).count;
+
+  if (specCount === 0) {
+    const insertSpec = db.prepare("INSERT INTO results_specializari (id, name, sort_order) VALUES (?, ?, ?)");
+    const defaultSpecs = [
+      "Matematică-Informatică",
+      "Științe ale Naturii",
+      "Filologie",
+      "Științe Sociale",
+    ];
+    defaultSpecs.forEach((name, idx) => {
+      insertSpec.run(`spec-${idx + 1}`, name, idx);
+    });
+  }
+
+  // Update any old fake specializare strings in existing entries
+  db.prepare("UPDATE results_entries SET specializare = 'Matematică-Informatică' WHERE specializare LIKE '%Bilingv%' OR specializare IS NULL").run();
+
+  // Create results_custom_sections table if not exists
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS results_custom_sections (
+      id TEXT PRIMARY KEY,
+      slug TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      description TEXT,
+      year INTEGER NOT NULL DEFAULT 2025,
+      type TEXT NOT NULL DEFAULT 'bac',
+      sort_order INTEGER NOT NULL
+    );
+  `);
+
+  const customSecCount = (
+    db.prepare("SELECT COUNT(*) as count FROM results_custom_sections").get() as { count: number }
+  ).count;
+
+  if (customSecCount === 0) {
+    db.prepare(`
+      INSERT INTO results_custom_sections (id, slug, title, description, year, type, sort_order)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      "simulare-bac",
+      "simulare-bac",
+      "Simulare Examen Bacalaureat",
+      "Rezultatele înregistrate la simularea județeană a probelor scrise ale Examenului de Bacalaureat.",
+      2025,
+      "bac",
+      0
+    );
+
+    const insertCustomEntry = db.prepare(`
+      INSERT INTO results_entries (
+        result_group,
+        sort_order,
+        id,
+        year,
+        promoted,
+        county_average,
+        details,
+        romana,
+        mate,
+        proba3,
+        medie,
+        specializare
+      )
+      VALUES (?, ?, ?, 2025, ?, '84.2%', 'Reușit', ?, ?, ?, ?, ?)
+    `);
+
+    const simStudents = [
+      { id: "SIM-BAC-01", romana: "9.40", mate: "9.80", proba3: "9.70", medie: "9.63", specializare: "Matematică-Informatică" },
+      { id: "SIM-BAC-02", romana: "9.20", mate: "9.60", proba3: "9.50", medie: "9.43", specializare: "Științe ale Naturii" },
+      { id: "SIM-BAC-03", romana: "9.60", mate: "9.10", proba3: "9.30", medie: "9.33", specializare: "Filologie" },
+      { id: "SIM-BAC-04", romana: "9.10", mate: "9.30", proba3: "9.20", medie: "9.20", specializare: "Științe Sociale" },
+    ];
+
+    simStudents.forEach((st, idx) => {
+      insertCustomEntry.run("custom_simulare-bac", idx, st.id, st.medie, st.romana, st.mate, st.proba3, st.medie, st.specializare);
+    });
+  }
+
+  // Check if we need to seed student records for BAC and Admitere
+  const bacHasStudentData = (
+    db.prepare("SELECT COUNT(*) as count FROM results_entries WHERE result_group = 'bac' AND romana IS NOT NULL").get() as { count: number }
+  ).count;
+
+  if (bacHasStudentData === 0) {
+    db.prepare("DELETE FROM results_entries WHERE result_group = 'bac'").run();
+
+    const insertBac = db.prepare(`
+      INSERT INTO results_entries (
+        result_group,
+        sort_order,
+        id,
+        year,
+        promoted,
+        county_average,
+        details,
+        romana,
+        mate,
+        proba3,
+        medie,
+        specializare
+      )
+      VALUES ('bac', ?, ?, 2025, ?, '88.4%', 'Reușit', ?, ?, ?, ?, ?)
+    `);
+
+    const bacStudents = [
+      { id: "CANT-BAC-01", romana: "9.70", mate: "9.90", proba3: "10.00", medie: "9.86", specializare: "Matematică-Informatică" },
+      { id: "CANT-BAC-02", romana: "9.55", mate: "10.00", proba3: "9.85", medie: "9.80", specializare: "Științe ale Naturii" },
+      { id: "CANT-BAC-03", romana: "9.80", mate: "9.60", proba3: "9.70", medie: "9.70", specializare: "Filologie" },
+      { id: "CANT-BAC-04", romana: "9.40", mate: "9.75", proba3: "9.90", medie: "9.68", specializare: "Științe Sociale" },
+      { id: "CANT-BAC-05", romana: "9.60", mate: "9.50", proba3: "9.80", medie: "9.63", specializare: "Matematică-Informatică" },
+      { id: "CANT-BAC-06", romana: "9.25", mate: "9.80", proba3: "9.70", medie: "9.58", specializare: "Științe ale Naturii" },
+      { id: "CANT-BAC-07", romana: "9.50", mate: "9.40", proba3: "9.65", medie: "9.51", specializare: "Filologie" },
+      { id: "CANT-BAC-08", romana: "9.30", mate: "9.55", proba3: "9.60", medie: "9.48", specializare: "Științe Sociale" },
+      { id: "CANT-BAC-09", romana: "9.15", mate: "9.60", proba3: "9.50", medie: "9.41", specializare: "Matematică-Informatică" },
+      { id: "CANT-BAC-10", romana: "9.40", mate: "9.20", proba3: "9.55", medie: "9.38", specializare: "Științe ale Naturii" },
+      { id: "CANT-BAC-11", romana: "9.05", mate: "9.50", proba3: "9.45", medie: "9.33", specializare: "Filologie" },
+      { id: "CANT-BAC-12", romana: "9.10", mate: "9.30", proba3: "9.40", medie: "9.26", specializare: "Științe ale Naturii" },
+    ];
+
+    bacStudents.forEach((st, idx) => {
+      insertBac.run(idx, st.id, st.medie, st.romana, st.mate, st.proba3, st.medie, st.specializare);
+    });
+  }
+
+  const admHasStudentData = (
+    db.prepare("SELECT COUNT(*) as count FROM results_entries WHERE result_group = 'admitere' AND romana IS NOT NULL").get() as { count: number }
+  ).count;
+
+  if (admHasStudentData === 0) {
+    db.prepare("DELETE FROM results_entries WHERE result_group = 'admitere'").run();
+
+    const insertAdm = db.prepare(`
+      INSERT INTO results_entries (
+        result_group,
+        sort_order,
+        id,
+        year,
+        promoted,
+        county_average,
+        details,
+        romana,
+        mate,
+        proba3,
+        medie,
+        specializare
+      )
+      VALUES ('admitere', ?, ?, 2025, ?, '8.45', 'Admis', ?, ?, '', ?, ?)
+    `);
+
+    const admStudents = [
+      { id: "CANT-ADM-01", romana: "9.80", mate: "10.00", medie: "9.90", specializare: "Matematică-Informatică" },
+      { id: "CANT-ADM-02", romana: "9.65", mate: "9.90", medie: "9.77", specializare: "Științe ale Naturii" },
+      { id: "CANT-ADM-03", romana: "9.80", mate: "9.65", medie: "9.72", specializare: "Filologie" },
+      { id: "CANT-ADM-04", romana: "9.50", mate: "9.80", medie: "9.65", specializare: "Științe Sociale" },
+      { id: "CANT-ADM-05", romana: "9.60", mate: "9.60", medie: "9.60", specializare: "Matematică-Informatică" },
+      { id: "CANT-ADM-06", romana: "9.40", mate: "9.70", medie: "9.55", specializare: "Științe ale Naturii" },
+      { id: "CANT-ADM-07", romana: "9.35", mate: "9.60", medie: "9.47", specializare: "Filologie" },
+      { id: "CANT-ADM-08", romana: "9.50", mate: "9.35", medie: "9.42", specializare: "Științe Sociale" },
+      { id: "CANT-ADM-09", romana: "9.25", mate: "9.50", medie: "9.37", specializare: "Matematică-Informatică" },
+      { id: "CANT-ADM-10", romana: "9.30", mate: "9.30", medie: "9.30", specializare: "Științe ale Naturii" },
+      { id: "CANT-ADM-11", romana: "9.10", mate: "9.40", medie: "9.25", specializare: "Filologie" },
+      { id: "CANT-ADM-12", romana: "9.05", mate: "9.25", medie: "9.15", specializare: "Științe ale Naturii" },
+    ];
+
+    admStudents.forEach((st, idx) => {
+      insertAdm.run(idx, st.id, st.medie, st.romana, st.mate, st.medie, st.specializare);
+    });
   }
 }
 

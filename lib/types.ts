@@ -14,7 +14,8 @@ export interface NewsArticle {
   date: string;
   category: NewsCategory;
   image: string;
-  sourceUrl: string;
+  sourceUrl?: string;
+  externalUrl?: string;
 }
 
 export interface ProjectItem {
@@ -60,10 +61,15 @@ export interface GalleryItem {
 
 export interface ResultEntry {
   id?: string;
-  year: number;
-  promoted: string;
-  countyAverage: string;
-  details: string;
+  year?: number;
+  promoted?: string;
+  countyAverage?: string;
+  details?: string;
+  romana?: string | number;
+  mate?: string | number;
+  proba3?: string | number;
+  medie?: string | number;
+  specializare?: string;
 }
 
 export interface DocumentItem {
@@ -112,10 +118,22 @@ export interface DocumentsData {
   timetableRows: TimetableRow[];
 }
 
+export interface CustomResultSection {
+  id: string;
+  slug: string;
+  title: string;
+  description?: string;
+  year?: number;
+  type?: "bac" | "admitere" | "custom";
+  entries: ResultEntry[];
+}
+
 export interface ResultsData {
   bacResults: ResultEntry[];
   admitereResults: ResultEntry[];
   contestResults: ResultEntry[];
+  specializari?: string[];
+  customSections?: CustomResultSection[];
 }
 
 export interface SettingsData {
@@ -196,6 +214,129 @@ export interface PagesData {
     utilizareAcceptabila: string;
     contactLitigii: string;
   };
+  customPages?: CustomPageItem[];
+}
+
+export type HeroType = "standard" | "banner" | "split" | "minimal";
+
+export type BlockType =
+  | "text"
+  | "callout"
+  | "cards_grid"
+  | "accordion"
+  | "split_media"
+  | "documents"
+  | "cta";
+
+export interface TextBlockData {
+  title?: string;
+  lead?: string;
+  subtitle?: string;
+  content: string;
+  align?: "left" | "center";
+}
+
+export interface CalloutBlockData {
+  type?: "info" | "success" | "warning" | "tip";
+  variant?: "info" | "success" | "warning" | "tip";
+  title?: string;
+  message: string;
+}
+
+export interface CardItem {
+  id: string;
+  title: string;
+  description: string;
+  icon?: string;
+  link?: string;
+  linkUrl?: string;
+  linkText?: string;
+  tag?: string;
+}
+
+export interface CardsGridBlockData {
+  title?: string;
+  subtitle?: string;
+  columns?: 2 | 3 | 4;
+  cards: CardItem[];
+}
+
+export interface AccordionItem {
+  id: string;
+  title?: string;
+  question?: string;
+  content?: string;
+  answer?: string;
+}
+
+export interface AccordionBlockData {
+  title?: string;
+  subtitle?: string;
+  items: AccordionItem[];
+}
+
+export interface SplitMediaBlockData {
+  title: string;
+  description: string;
+  mediaUrl?: string;
+  imageUrl?: string;
+  mediaAlt?: string;
+  imageAlt?: string;
+  mediaPosition?: "left" | "right";
+  badge?: string;
+  bullets?: string[];
+  buttonText?: string;
+  linkText?: string;
+  buttonLink?: string;
+  linkUrl?: string;
+}
+
+export interface DocumentDownloadItem {
+  id: string;
+  title: string;
+  fileUrl: string;
+  fileType?: string;
+  fileSize?: string;
+  date?: string;
+}
+
+export interface DocumentsBlockData {
+  title?: string;
+  subtitle?: string;
+  documents: DocumentDownloadItem[];
+}
+
+export interface CtaBlockData {
+  title: string;
+  description?: string;
+  primaryButtonText: string;
+  primaryButtonLink?: string;
+  primaryButtonUrl?: string;
+  secondaryButtonText?: string;
+  secondaryButtonLink?: string;
+  secondaryButtonUrl?: string;
+}
+
+export type PageBlock =
+  | { id: string; type: "text"; data: TextBlockData }
+  | { id: string; type: "callout"; data: CalloutBlockData }
+  | { id: string; type: "cards_grid"; data: CardsGridBlockData }
+  | { id: string; type: "accordion"; data: AccordionBlockData }
+  | { id: string; type: "split_media"; data: SplitMediaBlockData }
+  | { id: string; type: "documents"; data: DocumentsBlockData }
+  | { id: string; type: "cta"; data: CtaBlockData };
+
+export interface CustomPageItem {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  heroType: HeroType;
+  heroImage?: string;
+  badge?: string;
+  blocks: PageBlock[];
+  isPublished: boolean;
+  sortOrder: number;
 }
 
 export interface ContactMessage {

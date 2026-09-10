@@ -56,7 +56,7 @@ export default function NewsCard({ article }: NewsCardProps) {
           Citește articolul
           <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
         </Link>
-        {article.sourceUrl && article.sourceUrl !== "#" && (
+        {Boolean(article.sourceUrl && article.sourceUrl.trim() && article.sourceUrl.trim() !== "#") && (
           <a
             href={article.sourceUrl}
             target="_blank"
