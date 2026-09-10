@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,7 +48,7 @@ export default function NewsCard({ article }: NewsCardProps) {
         </p>
       </CardContent>
 
-      <CardFooter className="mt-auto border-t border-border px-5 pb-5 pt-4">
+      <CardFooter className="mt-auto border-t border-border px-5 pb-5 pt-4 flex flex-wrap items-center justify-between gap-2">
         <Link
           href={`/noutati/${article.slug}`}
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary-dark"
@@ -56,6 +56,17 @@ export default function NewsCard({ article }: NewsCardProps) {
           Citește articolul
           <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
         </Link>
+        {article.sourceUrl && article.sourceUrl !== "#" && (
+          <a
+            href={article.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
+          >
+            Sursă externă
+            <ArrowUpRight className="size-3.5" />
+          </a>
+        )}
       </CardFooter>
     </Card>
   );

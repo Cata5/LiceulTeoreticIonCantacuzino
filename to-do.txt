@@ -4,15 +4,16 @@
   - Crearea unui template modular și reutilizabil pentru pagini noi (header/hero, breadcrumbs, structură conținut, stiluri tipografice unitare).
   - Asigurarea consistenței vizuale și responsive pe toate dispozitivele.
 
-- [ ] **2. Categorisire și filtrare documente**
-  - Structurarea documentelor pe categorii distincte (ex.: *Documente manageriale*, *Regulamente interne*, *Formulare tipizate*, *Transparență și rapoarte*).
+- [x] **2. Categorisire și filtrare documente**
+  - Structurarea documentelor pe categorii distincte (Examene, Activitati extrascolare, Tipizate – Şabloane).
   - Adăugare selector de categorii / filtre rapide și căutare în pagina de Documente.
+  - Modificare panou admin pentru gestionare secțiuni și adăugare documente direct în secțiunea respectivă.
 
-- [ ] **3. Integrare link extern către platforma Moodle**
+- [OK] **3. Integrare link extern către platforma Moodle**
   - Adăugarea unui link direct către instanța Moodle în meniul principal de navigație (Navbar) și/sau Footer.
   - Setare deschidere într-o filă nouă (`target="_blank"` și `rel="noopener noreferrer"`) cu pictogramă de link extern.
   - Opțional: buton/card de acces rapid în secțiunea E-learning.
 
-- [ ] **4. Pagina / Secțiunea „Revista Liceului”**
+- [x] **4. Pagina / Secțiunea „Revista Liceului”**
   - Crearea unei secțiuni dedicate revistei școlii (afișare ediții, copertă, an școlar, echipă redacțională).
   - Integrare opțiune de previzualizare sau descărcare PDF pentru fiecare număr apărut.

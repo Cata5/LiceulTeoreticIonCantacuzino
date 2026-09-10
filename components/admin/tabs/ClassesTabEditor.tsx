@@ -1,8 +1,14 @@
 "use client";
 
 import type { AdminEntityTabProps } from "@/components/admin/editor-types";
-import { GenericEntityTabEditor } from "@/components/admin/tabs/GenericEntityTabEditor";
+import { ClassesManagerEditor } from "@/components/admin/tabs/ClassesManagerEditor";
 
 export function ClassesTabEditor(props: AdminEntityTabProps) {
-  return <GenericEntityTabEditor {...props} />;
+  return (
+    <ClassesManagerEditor
+      draftData={props.draftData}
+      onValueChange={props.onValueChange}
+    />
+  );
 }
+

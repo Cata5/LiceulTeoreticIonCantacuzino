@@ -1,8 +1,16 @@
 "use client";
 
 import type { AdminEntityTabProps } from "@/components/admin/editor-types";
-import { GenericEntityTabEditor } from "@/components/admin/tabs/GenericEntityTabEditor";
+import { PagesSectionEditor } from "@/components/admin/tabs/PagesSectionEditor";
 
 export function PagesTabEditor(props: AdminEntityTabProps) {
-  return <GenericEntityTabEditor {...props} />;
+  return (
+    <PagesSectionEditor
+      data={props.draftData}
+      onValueChange={props.onValueChange}
+      onFileBrowseUpload={props.onFileBrowseUpload}
+      isPathUploading={props.isPathUploading}
+    />
+  );
 }
+

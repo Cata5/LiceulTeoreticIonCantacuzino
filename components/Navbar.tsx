@@ -31,6 +31,10 @@ export default function Navbar({ data }: NavbarProps) {
   const menuRef = useRef<HTMLDivElement>(null);
 
   const { site, navbar } = data;
+  const topBarLinks =
+    Array.isArray(navbar.topBarLinks) && navbar.topBarLinks.length > 0
+      ? navbar.topBarLinks
+      : quickLinks;
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -80,9 +84,9 @@ export default function Navbar({ data }: NavbarProps) {
             </a>
           </div>
           <nav aria-label="Resurse utile" className="hidden items-center gap-4 lg:flex xl:gap-5">
-            {quickLinks.map((item) => (
+            {topBarLinks.map((item, idx) => (
               <Link
-                key={item.href}
+                key={`${item.href}-${idx}`}
                 href={item.href}
                 className="text-white/85 transition-colors hover:text-white"
               >

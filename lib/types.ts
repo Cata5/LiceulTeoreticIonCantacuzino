@@ -26,6 +26,8 @@ export interface ProjectItem {
   image: string;
   tags: string[];
   period: string;
+  link?: string;
+  linkText?: string;
 }
 
 export interface ClassItem {
@@ -69,6 +71,7 @@ export interface DocumentItem {
   title: string;
   href: string;
   type: string;
+  category: string;
 }
 
 export interface MagazineIssue {
@@ -76,6 +79,9 @@ export interface MagazineIssue {
   title: string;
   pdfUrl: string;
   cover: string;
+  schoolYear?: string;
+  editorialTeam?: string;
+  description?: string;
 }
 
 export interface ScheduleBlock {
@@ -99,6 +105,7 @@ export interface TimetableRow {
 
 export interface DocumentsData {
   documents: DocumentItem[];
+  documentCategories: string[];
   magazineIssues: MagazineIssue[];
   scheduleBlocks: ScheduleBlock[];
   schedulePdfUrl: string;
@@ -140,6 +147,7 @@ export interface SettingsData {
     logoMobileLight: string;
     logoMobileDark: string;
     links: { title: string; href: string }[];
+    topBarLinks?: { title: string; href: string }[];
   };
   footer: {
     links: { label: string; href: string }[];

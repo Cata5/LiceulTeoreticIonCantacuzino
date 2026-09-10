@@ -72,6 +72,8 @@ function ensureSchema(db: Database.Database) {
       image TEXT NOT NULL,
       tags_json TEXT NOT NULL,
       period TEXT NOT NULL,
+      link TEXT DEFAULT '',
+      link_text TEXT DEFAULT '',
       sort_order INTEGER NOT NULL
     );
 
@@ -111,12 +113,22 @@ function ensureSchema(db: Database.Database) {
       title TEXT NOT NULL,
       href TEXT NOT NULL,
       type TEXT NOT NULL,
+      category TEXT NOT NULL DEFAULT 'Tipizate – Şabloane',
+      sort_order INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS document_categories (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL UNIQUE,
       sort_order INTEGER NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS magazine_issues (
       id TEXT PRIMARY KEY,
       title TEXT NOT NULL,
+      school_year TEXT,
+      editorial_team TEXT,
+      description TEXT,
       pdf_url TEXT NOT NULL,
       cover TEXT NOT NULL,
       sort_order INTEGER NOT NULL
@@ -209,7 +221,57 @@ function ensureSchema(db: Database.Database) {
     CREATE INDEX IF NOT EXISTS idx_contact_messages_sent_at ON contact_messages(sent_at DESC);
     CREATE INDEX IF NOT EXISTS idx_contact_messages_is_read_sent_at ON contact_messages(is_read, sent_at DESC);
     CREATE INDEX IF NOT EXISTS idx_faqs_sort_order ON faqs(sort_order);
+    CREATE INDEX IF NOT EXISTS idx_document_categories_sort_order ON document_categories(sort_order);
   `);
+
+  const docColumns = db.prepare("PRAGMA table_info(documents)").all() as Array<{ name: string }>;
+  const docColNames = new Set(docColumns.map((c) => c.name));
+
+  if (!docColNames.has("category")) {
+    db.exec("ALTER TABLE documents ADD COLUMN category TEXT NOT NULL DEFAULT 'Tipizate – Şabloane';");
+  }
+
+  // Seed default document categories if none exist
+  const catCount = (db.prepare("SELECT COUNT(*) as count FROM document_categories").get() as { count: number }).count;
+  if (catCount === 0) {
+    const insertCat = db.prepare("INSERT INTO document_categories (id, name, sort_order) VALUES (?, ?, ?)");
+    insertCat.run("cat-examene", "Examene", 0);
+    insertCat.run("cat-extrascolare", "Activitati extrascolare", 1);
+    insertCat.run("cat-tipizate", "Tipizate – Şabloane", 2);
+  }
+
+  // Categorize existing default documents if they still have the default fallback
+  db.exec(`
+    UPDATE documents SET category = 'Tipizate – Şabloane' WHERE id IN ('doc-1', 'doc-3', 'doc-4');
+    UPDATE documents SET category = 'Examene' WHERE id IN ('doc-2', 'doc-5');
+  `);
+
+  // If no document exists in 'Activitati extrascolare', add initial documents so each category has content
+  const extrascolareCount = (
+    db.prepare("SELECT COUNT(*) as count FROM documents WHERE category = 'Activitati extrascolare'").get() as { count: number }
+  ).count;
+
+  if (extrascolareCount === 0) {
+    const insertDoc = db.prepare(
+      "INSERT OR IGNORE INTO documents (id, title, href, type, category, sort_order) VALUES (?, ?, ?, ?, ?, ?)"
+    );
+    insertDoc.run(
+      "doc-6",
+      "Calendar activități extrașcolare și cercuri 2025-2026",
+      "#",
+      "PDF",
+      "Activitati extrascolare",
+      5
+    );
+    insertDoc.run(
+      "doc-7",
+      "Ghid de participare voluntariat și cluburi elevi",
+      "#",
+      "PDF",
+      "Activitati extrascolare",
+      6
+    );
+  }
 
   const settingsColumns = db.prepare("PRAGMA table_info(settings)").all() as Array<{ name: string }>;
   const columnNames = new Set(settingsColumns.map((c) => c.name));
@@ -222,6 +284,19 @@ function ensureSchema(db: Database.Database) {
   }
   if (!columnNames.has("contact_schedule_public")) {
     db.exec("ALTER TABLE settings ADD COLUMN contact_schedule_public TEXT;");
+  }
+  if (!columnNames.has("topbar_links_json")) {
+    db.exec("ALTER TABLE settings ADD COLUMN topbar_links_json TEXT;");
+    const defaultTopBarJson = JSON.stringify([
+      { title: "Admitere", href: "/oferta-educationala" },
+      { title: "Orar", href: "/orar" },
+      { title: "Clase", href: "/clase" },
+      { title: "Rezultate", href: "/rezultate" },
+      { title: "Documente", href: "/documente" },
+      { title: "E-learning", href: "/elearning" },
+      { title: "Orientare", href: "/orientare" },
+    ]);
+    db.prepare("UPDATE settings SET topbar_links_json = ? WHERE id = 1 AND (topbar_links_json IS NULL OR topbar_links_json = '')").run(defaultTopBarJson);
   }
 
   const pagesColumns = db.prepare("PRAGMA table_info(pages)").all() as Array<{ name: string }>;
@@ -238,6 +313,55 @@ function ensureSchema(db: Database.Database) {
       ALTER TABLE pages ADD COLUMN termeni_utilizare TEXT;
       ALTER TABLE pages ADD COLUMN termeni_contact TEXT;
     `);
+  }
+
+  const magColumns = db.prepare("PRAGMA table_info(magazine_issues)").all() as Array<{ name: string }>;
+  const magColNames = new Set(magColumns.map((c) => c.name));
+
+  if (!magColNames.has("school_year")) {
+    db.exec("ALTER TABLE magazine_issues ADD COLUMN school_year TEXT;");
+  }
+  if (!magColNames.has("editorial_team")) {
+    db.exec("ALTER TABLE magazine_issues ADD COLUMN editorial_team TEXT;");
+  }
+  if (!magColNames.has("description")) {
+    db.exec("ALTER TABLE magazine_issues ADD COLUMN description TEXT;");
+  }
+
+  const projectColumns = db.prepare("PRAGMA table_info(projects)").all() as Array<{ name: string }>;
+  const projectColNames = new Set(projectColumns.map((c) => c.name));
+  if (!projectColNames.has("link")) {
+    db.exec("ALTER TABLE projects ADD COLUMN link TEXT DEFAULT '';");
+  }
+  if (!projectColNames.has("link_text")) {
+    db.exec("ALTER TABLE projects ADD COLUMN link_text TEXT DEFAULT '';");
+  }
+
+  const magCount = (db.prepare("SELECT COUNT(*) as count FROM magazine_issues").get() as { count: number }).count;
+  if (magCount === 0) {
+    const insertMag = db.prepare(
+      "INSERT INTO magazine_issues (id, title, school_year, editorial_team, description, pdf_url, cover, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    );
+    insertMag.run(
+      "revista-2025-2026",
+      "Revista Cantacuzino - Glasul Nostru",
+      "2025 - 2026",
+      "Coordonatori: Prof. Elena Popescu, Prof. Radu Ionescu • Redactor-șef: Andrei Ionescu (clasa a XII-a A) • Redacție: Maria Radu, David Stan, Teodora Enache • Grafică și Tehnoredactare: Matei Dumitrescu",
+      "Număr dedicat excelenței academice, proiectelor internaționale Erasmus+, creației literare a elevilor și interviurilor cu absolvenții noștri de succes.",
+      "https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf",
+      "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=1200&q=80",
+      0
+    );
+    insertMag.run(
+      "revista-2024-2025",
+      "Revista Cantacuzino - Ediție Festivă",
+      "2024 - 2025",
+      "Coordonator: Prof. Simona Marinescu • Redactor-șef: Ioana Dinu • Redacție: Clubul de Jurnalism Cantacuzino",
+      "Ediție aniversară dedicată Zilelor Liceului Ion Cantacuzino, olimpiadelor județene și naționale și activităților de voluntariat.",
+      "https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf",
+      "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80",
+      1
+    );
   }
 }
 

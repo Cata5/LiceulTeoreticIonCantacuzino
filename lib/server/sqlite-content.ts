@@ -34,6 +34,7 @@ export type AdminEntity = (typeof ADMIN_ENTITIES)[number];
 
 const EMPTY_DOCUMENTS_DATA: DocumentsData = {
   documents: [],
+  documentCategories: ["Examene", "Activitati extrascolare", "Tipizate – Şabloane"],
   magazineIssues: [],
   scheduleBlocks: [],
   schedulePdfUrl: "#",
@@ -148,6 +149,36 @@ function parseNavbarLinks(raw: string): SettingsData["navbar"]["links"] {
     .filter((item) => item.title.length > 0 || item.href.length > 0);
 }
 
+const DEFAULT_TOPBAR_LINKS = [
+  { title: "Admitere", href: "/oferta-educationala" },
+  { title: "Orar", href: "/orar" },
+  { title: "Clase", href: "/clase" },
+  { title: "Rezultate", href: "/rezultate" },
+  { title: "Documente", href: "/documente" },
+  { title: "E-learning", href: "/elearning" },
+  { title: "Orientare", href: "/orientare" },
+];
+
+function parseTopBarLinks(raw: string | null | undefined): SettingsData["navbar"]["links"] {
+  if (!raw) {
+    return DEFAULT_TOPBAR_LINKS;
+  }
+  const parsed = parseJson<unknown[]>(raw, []);
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    return DEFAULT_TOPBAR_LINKS;
+  }
+  const items = parsed
+    .map((item) => {
+      const source = toObject(item);
+      return {
+        title: toString(source.title),
+        href: toString(source.href),
+      };
+    })
+    .filter((item) => item.title.length > 0 || item.href.length > 0);
+  return items.length > 0 ? items : DEFAULT_TOPBAR_LINKS;
+}
+
 function parseFooterLinks(raw: string): SettingsData["footer"]["links"] {
   return parseJson<unknown[]>(raw, [])
     .map((item) => {
@@ -196,6 +227,7 @@ type SettingsRow = {
   logo_mobile_dark: string;
   navbar_links_json: string;
   footer_links_json: string;
+  topbar_links_json: string | null;
 };
 
 function readSettings(db: Database.Database): Partial<SettingsData> {
@@ -225,7 +257,8 @@ function readSettings(db: Database.Database): Partial<SettingsData> {
         logo_mobile_light,
         logo_mobile_dark,
         navbar_links_json,
-        footer_links_json
+        footer_links_json,
+        topbar_links_json
       FROM settings
       WHERE id = 1
     `
@@ -265,6 +298,7 @@ function readSettings(db: Database.Database): Partial<SettingsData> {
       logoMobileLight: row.logo_mobile_light,
       logoMobileDark: row.logo_mobile_dark,
       links: parseNavbarLinks(row.navbar_links_json),
+      topBarLinks: parseTopBarLinks(row.topbar_links_json),
     },
     footer: {
       links: parseFooterLinks(row.footer_links_json),
@@ -281,6 +315,14 @@ function writeSettings(db: Database.Database, data: unknown) {
   const footer = toObject(source.footer);
 
   const navbarLinks = toArray<unknown>(navbar.links).map((item) => {
+    const value = toObject(item);
+    return {
+      title: toString(value.title),
+      href: toString(value.href),
+    };
+  });
+
+  const topBarLinks = toArray<unknown>(navbar.topBarLinks).map((item) => {
     const value = toObject(item);
     return {
       title: toString(value.title),
@@ -323,10 +365,12 @@ function writeSettings(db: Database.Database, data: unknown) {
         logo_mobile_light,
         logo_mobile_dark,
         navbar_links_json,
-        footer_links_json
+        footer_links_json,
+        topbar_links_json
       )
       VALUES (
         1,
+        ?,
         ?,
         ?,
         ?,
@@ -372,7 +416,8 @@ function writeSettings(db: Database.Database, data: unknown) {
         logo_mobile_light = excluded.logo_mobile_light,
         logo_mobile_dark = excluded.logo_mobile_dark,
         navbar_links_json = excluded.navbar_links_json,
-        footer_links_json = excluded.footer_links_json
+        footer_links_json = excluded.footer_links_json,
+        topbar_links_json = excluded.topbar_links_json
     `
   ).run(
     toString(site.name),
@@ -399,7 +444,8 @@ function writeSettings(db: Database.Database, data: unknown) {
     toString(navbar.logoMobileLight),
     toString(navbar.logoMobileDark),
     JSON.stringify(navbarLinks),
-    JSON.stringify(footerLinks)
+    JSON.stringify(footerLinks),
+    JSON.stringify(topBarLinks.length > 0 ? topBarLinks : DEFAULT_TOPBAR_LINKS)
   );
 }
 
@@ -508,6 +554,8 @@ type ProjectRow = {
   image: string;
   tags_json: string;
   period: string;
+  link?: string;
+  link_text?: string;
 };
 
 function readProjects(db: Database.Database): ProjectItem[] {
@@ -523,7 +571,9 @@ function readProjects(db: Database.Database): ProjectItem[] {
         description_json,
         image,
         tags_json,
-        period
+        period,
+        link,
+        link_text
       FROM projects
       ORDER BY sort_order ASC
     `
@@ -538,6 +588,8 @@ function readProjects(db: Database.Database): ProjectItem[] {
     image: row.image,
     tags: parseStringArray(row.tags_json),
     period: row.period,
+    link: row.link ?? "",
+    linkText: row.link_text ?? "",
   }));
 }
 
@@ -558,9 +610,11 @@ function writeProjects(db: Database.Database, data: unknown) {
         image,
         tags_json,
         period,
+        link,
+        link_text,
         sort_order
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `
   );
 
@@ -569,12 +623,24 @@ function writeProjects(db: Database.Database, data: unknown) {
 
     items.forEach((item, index) => {
       const value = toObject(item);
-      const description = toArray<unknown>(value.description)
-        .map((entry) => toString(entry))
-        .filter((entry) => entry.length > 0);
+      let description: string[] = [];
+      if (Array.isArray(value.description)) {
+        description = value.description
+          .map((entry) => toString(entry))
+          .filter((entry) => entry.length > 0);
+      } else if (typeof value.description === "string" && value.description.trim().length > 0) {
+        description = value.description
+          .split(/\n\s*\n/)
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0);
+      }
+
       const tags = toArray<unknown>(value.tags)
         .map((entry) => toString(entry))
         .filter((entry) => entry.length > 0);
+
+      const rawLink = toString(value.link ?? value.externalUrl);
+      const rawLinkText = toString(value.linkText ?? value.link_text);
 
       insertStatement.run(
         toString(value.id),
@@ -585,6 +651,8 @@ function writeProjects(db: Database.Database, data: unknown) {
         toString(value.image),
         JSON.stringify(tags),
         toString(value.period),
+        rawLink,
+        rawLinkText,
         index
       );
     });
@@ -801,11 +869,15 @@ type DocumentRow = {
   title: string;
   href: string;
   type: string;
+  category: string | null;
 };
 
 type MagazineIssueRow = {
   id: string;
   title: string;
+  school_year: string | null;
+  editorial_team: string | null;
+  description: string | null;
   pdf_url: string;
   cover: string;
 };
@@ -832,17 +904,61 @@ function readDocuments(db: Database.Database): DocumentsData {
     db,
     "documents:select-all",
     `
-      SELECT id, title, href, type
+      SELECT id, title, href, type, category
       FROM documents
       ORDER BY sort_order ASC
     `
   ).all() as DocumentRow[];
 
+  let categoryRows: Array<{ name: string }> = [];
+  try {
+    categoryRows = prepare(
+      db,
+      "document-categories:select-all",
+      `
+        SELECT name
+        FROM document_categories
+        ORDER BY sort_order ASC
+      `
+    ).all() as Array<{ name: string }>;
+  } catch {
+    categoryRows = [];
+  }
+
+  const defaultCategories = ["Examene", "Activitati extrascolare", "Tipizate – Şabloane"];
+  const categoriesSet = new Set<string>();
+  const mergedCategories: string[] = [];
+
+  categoryRows.forEach((row) => {
+    const name = row.name?.trim();
+    if (name && !categoriesSet.has(name)) {
+      categoriesSet.add(name);
+      mergedCategories.push(name);
+    }
+  });
+
+  if (mergedCategories.length === 0) {
+    defaultCategories.forEach((cat) => {
+      if (!categoriesSet.has(cat)) {
+        categoriesSet.add(cat);
+        mergedCategories.push(cat);
+      }
+    });
+  }
+
+  documents.forEach((doc) => {
+    const cat = doc.category?.trim();
+    if (cat && !categoriesSet.has(cat)) {
+      categoriesSet.add(cat);
+      mergedCategories.push(cat);
+    }
+  });
+
   const magazineIssues = prepare(
     db,
     "magazine-issues:select-all",
     `
-      SELECT id, title, pdf_url, cover
+      SELECT id, title, school_year, editorial_team, description, pdf_url, cover
       FROM magazine_issues
       ORDER BY sort_order ASC
     `
@@ -880,10 +996,15 @@ function readDocuments(db: Database.Database): DocumentsData {
       title: item.title,
       href: item.href,
       type: item.type,
+      category: item.category?.trim() || "Tipizate – Şabloane",
     })),
+    documentCategories: mergedCategories,
     magazineIssues: magazineIssues.map((item) => ({
       id: item.id,
       title: item.title,
+      schoolYear: item.school_year?.trim() || undefined,
+      editorialTeam: item.editorial_team?.trim() || undefined,
+      description: item.description?.trim() || undefined,
       pdfUrl: item.pdf_url,
       cover: item.cover,
     })),
@@ -910,11 +1031,25 @@ function writeDocuments(db: Database.Database, data: unknown) {
   const source = toObject(data);
 
   const documents = toArray<unknown>(source.documents);
+  const rawDocumentCategories = toArray<unknown>(source.documentCategories);
   const magazineIssues = toArray<unknown>(source.magazineIssues);
   const scheduleBlocks = toArray<unknown>(source.scheduleBlocks);
   const timetableRows = toArray<unknown>(source.timetableRows);
 
   const deleteDocuments = prepare(db, "documents:delete-all", "DELETE FROM documents");
+  const deleteCategories = prepare(
+    db,
+    "document-categories:delete-all",
+    "DELETE FROM document_categories"
+  );
+  const insertCategory = prepare(
+    db,
+    "document-categories:insert",
+    `
+      INSERT INTO document_categories (id, name, sort_order)
+      VALUES (?, ?, ?)
+    `
+  );
   const deleteMagazineIssues = prepare(
     db,
     "magazine-issues:delete-all",
@@ -935,8 +1070,8 @@ function writeDocuments(db: Database.Database, data: unknown) {
     db,
     "documents:insert",
     `
-      INSERT INTO documents (id, title, href, type, sort_order)
-      VALUES (?, ?, ?, ?, ?)
+      INSERT INTO documents (id, title, href, type, category, sort_order)
+      VALUES (?, ?, ?, ?, ?, ?)
     `
   );
 
@@ -944,8 +1079,8 @@ function writeDocuments(db: Database.Database, data: unknown) {
     db,
     "magazine-issues:insert",
     `
-      INSERT INTO magazine_issues (id, title, pdf_url, cover, sort_order)
-      VALUES (?, ?, ?, ?, ?)
+      INSERT INTO magazine_issues (id, title, school_year, editorial_team, description, pdf_url, cover, sort_order)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `
   );
 
@@ -990,9 +1125,49 @@ function writeDocuments(db: Database.Database, data: unknown) {
 
   const transaction = db.transaction(() => {
     deleteDocuments.run();
+    try {
+      deleteCategories.run();
+    } catch {
+      // Table may not exist yet in rare cases
+    }
     deleteMagazineIssues.run();
     deleteScheduleBlocks.run();
     deleteTimetableRows.run();
+
+    const savedCategorySet = new Set<string>();
+    const categoriesToPersist: string[] = [];
+
+    rawDocumentCategories.forEach((raw) => {
+      const name = toString(raw).trim();
+      if (name && !savedCategorySet.has(name)) {
+        savedCategorySet.add(name);
+        categoriesToPersist.push(name);
+      }
+    });
+
+    ["Examene", "Activitati extrascolare", "Tipizate – Şabloane"].forEach((cat) => {
+      if (!savedCategorySet.has(cat)) {
+        savedCategorySet.add(cat);
+        categoriesToPersist.push(cat);
+      }
+    });
+
+    documents.forEach((item) => {
+      const value = toObject(item);
+      const cat = toString(value.category).trim() || "Tipizate – Şabloane";
+      if (!savedCategorySet.has(cat)) {
+        savedCategorySet.add(cat);
+        categoriesToPersist.push(cat);
+      }
+    });
+
+    categoriesToPersist.forEach((catName, index) => {
+      try {
+        insertCategory.run(`cat-${index}`, catName, index);
+      } catch {
+        // Ignore duplicate insert errors
+      }
+    });
 
     documents.forEach((item, index) => {
       const value = toObject(item);
@@ -1001,6 +1176,7 @@ function writeDocuments(db: Database.Database, data: unknown) {
         toString(value.title),
         toString(value.href),
         toString(value.type),
+        toString(value.category).trim() || "Tipizate – Şabloane",
         index
       );
     });
@@ -1010,6 +1186,9 @@ function writeDocuments(db: Database.Database, data: unknown) {
       insertMagazineIssue.run(
         toString(value.id),
         toString(value.title),
+        toString(value.schoolYear ?? ""),
+        toString(value.editorialTeam ?? ""),
+        toString(value.description ?? ""),
         toString(value.pdfUrl),
         toString(value.cover),
         index

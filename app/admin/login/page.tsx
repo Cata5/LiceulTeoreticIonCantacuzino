@@ -61,6 +61,12 @@ export default function AdminLoginPage() {
 
   // Check initial account lockout and 2FA status
   useEffect(() => {
+    // If on GitHub Pages, forward directly to /admin preview
+    if (typeof window !== "undefined" && window.location.hostname.endsWith("github.io")) {
+      router.replace("/admin");
+      return;
+    }
+
     let active = true;
 
     async function checkStatus() {
@@ -368,6 +374,17 @@ export default function AdminLoginPage() {
               >
                 {isSubmitting ? "Se verifică..." : totpRequired ? "Verificare & Conectare" : "Conectare"}
               </Button>
+
+              <div className="mt-3 text-center">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => router.push("/admin")}
+                  className="w-full text-xs text-muted-foreground hover:text-foreground"
+                >
+                  Accesează panoul în modul previzualizare (fără parolă)
+                </Button>
+              </div>
             </form>
           </>
         ) : (

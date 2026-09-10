@@ -12,7 +12,8 @@
     "admin:reset-2fa": "node scripts/reset-admin-2fa.mjs",
     "admin:credentials": "node scripts/set-admin-credentials.mjs",
     "test:security": "tsx scripts/test-2fa-lifecycle.ts",
-    "db:migrate": "tsx scripts/migrate-json-to-sqlite.ts"
+    "db:migrate": "tsx scripts/migrate-json-to-sqlite.ts",
+    "admin:export": "tsx scripts/export-admin-data.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",

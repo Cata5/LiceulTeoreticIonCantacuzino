@@ -1,0 +1,39 @@
+{
+  "home": {
+    "hero": {
+      "badge": "✦ Învățământ liceal și postliceal · Pitești, Argeș",
+      "title": "Liceul Teoretic Ion Cantacuzino",
+      "tagline": "„Fii precum o stea, având propria ta lege și propria ta traiectorie” – Ion Cantacuzino",
+      "description": "Învățământ liceal și postliceal de sănătate și asistență pedagogică (AMG și AMF), cu tradiție și rezultate în comunitatea din Pitești.",
+      "image": "/LiceulTeoreticIonCantacuzino/images/liceu1_1.jpg",
+      "alt": "Clădirea Liceului Teoretic Ion Cantacuzino"
+    },
+    "aboutOverview": {
+      "title": "Despre liceu",
+      "subtitle": "O instituție cu tradiție în învățământul sanitar din Argeș, care continuă astăzi o ofertă educațională liceală și postliceală modernă."
+    },
+    "stats": []
+  },
+  "contact": {
+    "title": "Contact",
+    "description": "Ne poti contacta telefonic, prin email sau direct la sediul liceului.",
+    "image": "/images/ion-cantacuzino.png",
+    "alt": "Sigla Liceului Teoretic Ion Cantacuzino"
+  },
+  "ofertaEducationala": {
+    "title": "Ofertă educațională",
+    "description": "Alege traseul educațional potrivit: liceu sau postliceală.",
+    "image": "/images/liceu1_1.jpg",
+    "alt": "Clădirea Liceului Teoretic Ion Cantacuzino"
+  },
+  "termeniSiConditii": {
+    "title": "Termeni și Condiții de Utilizare",
+    "description": "Condițiile generale de utilizare a platformei web oficiale a Liceului Teoretic „Ion Cantacuzino” din Pitești.",
+    "dispozitiiGenerale": "Prezentul document stabilește termenii și condițiile de utilizare a site-ului oficial al unității de învățământ preuniversitar de stat Liceul Teoretic „Ion Cantacuzino” Pitești. Prin navigarea pe acest site, acceptați necondiționat termenii prezentați mai jos.",
+    "scopulPlatformei": "Site-ul este creat și administrat cu scop educațional, civic și de utilitate publică, pentru a facilita informarea elevilor, părinților și publicului privind oferta educațională, orarul cursurilor, calendarele examenelor și proiectele liceului.",
+    "proprietateIntelectuala": "Toate materialele publicate pe acest site (sigla, elementele de identitate vizuală ale liceului, articolele de presă școlară, revista liceului, fotografiile și documentele) sunt protejate de legislația privind dreptul de autor (Legea nr. 8/1996). Preluarea este permisă doar în scop educațional și non-comercial cu citarea sursei.",
+    "acurateteInformatii": "Conducerea și colectivul liceului depun toate eforturile pentru ca datele publicate să fie actuale și corecte. În cazul oricăror neconcordanțe, documentele aprobate oficial de Consiliul de Administrație și afișate la avizierul fizic al liceului prevalează din punct de vedere juridic.",
+    "utilizareAcceptabila": "Utilizatorii se obligă să nu utilizeze formularele de contact pentru mesaje nesolicitate (spam), conținut calomnios sau tentative de compromitere a securității platformei. Orice tentativă de acces neautorizat va fi sesizată autorităților competente.",
+    "contactLitigii": "Pentru orice întrebări sau sesizări privind termenii de utilizare, vă rugăm să vă adresați secretariatului liceului la telefon (+40 248) 282 250 sau prin email la liceulteoreticioncantacuzino@yahoo.com."
+  }
+}

@@ -117,16 +117,16 @@ export default function RootLayout({
 
   return (
     <html lang="ro" className={`${sora.variable} ${lora.variable}`}>
-      <body className="min-h-dvh bg-background text-foreground antialiased pb-16 md:pb-0">
+      <body className="min-h-dvh bg-background text-foreground antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(buildOrganizationSchema(settings)),
           }}
         />
-        <div className="relative min-h-dvh overflow-x-clip">
+        <div className="relative flex min-h-dvh flex-col overflow-x-clip">
           <Navbar data={settings} />
-          <main>{children}</main>
+          <main className="flex-1">{children}</main>
           <Footer />
         </div>
         <StickyMobileBar data={settings} />

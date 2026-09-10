@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, FlaskConical, Puzzle, ScrollText } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FlaskConical, Puzzle, ScrollText } from "lucide-react";
 
 import EmptyState from "@/components/EmptyState";
 import Layout from "@/components/Layout";
@@ -50,13 +50,26 @@ export default function ProiectePage() {
               <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
                 {project.summary}
               </p>
-              <Link
-                href={`/proiecte/${project.slug}`}
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark"
-              >
-                Vezi proiectul
-                <ArrowRight className="size-4" />
-              </Link>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+                <Link
+                  href={`/proiecte/${project.slug}`}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark"
+                >
+                  Vezi proiectul
+                  <ArrowRight className="size-4" />
+                </Link>
+                {project.link && project.link.trim() !== "" && (
+                  <a
+                    href={project.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    {project.linkText?.trim() || "Vezi aici"}
+                    <ArrowUpRight className="size-3.5" />
+                  </a>
+                )}
+              </div>
             </Card>
           ))}
         </div>

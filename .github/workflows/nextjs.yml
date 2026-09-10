@@ -44,9 +44,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Export admin data for static preview
+        run: npm run admin:export
+
       - name: Remove server-only routes for static export
         run: |
-          rm -rf app/admin
           rm -rf app/api
           rm -f app/sitemap.ts
           rm -f app/robots.ts

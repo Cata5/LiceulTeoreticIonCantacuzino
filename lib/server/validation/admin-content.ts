@@ -74,6 +74,7 @@ const newsItemSchema = z
     ]),
     image: safeUrl,
     sourceUrl: safeUrl,
+    externalUrl: safeUrl.optional(),
   })
   .strict();
 
@@ -87,6 +88,9 @@ const projectItemSchema = z
     image: safeUrl,
     tags: z.array(requiredString(80)).min(1).max(20),
     period: requiredString(80),
+    link: safeUrl.or(z.literal("")).optional(),
+    linkText: boundedString(120).optional(),
+    externalUrl: safeUrl.or(z.literal("")).optional(),
   })
   .strict();
 
@@ -130,6 +134,7 @@ const documentItemSchema = z
     title: requiredString(220),
     href: safeUrl,
     type: requiredString(40),
+    category: boundedString(120).optional().default("Tipizate – Şabloane"),
   })
   .strict();
 
@@ -137,6 +142,9 @@ const magazineIssueSchema = z
   .object({
     id: idString,
     title: requiredString(220),
+    schoolYear: boundedString(60).optional(),
+    editorialTeam: boundedString(1000).optional(),
+    description: boundedString(1500).optional(),
     pdfUrl: safeUrl,
     cover: safeUrl,
   })
@@ -313,7 +321,19 @@ const settingsDataSchema = z
               })
               .strict()
           )
-          .max(20),
+          .max(40),
+        topBarLinks: z
+          .array(
+            z
+              .object({
+                title: requiredString(60),
+                href: requiredString(300),
+              })
+              .strict()
+          )
+          .max(40)
+          .optional()
+          .default([]),
       })
       .strict(),
     footer: z
@@ -343,6 +363,7 @@ const entitySchemaMap: Record<AdminEntity, z.ZodTypeAny> = {
   documents: z
     .object({
       documents: z.array(documentItemSchema).max(600),
+      documentCategories: z.array(requiredString(120)).max(100).optional().default([]),
       magazineIssues: z.array(magazineIssueSchema).max(400),
       scheduleBlocks: z.array(scheduleBlockSchema).max(600),
       schedulePdfUrl: safeUrl,

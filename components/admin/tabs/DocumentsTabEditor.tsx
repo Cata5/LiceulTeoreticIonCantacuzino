@@ -4,8 +4,11 @@ import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Calendar, FileText, Plus, Trash2, Upload } from "lucide-react";
 import type { AdminEntityTabProps } from "@/components/admin/editor-types";
 import { GenericEntityTabEditor } from "@/components/admin/tabs/GenericEntityTabEditor";
+import { DocumentsSectionEditor } from "@/components/admin/tabs/DocumentsSectionEditor";
+import { MagazineSectionEditor } from "@/components/admin/tabs/MagazineSectionEditor";
 import {
   isJsonObject,
   type DocumentsAdminView,
@@ -270,21 +273,73 @@ export function DocumentsTabEditor({
     }
   };
 
+  const timetableRowsFromDraft = useMemo(() => {
+    if (!draftData || !isJsonObject(draftData) || !Array.isArray(draftData.timetableRows)) {
+      return [] as TimetableRowDraft[];
+    }
+    return draftData.timetableRows as unknown as TimetableRowDraft[];
+  }, [draftData]);
+
+  useEffect(() => {
+    if (activeDocumentView === "orar" && timetableRowsFromDraft.length > 0 && editableRows.length === 0) {
+      setEditableRows(timetableRowsFromDraft);
+    }
+  }, [activeDocumentView, timetableRowsFromDraft, editableRows.length]);
+
   const handleRowFieldChange = (
     rowId: string,
-    field: "subject" | "teacher" | "room",
+    field: "subject" | "teacher" | "room" | "interval" | "day" | "className",
     value: string
   ) => {
-    setEditableRows((previousRows) =>
-      previousRows.map((row) =>
+    setEditableRows((previousRows) => {
+      const updated = previousRows.map((row) =>
         row.id === rowId
           ? {
               ...row,
               [field]: value,
+              ...(field === "className"
+                ? { classId: value.toLowerCase().replace(/[^a-z0-9]/g, "-") }
+                : {}),
             }
           : row
-      )
-    );
+      );
+      onValueChange(["timetableRows"], updated as unknown as JsonValue);
+      return updated;
+    });
+  };
+
+  const handleAddRow = () => {
+    const selectedClass = classFilter || (classOptions[0] || "Clasa a IX-a A");
+    const newRow: TimetableRowDraft = {
+      id: `row-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      classId: selectedClass.toLowerCase().replace(/[^a-z0-9]/g, "-"),
+      className: selectedClass,
+      day: dayFilter || "Luni",
+      interval: "08:00 - 08:50",
+      subject: subjectFilter || "Limba și literatura română",
+      teacher: teacherFilter || "Prof. Nespecificat",
+      room: "Sala 101",
+    };
+
+    setEditableRows((prev) => {
+      const updated = [newRow, ...prev];
+      onValueChange(["timetableRows"], updated as unknown as JsonValue);
+      return updated;
+    });
+  };
+
+  const handleDeleteRow = (rowId: string) => {
+    const target = editableRows.find((r) => r.id === rowId);
+    const confirmMsg = target
+      ? `Sigur doriți să ștergeți ora "${target.subject}" (${target.day}, ${target.interval}) pentru ${target.className}?`
+      : "Sigur doriți să ștergeți această oră din orar?";
+    if (!window.confirm(confirmMsg)) return;
+
+    setEditableRows((prev) => {
+      const updated = prev.filter((r) => r.id !== rowId);
+      onValueChange(["timetableRows"], updated as unknown as JsonValue);
+      return updated;
+    });
   };
 
   const getTeacherChoicesForRow = (row: TimetableRowDraft) => {
@@ -386,249 +441,320 @@ export function DocumentsTabEditor({
   return (
     <div className="space-y-6">
       {activeDocumentView === "orar" ? (
-        <div className="space-y-4 rounded-2xl border border-border bg-background/50 p-4 lg:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-6 rounded-2xl border border-border bg-background/50 p-4 lg:p-6 shadow-sm">
+          {/* Header & Main Actions */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/70 pb-4">
             <div>
-              <h3 className="text-base font-semibold">Import Orar din fișier PDF</h3>
-              <p className="text-sm text-muted-foreground">
-                Încărcați un fișier PDF, procesați tabelul și aplicați rezultatele înainte de salvare.
+              <div className="flex items-center gap-2.5">
+                <Calendar className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold tracking-tight">Gestiune & Editare Orar Școlar</h3>
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Vizualizați și editați orele existente, adăugați manual ore noi sau importați date actualizate dintr-un PDF.
               </p>
             </div>
-            <span className="rounded-full border border-border bg-background px-3 py-1 text-xs text-muted-foreground">
-              Rânduri curente: {currentRowsCount}
-            </span>
-          </div>
-
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-muted-foreground">Fișier PDF sursă</span>
-            <Input value={currentPdfUrl} readOnly className="h-9 rounded-xl px-3 shadow-sm" />
-          </label>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Input
-              type="file"
-              accept="application/pdf"
-              className="max-w-md"
-              disabled={isSchedulePdfUploading || isParsing}
-              onChange={handleSchedulePdfUpload}
-            />
-            <Button onClick={handleParsePdf} disabled={!canParseSource || isParsing || isSchedulePdfUploading}>
-              {isParsing ? "Se procesează..." : "Procesează PDF"}
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={handleApplyParsedRows}
-              disabled={!parseResult?.pdfUrl || editableRows.length === 0}
-            >
-              Aplică rândurile în orar
-            </Button>
-          </div>
-
-          {parseError ? <p className="text-sm text-red-600 dark:text-red-300">{parseError}</p> : null}
-
-          {parseResult?.summary ? (
-            <p className="text-sm text-muted-foreground">
-              Au fost detectate {parseResult.summary.rowCount} rânduri din {parseResult.summary.totalLines} linii analizate.
-              În previzualizare sunt disponibile {editableRows.length} rânduri.
-            </p>
-          ) : null}
-
-          {parseResult?.diagnostics ? (
-            <p className="text-xs text-muted-foreground">
-              Tabele detectate în PDF: {parseResult.diagnostics.tableCount}
-            </p>
-          ) : null}
-
-          {parseResult?.warnings && parseResult.warnings.length > 0 ? (
-            <div className="space-y-1 rounded-xl border border-amber-300/60 bg-amber-50/70 p-3 text-sm text-amber-900 dark:border-amber-400/40 dark:bg-amber-500/10 dark:text-amber-200">
-              {parseResult.warnings.map((warning, index) => (
-                <p key={`warning-${index}`}>{warning}</p>
-              ))}
+            <div className="flex items-center gap-3">
+              <span className="rounded-full border border-border bg-muted/40 px-3 py-1 text-xs font-semibold text-muted-foreground">
+                {editableRows.length} ore în orar
+              </span>
+              <Button
+                type="button"
+                onClick={handleAddRow}
+                className="gap-2 shadow-sm font-medium"
+              >
+                <Plus className="h-4 w-4" />
+                Adaugă oră în orar
+              </Button>
             </div>
-          ) : null}
+          </div>
 
-          {parseResult?.diagnostics?.skippedSamples && parseResult.diagnostics.skippedSamples.length > 0 ? (
-            <details className="rounded-xl border border-border bg-background/70 p-3 text-sm">
-              <summary className="cursor-pointer font-medium">Exemple de rânduri neinterpretate</summary>
-              <div className="mt-2 space-y-1 text-muted-foreground">
-                {parseResult.diagnostics.skippedSamples.slice(0, 12).map((sample, index) => (
-                  <p key={`sample-${index}`} className="rounded-md bg-muted/40 px-2 py-1">
-                    {sample}
-                  </p>
-                ))}
-              </div>
-            </details>
-          ) : null}
+          {/* Collapsible PDF Import Section */}
+          <details className="group rounded-xl border border-border/80 bg-muted/10 p-4 transition-all">
+            <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-sm text-foreground select-none">
+              <span className="flex items-center gap-2">
+                <Upload className="h-4 w-4 text-primary" />
+                Import automat din fișier PDF (opțional)
+              </span>
+              <span className="text-xs text-muted-foreground group-open:rotate-180 transition-transform duration-200">
+                ▼
+              </span>
+            </summary>
 
-          {editableRows.length > 0 ? (
-            <div className="space-y-3">
-              <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-5">
-                <label className="text-xs text-muted-foreground">
-                  Clasă
-                  <select
-                    className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2 text-sm"
-                    value={classFilter}
-                    onChange={(event) => setClassFilter(event.target.value)}
+            <div className="mt-4 space-y-3 pt-3 border-t border-border/50">
+              <p className="text-xs text-muted-foreground">
+                Dacă aveți un tabel PDF oficial generat de secretariat, încărcați-l pentru a extrage automat rândurile de orar.
+              </p>
+
+              <label className="flex flex-col gap-1.5 text-xs">
+                <span className="font-medium text-muted-foreground">Fișier PDF sursă curent</span>
+                <Input value={currentPdfUrl} readOnly className="h-8 rounded-lg px-3 text-xs bg-muted/30" />
+              </label>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Input
+                  type="file"
+                  accept="application/pdf"
+                  className="max-w-md h-9 text-xs"
+                  disabled={isSchedulePdfUploading || isParsing}
+                  onChange={handleSchedulePdfUpload}
+                />
+                <Button
+                  size="sm"
+                  onClick={handleParsePdf}
+                  disabled={!canParseSource || isParsing || isSchedulePdfUploading}
+                >
+                  {isParsing ? "Se procesează..." : "Procesează PDF"}
+                </Button>
+                {parseResult?.pdfUrl && (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={handleApplyParsedRows}
                   >
-                    <option value="">Toate clasele</option>
-                    {classOptions.map((option) => (
-                      <option key={`filter-class-${option}`} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="text-xs text-muted-foreground">
-                  Zi
-                  <select
-                    className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2 text-sm"
-                    value={dayFilter}
-                    onChange={(event) => setDayFilter(event.target.value)}
-                  >
-                    <option value="">Toate zilele</option>
-                    {DAY_OPTIONS.map((option) => (
-                      <option key={`filter-day-${option}`} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="text-xs text-muted-foreground">
-                  Disciplină
-                  <select
-                    className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2 text-sm"
-                    value={subjectFilter}
-                    onChange={(event) => setSubjectFilter(event.target.value)}
-                  >
-                    <option value="">Toate disciplinele</option>
-                    {subjectOptions.map((option) => (
-                      <option key={`filter-subject-${option}`} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="text-xs text-muted-foreground">
-                  Profesor
-                  <select
-                    className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2 text-sm"
-                    value={teacherFilter}
-                    onChange={(event) => setTeacherFilter(event.target.value)}
-                  >
-                    <option value="">Toți profesorii</option>
-                    {teacherOptions.map((option) => (
-                      <option key={`filter-teacher-${option}`} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="text-xs text-muted-foreground">
-                  Căutare
-                  <Input
-                    className="mt-1 h-9"
-                    value={searchFilter}
-                    onChange={(event) => setSearchFilter(event.target.value)}
-                    placeholder="clasă, disciplină, sală..."
-                  />
-                </label>
+                    Înlocuiește orarul cu cel din PDF
+                  </Button>
+                )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-medium text-muted-foreground">
-                  Previzualizare editabilă (primele {previewRows.length} din {filteredRows.length} rânduri filtrate)
+              {parseError ? <p className="text-xs text-red-600 dark:text-red-300">{parseError}</p> : null}
+
+              {parseResult?.summary ? (
+                <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                  Au fost detectate {parseResult.summary.rowCount} rânduri din {parseResult.summary.totalLines} linii analizate.
                 </p>
-                <p className="text-xs text-muted-foreground">
-                  Profesorul este limitat la materia detectată, conform listei din pagina Profesori.
-                </p>
-              </div>
+              ) : null}
 
-              {previewRows.length > 0 ? (
-                <div className="overflow-x-auto rounded-xl border border-border">
-                  <table className="min-w-full text-left text-sm">
-                    <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
-                      <tr>
-                        <th className="px-3 py-2">Clasă</th>
-                        <th className="px-3 py-2">Zi</th>
-                        <th className="px-3 py-2">Interval</th>
-                        <th className="px-3 py-2">Disciplină</th>
-                        <th className="px-3 py-2">Profesor</th>
-                        <th className="px-3 py-2">Sală</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {previewRows.map((row) => {
-                        const teacherChoices = getTeacherChoicesForRow(row);
-
-                        return (
-                          <tr key={`${row.id}-${row.day}-${row.interval}`} className="border-t border-border/70">
-                            <td className="px-3 py-2 font-medium">{row.className}</td>
-                            <td className="px-3 py-2">{row.day}</td>
-                            <td className="px-3 py-2">{row.interval}</td>
-                            <td className="px-3 py-2">
-                              <Input
-                                className="h-8 min-w-[120px]"
-                                value={row.subject}
-                                onChange={(event) =>
-                                   handleRowFieldChange(row.id, "subject", event.target.value)
-                                }
-                              />
-                            </td>
-                            <td className="px-3 py-2">
-                              <select
-                                className="h-8 min-w-[220px] rounded-lg border border-border bg-background px-2"
-                                value={row.teacher}
-                                onChange={(event) =>
-                                  handleRowFieldChange(row.id, "teacher", event.target.value)
-                                }
-                              >
-                                {teacherChoices.map((teacher) => (
-                                  <option
-                                    key={`${row.id}-${teacher.name}-${teacher.subject}`}
-                                    value={teacher.name}
-                                  >
-                                    {teacher.name}
-                                    {teacher.subject ? ` (${teacher.subject})` : ""}
-                                  </option>
-                                ))}
-                              </select>
-                            </td>
-                            <td className="px-3 py-2">
-                              <Input
-                                className="h-8 min-w-[120px]"
-                                value={row.room ?? ""}
-                                placeholder="Sală"
-                                onChange={(event) =>
-                                  handleRowFieldChange(row.id, "room", event.target.value)
-                                }
-                              />
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+              {parseResult?.warnings && parseResult.warnings.length > 0 ? (
+                <div className="space-y-1 rounded-lg border border-amber-300/60 bg-amber-50/70 p-2 text-xs text-amber-900 dark:border-amber-400/40 dark:bg-amber-500/10 dark:text-amber-200">
+                  {parseResult.warnings.map((warning, index) => (
+                    <p key={`warning-${index}`}>{warning}</p>
+                  ))}
                 </div>
-              ) : (
-                <p className="rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
-                  Nu există rânduri pentru filtrele selectate. Modificați filtrele pentru a vizualiza datele.
-                </p>
-              )}
+              ) : null}
             </div>
-          ) : null}
+          </details>
+
+          {/* Filtering controls */}
+          <div className="space-y-3">
+            <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+              <label className="text-xs font-medium text-muted-foreground">
+                Clasă
+                <select
+                  className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2.5 text-sm"
+                  value={classFilter}
+                  onChange={(event) => setClassFilter(event.target.value)}
+                >
+                  <option value="">Toate clasele</option>
+                  {classOptions.map((option) => (
+                    <option key={`filter-class-${option}`} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="text-xs font-medium text-muted-foreground">
+                Zi
+                <select
+                  className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2.5 text-sm"
+                  value={dayFilter}
+                  onChange={(event) => setDayFilter(event.target.value)}
+                >
+                  <option value="">Toate zilele</option>
+                  {DAY_OPTIONS.map((option) => (
+                    <option key={`filter-day-${option}`} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="text-xs font-medium text-muted-foreground">
+                Disciplină
+                <select
+                  className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2.5 text-sm"
+                  value={subjectFilter}
+                  onChange={(event) => setSubjectFilter(event.target.value)}
+                >
+                  <option value="">Toate disciplinele</option>
+                  {subjectOptions.map((option) => (
+                    <option key={`filter-subject-${option}`} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="text-xs font-medium text-muted-foreground">
+                Profesor
+                <select
+                  className="mt-1 h-9 w-full rounded-xl border border-border bg-background px-2.5 text-sm"
+                  value={teacherFilter}
+                  onChange={(event) => setTeacherFilter(event.target.value)}
+                >
+                  <option value="">Toți profesorii</option>
+                  {teacherOptions.map((option) => (
+                    <option key={`filter-teacher-${option}`} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="text-xs font-medium text-muted-foreground">
+                Căutare liberă
+                <Input
+                  className="mt-1 h-9"
+                  value={searchFilter}
+                  onChange={(event) => setSearchFilter(event.target.value)}
+                  placeholder="clasă, disciplină, sală..."
+                />
+              </label>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-muted-foreground">
+              <span>
+                Afișare: <strong className="text-foreground">{previewRows.length}</strong> din{" "}
+                <strong className="text-foreground">{filteredRows.length}</strong> filtrate (total {editableRows.length} ore)
+              </span>
+              <span>
+                Toate modificările se salvează odată cu apăsarea butonului &bdquo;Salvează modificările&rdquo; din antetul paginii.
+              </span>
+            </div>
+
+            {/* Timetable Table */}
+            {previewRows.length > 0 ? (
+              <div className="overflow-x-auto rounded-xl border border-border bg-background">
+                <table className="min-w-full text-left text-sm">
+                  <thead className="bg-muted/60 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <tr>
+                      <th className="px-3 py-2.5">Clasă</th>
+                      <th className="px-3 py-2.5">Zi</th>
+                      <th className="px-3 py-2.5">Interval</th>
+                      <th className="px-3 py-2.5">Disciplină</th>
+                      <th className="px-3 py-2.5">Profesor</th>
+                      <th className="px-3 py-2.5">Sală</th>
+                      <th className="px-3 py-2.5 text-right">Acțiuni</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60">
+                    {previewRows.map((row) => {
+                      const teacherChoices = getTeacherChoicesForRow(row);
+
+                      return (
+                        <tr key={row.id} className="hover:bg-muted/30 transition-colors">
+                          <td className="px-3 py-2">
+                            <Input
+                              className="h-8 min-w-[130px] text-xs font-medium"
+                              value={row.className}
+                              onChange={(e) => handleRowFieldChange(row.id, "className", e.target.value)}
+                            />
+                          </td>
+                          <td className="px-3 py-2">
+                            <select
+                              className="h-8 rounded-lg border border-border bg-background px-2 text-xs"
+                              value={row.day}
+                              onChange={(e) => handleRowFieldChange(row.id, "day", e.target.value)}
+                            >
+                              {DAY_OPTIONS.map((d) => (
+                                <option key={d} value={d}>
+                                  {d}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td className="px-3 py-2">
+                            <Input
+                              className="h-8 min-w-[105px] text-xs"
+                              value={row.interval}
+                              placeholder="08:00 - 08:50"
+                              onChange={(e) => handleRowFieldChange(row.id, "interval", e.target.value)}
+                            />
+                          </td>
+                          <td className="px-3 py-2">
+                            <Input
+                              className="h-8 min-w-[140px] text-xs"
+                              value={row.subject}
+                              placeholder="Disciplină"
+                              onChange={(e) => handleRowFieldChange(row.id, "subject", e.target.value)}
+                            />
+                          </td>
+                          <td className="px-3 py-2">
+                            <select
+                              className="h-8 min-w-[180px] max-w-[240px] rounded-lg border border-border bg-background px-2 text-xs"
+                              value={row.teacher}
+                              onChange={(e) => handleRowFieldChange(row.id, "teacher", e.target.value)}
+                            >
+                              {teacherChoices.map((teacher) => (
+                                <option
+                                  key={`${row.id}-${teacher.name}-${teacher.subject}`}
+                                  value={teacher.name}
+                                >
+                                  {teacher.name}
+                                  {teacher.subject ? ` (${teacher.subject})` : ""}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td className="px-3 py-2">
+                            <Input
+                              className="h-8 min-w-[90px] text-xs"
+                              value={row.room ?? ""}
+                              placeholder="Sală"
+                              onChange={(e) => handleRowFieldChange(row.id, "room", e.target.value)}
+                            />
+                          </td>
+                          <td className="px-3 py-2 text-right">
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteRow(row.id)}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+                              title="Șterge ora din orar"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-border bg-muted/20 p-8 text-center">
+                <p className="text-sm font-medium text-muted-foreground">
+                  {editableRows.length === 0
+                    ? "Orarul este gol. Puteți adăuga manual o oră sau importa un fișier PDF."
+                    : "Nu există rânduri pentru filtrele selectate. Modificați filtrele pentru a vizualiza datele."}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleAddRow}
+                  className="mt-3 gap-1.5"
+                >
+                  <Plus className="h-4 w-4" />
+                  Adaugă prima oră
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
       ) : null}
 
-      {activeDocumentView !== "orar" ? (
-        <GenericEntityTabEditor
-          {...props}
-          draftData={filteredDraftData}
-          selectedSectionKey={selectedSectionKey}
-          onSelectSection={onSelectSection}
+      {activeDocumentView === "docs" ? (
+        <DocumentsSectionEditor
+          draftData={draftData}
+          onValueChange={onValueChange}
+          onFileBrowseUpload={onFileBrowseUpload}
+          isPathUploading={isPathUploading}
+        />
+      ) : null}
+
+      {activeDocumentView === "reviste" ? (
+        <MagazineSectionEditor
+          draftData={draftData}
           onValueChange={onValueChange}
           onFileBrowseUpload={onFileBrowseUpload}
           isPathUploading={isPathUploading}

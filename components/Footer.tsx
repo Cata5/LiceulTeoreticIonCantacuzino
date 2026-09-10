@@ -33,7 +33,7 @@ export default function Footer() {
   const siteConfig = settings.site;
 
   return (
-    <footer className="mt-20 bg-[#101614] text-white/80">
+    <footer className="mt-auto bg-[#101614] text-white/80 pb-16 md:pb-0">
       <div className="mx-auto grid w-full max-w-7xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.2fr_0.9fr_0.9fr_1fr] lg:px-8">
         {/* School identity */}
         <div>

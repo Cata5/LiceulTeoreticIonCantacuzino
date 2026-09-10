@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowUpRight } from "lucide-react";
 
 import Layout from "@/components/Layout";
 import NewsCard from "@/components/NewsCard";
@@ -124,14 +125,17 @@ export default async function NoutateDetaliuPage({ params }: NewsDetailPageProps
             <time className="rounded-full border border-border px-4 py-1.5 text-sm font-semibold text-muted-foreground dark:border-border">
               {formatRoDate(article.date)}
             </time>
-            <Link
-              href={article.sourceUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="ml-auto text-sm font-semibold text-green-800 transition-colors hover:text-green-700 hover:underline dark:text-green-600 dark:hover:text-green-500"
-            >
-              Sursa articol
-            </Link>
+            {article.sourceUrl && article.sourceUrl !== "#" && (
+              <a
+                href={article.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-green-800 transition-colors hover:text-green-700 hover:underline dark:text-green-600 dark:hover:text-green-500"
+              >
+                Sursă / Link extern
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            )}
           </div>
 
           <div className="space-y-6 text-lg leading-relaxed text-foreground/90 dark:text-slate-300">

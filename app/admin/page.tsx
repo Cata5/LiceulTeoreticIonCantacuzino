@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Eye, Info } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -79,15 +80,109 @@ function normalizeMagazineIssueForAdmin(item: JsonValue, index: number): JsonVal
   };
 }
 
+const DEFAULT_MAIN_NAVBAR_LINKS = [
+  { title: "Acasă", href: "/" },
+  { title: "Istoric", href: "/istoric-liceu" },
+  { title: "Ofertă educațională", href: "/oferta-educationala" },
+  { title: "Noutăți", href: "/noutati" },
+  { title: "Proiecte", href: "/proiecte" },
+  { title: "Profesori", href: "/profesori" },
+  { title: "Contact", href: "/contact" },
+];
+
+const DEFAULT_TOPBAR_NAVBAR_LINKS = [
+  { title: "Admitere", href: "/oferta-educationala" },
+  { title: "Orar", href: "/orar" },
+  { title: "Clase", href: "/clase" },
+  { title: "Rezultate", href: "/rezultate" },
+  { title: "Documente", href: "/documente" },
+  { title: "E-learning", href: "/elearning" },
+  { title: "Orientare", href: "/orientare" },
+];
+
 function normalizeEntityDataForAdmin(targetEntity: AdminEntity, data: JsonValue): JsonValue {
+  if (targetEntity === "settings" && isJsonObject(data)) {
+    const navbar = isJsonObject(data.navbar) ? { ...data.navbar } : {};
+    const links =
+      Array.isArray(navbar.links) && navbar.links.length > 0
+        ? navbar.links
+        : DEFAULT_MAIN_NAVBAR_LINKS;
+    const topBarLinks =
+      Array.isArray(navbar.topBarLinks) && navbar.topBarLinks.length > 0
+        ? navbar.topBarLinks
+        : DEFAULT_TOPBAR_NAVBAR_LINKS;
+
+    return {
+      ...data,
+      navbar: {
+        ...navbar,
+        links,
+        topBarLinks,
+      },
+    };
+  }
+
   if (targetEntity !== "documents" || !isJsonObject(data)) {
     return data;
   }
 
   const currentIssues = Array.isArray(data.magazineIssues) ? data.magazineIssues : [];
+  const currentDocs = Array.isArray(data.documents) ? data.documents : [];
+  const currentCategories = Array.isArray(data.documentCategories)
+    ? (data.documentCategories as string[])
+    : [];
+
+  const defaultCategories = ["Examene", "Activitati extrascolare", "Tipizate – Şabloane"];
+  const categorySet = new Set<string>();
+  const mergedCategories: string[] = [];
+
+  currentCategories.forEach((cat) => {
+    const trimmed = typeof cat === "string" ? cat.trim() : "";
+    if (trimmed && !categorySet.has(trimmed)) {
+      categorySet.add(trimmed);
+      mergedCategories.push(trimmed);
+    }
+  });
+
+  if (mergedCategories.length === 0) {
+    defaultCategories.forEach((cat) => {
+      if (!categorySet.has(cat)) {
+        categorySet.add(cat);
+        mergedCategories.push(cat);
+      }
+    });
+  }
+
+  const defaultCategory = mergedCategories[0] ?? "Documente Generale";
+
+  const normalizedDocs = currentDocs.map((item, index) => {
+    if (isJsonObject(item)) {
+      const cat =
+        typeof item.category === "string" && item.category.trim()
+          ? item.category.trim()
+          : defaultCategory;
+
+      if (!categorySet.has(cat)) {
+        categorySet.add(cat);
+        mergedCategories.push(cat);
+      }
+
+      return {
+        ...item,
+        id: typeof item.id === "string" && item.id ? item.id : `doc-${index + 1}`,
+        title: typeof item.title === "string" ? item.title : "Document nou",
+        href: typeof item.href === "string" ? item.href : "#",
+        type: typeof item.type === "string" ? item.type : "PDF",
+        category: cat,
+      };
+    }
+    return item;
+  });
 
   return {
     ...data,
+    documentCategories: mergedCategories,
+    documents: normalizedDocs,
     magazineIssues: currentIssues.map((item, index) =>
       normalizeMagazineIssueForAdmin(item, index)
     ),
@@ -194,11 +289,25 @@ function normalizeEmptyStringsForSave(
   return value;
 }
 
+function getStaticAdminDataUrl(targetEntity: string) {
+  if (typeof window !== "undefined") {
+    const pathname = window.location.pathname;
+    const parts = pathname.split("/").filter(Boolean);
+    const adminIndex = parts.indexOf("admin");
+    if (adminIndex > 0) {
+      const prefix = parts.slice(0, adminIndex).join("/");
+      return `/${prefix}/admin-data/${targetEntity}.json`;
+    }
+  }
+  return `/admin-data/${targetEntity}.json`;
+}
+
 export default function AdminPage() {
   const [entity, setEntity] = useState<AdminEntity>("news");
   const [documentView, setDocumentView] = useState<DocumentsAdminView>("docs");
   const [preferencesHydrated, setPreferencesHydrated] = useState(false);
   const [draftData, setDraftData] = useState<JsonValue | null>(null);
+  const [isDemoMode, setIsDemoMode] = useState(false);
 
   const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
   const [selectedSectionKey, setSelectedSectionKey] = useState<string | null>(null);
@@ -225,31 +334,64 @@ export default function AdminPage() {
     setError(null);
     setStatus(null);
 
+    let rawData: unknown = null;
+    let isStaticMode = false;
+
+    // 1. Try dynamic server API first
     try {
       const response = await fetch(`/api/admin/content?entity=${targetEntity}`, {
         cache: "no-store",
         credentials: "same-origin",
       });
 
-      const payload = (await response.json()) as {
-        data?: unknown;
-        error?: string;
-      };
-
       if (response.status === 401 || response.status === 403) {
         window.location.href = "/admin/login";
         return;
       }
 
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Nu am putut încărca datele.");
+      if (response.ok) {
+        const payload = (await response.json()) as {
+          data?: unknown;
+          error?: string;
+        };
+        if (payload.data !== undefined) {
+          rawData = payload.data;
+        }
       }
+    } catch {
+      // Dynamic API not reachable (e.g. static site or network error)
+    }
 
-      if (!isJsonValue(payload.data)) {
+    // 2. Fallback: on static hosting (GitHub Pages), load pre-exported JSON snapshot
+    if (rawData === null) {
+      try {
+        const staticUrl = getStaticAdminDataUrl(targetEntity);
+        const staticRes = await fetch(staticUrl, { cache: "no-cache" });
+        if (staticRes.ok) {
+          rawData = await staticRes.json();
+          isStaticMode = true;
+        }
+      } catch (staticErr) {
+        console.warn("Could not load static snapshot for", targetEntity, staticErr);
+      }
+    }
+
+    if (rawData === null) {
+      setError("Nu am putut încărca datele pentru această secțiune.");
+      setIsLoading(false);
+      return;
+    }
+
+    if (isStaticMode) {
+      setIsDemoMode(true);
+    }
+
+    try {
+      if (!isJsonValue(rawData)) {
         throw new Error("Datele primite nu sunt într-un format editabil.");
       }
 
-      const normalizedData = normalizeEntityDataForAdmin(targetEntity, payload.data);
+      const normalizedData = normalizeEntityDataForAdmin(targetEntity, rawData);
 
       setDraftData(normalizedData);
 
@@ -437,7 +579,44 @@ export default function AdminPage() {
               id: `revista-${nextIndex}`,
               title: nextTitle,
               pdfUrl: "#",
-              cover: "#",
+              cover: "",
+            },
+          ];
+        }
+
+        if (entity === "projects" && path.length === 0) {
+          const nextIndex = node.length + 1;
+          return [
+            ...node,
+            {
+              id: `proiect-${Date.now()}`,
+              slug: `proiect-${nextIndex}`,
+              title: `Proiect Nou ${nextIndex}`,
+              summary: "Scurt rezumat al proiectului...",
+              description: ["Primul paragraf al descrierii proiectului."],
+              image: "/images/transparent.svg",
+              tags: ["Educație"],
+              period: "2025 - 2026",
+              link: "",
+              linkText: "Vezi aici",
+            },
+          ];
+        }
+
+        if (entity === "news" && path.length === 0) {
+          const nextIndex = node.length + 1;
+          return [
+            ...node,
+            {
+              id: `noutate-${Date.now()}`,
+              slug: `noutate-${nextIndex}`,
+              title: `Noutate Nouă ${nextIndex}`,
+              excerpt: "Scurt rezumat al articolului...",
+              content: ["Primul paragraf al articolului."],
+              date: new Date().toISOString().slice(0, 10),
+              category: "Activitati",
+              image: "/images/transparent.svg",
+              sourceUrl: "#",
             },
           ];
         }
@@ -573,6 +752,17 @@ export default function AdminPage() {
       return;
     }
 
+    if (isDemoMode) {
+      setIsSaving(true);
+      setTimeout(() => {
+        setDraftData(normalizedDraftData);
+        setSavedDataSnapshot(JSON.stringify(normalizedDraftData));
+        setStatus("Modificările au fost aplicate temporar în memorie. Notă: Fiind pe o găzduire statică (GitHub Pages), salvarea pe disc necesită un server de producție cu backend activ.");
+        setIsSaving(false);
+      }, 350);
+      return;
+    }
+
     const csrfToken = getCookieValue("admin_csrf");
 
     setIsSaving(true);
@@ -617,6 +807,14 @@ export default function AdminPage() {
 
   const uploadFileToAdminStorage = useCallback(
     async (selectedFile: File) => {
+      if (isDemoMode) {
+        return new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve((reader.result as string) || "/images/transparent.svg");
+          reader.readAsDataURL(selectedFile);
+        });
+      }
+
       const csrfToken = getCookieValue("admin_csrf");
       const formData = new FormData();
 
@@ -648,7 +846,7 @@ export default function AdminPage() {
 
       return payload.url;
     },
-    [entity]
+    [entity, isDemoMode]
   );
 
   const handleFieldFileUpload = useCallback(
@@ -678,6 +876,11 @@ export default function AdminPage() {
   );
 
   const handleLogout = async () => {
+    if (isDemoMode) {
+      window.location.href = "/";
+      return;
+    }
+
     const csrfToken = getCookieValue("admin_csrf");
 
     setIsLoggingOut(true);
@@ -717,9 +920,25 @@ export default function AdminPage() {
           </p>
         </div>
         <Button variant="outline" onClick={handleLogout} disabled={isLoggingOut}>
-          {isLoggingOut ? "Se deconectează..." : "Deconectare"}
+          {isLoggingOut ? "Se deconectează..." : isDemoMode ? "Ieșire pe site" : "Deconectare"}
         </Button>
       </div>
+
+      {isDemoMode && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-300/70 bg-sky-50/80 p-3.5 text-xs text-sky-950 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-200 shadow-xs">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-200 text-sky-900 font-bold dark:bg-sky-800 dark:text-sky-100">
+              <Eye className="h-3 w-3" />
+            </span>
+            <p>
+              <strong>Mod Previzualizare / Vizualizare (GitHub Pages)</strong>: Pe această găzduire statică puteți naviga și testa complet toate secțiunile din panou. Pentru salvare permanentă pe disc este necesară o instanță de producție cu server backend activ.
+            </p>
+          </div>
+          <span className="rounded-md border border-sky-300 bg-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sky-800 dark:border-sky-700 dark:bg-sky-900 dark:text-sky-200">
+            Previzualizare activă
+          </span>
+        </div>
+      )}
 
       <Card className="mt-6 p-3 sm:p-4">
         <AdminEntityTabs

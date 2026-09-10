@@ -38,6 +38,39 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   };
 }
 
+function renderParagraphWithLinks(text: string) {
+  const markdownLinkRegex = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+  const parts: (string | React.ReactNode)[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = markdownLinkRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.substring(lastIndex, match.index));
+    }
+    const [, label, url] = match;
+    parts.push(
+      <a
+        key={`${match.index}-${url}`}
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-semibold text-primary underline underline-offset-4 hover:text-primary-dark inline-flex items-center gap-0.5"
+      >
+        {label}
+        <ArrowUpRight className="size-3.5 inline" />
+      </a>
+    );
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.substring(lastIndex));
+  }
+
+  return parts.length > 0 ? parts : text;
+}
+
 export default async function ProiectDetaliuPage({ params }: ProjectPageProps) {
   const { slug } = await params;
   const project = getProjectBySlug(slug);
@@ -92,14 +125,22 @@ export default async function ProiectDetaliuPage({ params }: ProjectPageProps) {
           
           <div className="space-y-6 text-lg leading-relaxed text-foreground/90 dark:text-slate-300">
             {project.description.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
+              <p key={index}>{renderParagraphWithLinks(paragraph)}</p>
             ))}
           </div>
 
-          <div className="mt-10 pt-6">
+          <div className="mt-10 flex flex-wrap items-center gap-4 pt-6 border-t border-border/70">
             <Button asChild className="rounded-full bg-green-800 px-6 py-6 text-base font-semibold text-white transition-all hover:bg-green-900 dark:bg-green-700 dark:hover:bg-green-600">
               <Link href="/proiecte">Înapoi la toate proiectele</Link>
             </Button>
+            {project.link && project.link.trim() !== "" && (
+              <Button asChild variant="outline" className="rounded-full px-6 py-6 text-base font-semibold gap-2 border-primary/40 hover:border-primary">
+                <a href={project.link} target="_blank" rel="noopener noreferrer">
+                  {project.linkText?.trim() || "Vezi aici (platformă externă)"}
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
+              </Button>
+            )}
           </div>
         </Card>
       </article>

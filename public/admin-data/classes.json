@@ -1,0 +1,90 @@
+[
+  {
+    "id": "class-1",
+    "slug": "ix-a-stiinte-ale-naturii",
+    "name": "IX A",
+    "grade": "IX",
+    "profile": "Teoretic",
+    "specialization": "Matematica-Informatica",
+    "teacher": "Prof. Elena Ionescu",
+    "room": "Sala 12",
+    "students": 28
+  },
+  {
+    "id": "class-2",
+    "slug": "ix-b-filologie",
+    "name": "IX B",
+    "grade": "IX",
+    "profile": "Teoretic",
+    "specialization": "Stiinte ale naturii",
+    "teacher": "Prof. Adrian Stan",
+    "room": "Sala 14",
+    "students": 27
+  },
+  {
+    "id": "class-3",
+    "slug": "x-a-stiinte-sociale",
+    "name": "X A",
+    "grade": "X",
+    "profile": "Teoretic",
+    "specialization": "Matematica-Informatica",
+    "teacher": "Prof. Laura Munteanu",
+    "room": "Sala 18",
+    "students": 29
+  },
+  {
+    "id": "class-4",
+    "slug": "xi-a-matematica-informatica",
+    "name": "XI A",
+    "grade": "XI",
+    "profile": "Teoretic",
+    "specialization": "Matematica-Informatica",
+    "teacher": "Prof. Radu Toma",
+    "room": "Sala 22",
+    "students": 30
+  },
+  {
+    "id": "class-5",
+    "slug": "xii-a-stiinte-ale-naturii",
+    "name": "XII A",
+    "grade": "XII",
+    "profile": "Teoretic",
+    "specialization": "Matematica-Informatica",
+    "teacher": "Prof. Mihaela Georgescu",
+    "room": "Sala 24",
+    "students": 26
+  },
+  {
+    "id": "class-6",
+    "slug": "pl-asistent-medical-generalist-an-i",
+    "name": "PL AMG I",
+    "grade": "Postliceala",
+    "profile": "Postliceal",
+    "specialization": "Asistent medical generalist",
+    "teacher": "Prof. Oana Marinescu",
+    "room": "Laborator Sanitar 2",
+    "students": 25
+  },
+  {
+    "id": "class-7",
+    "slug": "pl-asistent-medical-generalist-an-ii",
+    "name": "PL AMG II",
+    "grade": "Postliceala",
+    "profile": "Postliceal",
+    "specialization": "Asistent medical generalist",
+    "teacher": "Prof. Andrei Popa",
+    "room": "Laborator Sanitar 3",
+    "students": 24
+  },
+  {
+    "id": "class-8",
+    "slug": "pl-asistent-medical-farmacie-an-i",
+    "name": "PL AMF I",
+    "grade": "Postliceala",
+    "profile": "Postliceal",
+    "specialization": "Asistent medical de farmacie",
+    "teacher": "Prof. Cristina Badea",
+    "room": "Laborator Farmacie",
+    "students": 23
+  }
+]

@@ -103,6 +103,9 @@ export function formatFieldLabel(key: string) {
     image: "Imagine",
     alt: "Text alternativ imagine",
     sourceUrl: "Link sursă externă",
+    link: "Link extern proiect (URL)",
+    linkText: "Text afișat pentru link (ex: Vezi aici)",
+    externalUrl: "Link extern (opțional)",
     sortOrder: "Ordine de afișare",
     tags: "Etichete",
     period: "Perioadă",
@@ -368,7 +371,10 @@ export function getCollectionItemPreview(item: JsonValue, index: number) {
 
 export function buildTemplate(value: JsonValue): JsonValue {
   if (Array.isArray(value)) {
-    return value.length > 0 ? buildTemplate(value[0]) : "";
+    if (value.length === 0) {
+      return [];
+    }
+    return [buildTemplate(value[0])];
   }
 
   if (isJsonObject(value)) {

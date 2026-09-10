@@ -52,6 +52,15 @@ const settingsFallback: SettingsData = {
       { title: "Profesori", href: "/profesori" },
       { title: "Contact", href: "/contact" },
     ],
+    topBarLinks: [
+      { title: "Admitere", href: "/oferta-educationala" },
+      { title: "Orar", href: "/orar" },
+      { title: "Clase", href: "/clase" },
+      { title: "Rezultate", href: "/rezultate" },
+      { title: "Documente", href: "/documente" },
+      { title: "E-learning", href: "/elearning" },
+      { title: "Orientare", href: "/orientare" },
+    ],
   },
   footer: {
     links: [
@@ -101,6 +110,9 @@ function normalizeSettingsData(value: Partial<SettingsData>): SettingsData {
         value.navbar?.logoMobileDark ?? settingsFallback.navbar.logoMobileDark
       ),
       links: Array.isArray(value.navbar?.links) ? value.navbar.links : settingsFallback.navbar.links,
+      topBarLinks: Array.isArray(value.navbar?.topBarLinks)
+        ? value.navbar.topBarLinks
+        : settingsFallback.navbar.topBarLinks,
     },
     footer: {
       ...settingsFallback.footer,
@@ -134,6 +146,7 @@ function getSortedNews() {
 
 const documentsFallback: DocumentsData = {
   documents: [],
+  documentCategories: ["Examene", "Activitati extrascolare", "Tipizate – Şabloane"],
   magazineIssues: [],
   scheduleBlocks: [],
   schedulePdfUrl: "#",
@@ -542,8 +555,13 @@ export function getDocumentsData() {
     ...data,
     documents: data.documents.map((item) => ({
       ...item,
+      category: item.category || "Tipizate – Şabloane",
       href: resolveRuntimeAssetPath(item.href),
     })),
+    documentCategories:
+      Array.isArray(data.documentCategories) && data.documentCategories.length > 0
+        ? data.documentCategories
+        : ["Examene", "Activitati extrascolare", "Tipizate – Şabloane"],
     magazineIssues: data.magazineIssues.map((item) => ({
       ...item,
       pdfUrl: resolveRuntimeAssetPath(item.pdfUrl),
@@ -556,6 +574,29 @@ export function getDocumentsData() {
 
 export function getDocuments() {
   return getDocumentsData().documents;
+}
+
+export function getDocumentCategories(): string[] {
+  const data = getDocumentsData();
+  if (Array.isArray(data.documentCategories) && data.documentCategories.length > 0) {
+    return data.documentCategories;
+  }
+  const set = new Set<string>();
+  data.documents.forEach((d) => {
+    if (d.category?.trim()) set.add(d.category.trim());
+  });
+  if (set.size === 0) {
+    return ["Examene", "Activitati extrascolare", "Tipizate – Şabloane"];
+  }
+  return Array.from(set);
+}
+
+export function getDocumentsByCategory(category?: string) {
+  const documents = getDocuments();
+  if (!category || category === "Toate") {
+    return documents;
+  }
+  return documents.filter((doc) => doc.category === category);
 }
 
 export function getMagazineIssues() {
