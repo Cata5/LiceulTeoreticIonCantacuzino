@@ -10,3 +10,4 @@
 {"at":"2026-09-09T13:12:32.921Z","event":"login_attempt","username":"admin","success":true,"ip":"::1","userAgent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36"}
 {"at":"2026-09-09T13:14:37.258Z","event":"login_attempt","username":"admin","success":true,"ip":"::1","userAgent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36"}
 {"at":"2026-09-09T13:15:45.167Z","event":"login_attempt","username":"admin","success":true,"ip":"::1","userAgent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36"}
+{"at":"2026-09-10T09:38:56.249Z","event":"login_attempt","username":"admin","success":true,"reason":"2fa_setup_completed","ip":"::1","userAgent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36"}
