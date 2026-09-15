@@ -609,6 +609,8 @@ export default function AdminPage() {
               period: "2025 - 2026",
               link: "",
               linkText: "Vezi aici",
+              hasGallery: false,
+              gallery: [],
             },
           ];
         }

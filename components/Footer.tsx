@@ -170,7 +170,7 @@ export default function Footer() {
         <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-4 px-4 py-5 text-xs text-white/50 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <p>
-              © {new Date().getFullYear()} {siteConfig.name}, Pitești. Toate drepturile rezervate.
+              © {new Date().getFullYear()} {siteConfig.name}, Pitești.
             </p>
             <div className="flex items-center gap-3 text-white/60">
               <Link

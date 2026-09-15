@@ -29,6 +29,9 @@ export interface ProjectItem {
   period: string;
   link?: string;
   linkText?: string;
+  externalUrl?: string;
+  hasGallery?: boolean;
+  gallery?: string[];
 }
 
 export interface ClassItem {
@@ -70,6 +73,15 @@ export interface ResultEntry {
   proba3?: string | number;
   medie?: string | number;
   specializare?: string;
+  /** Număr de elevi admiși (istoric agregat, fără note individuale) */
+  admittedCount?: number;
+  /** Câmpuri specifice Olimpiade & Concursuri Școlare */
+  contestName?: string;
+  discipline?: string;
+  stage?: string;
+  award?: string;
+  student?: string;
+  mentor?: string;
 }
 
 export interface DocumentItem {

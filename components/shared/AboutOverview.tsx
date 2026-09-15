@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+import { getPagesData } from "@/lib/content";
+
 const sectionLinks = [
   { title: "Istoricul liceului", href: "/istoric-liceu" },
   { title: "Ofertă educațională", href: "/oferta-educationala" },
@@ -9,12 +11,13 @@ const sectionLinks = [
 ];
 
 export default function AboutOverview() {
+  const { home } = getPagesData();
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-card shadow-sm">
         <Image
-          src="/images/liceu1_1.jpg"
-          alt="Clădirea Liceului Teoretic Ion Cantacuzino din Pitești"
+          src={home.hero.image}
+          alt={home.hero.alt}
           fill
           className="object-cover"
           sizes="(max-width: 1024px) 100vw, 50vw"

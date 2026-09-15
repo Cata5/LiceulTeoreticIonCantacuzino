@@ -25,7 +25,7 @@ import {
 
 export const runtime = "nodejs";
 
-const UPLOAD_LIMIT = 20;
+const UPLOAD_LIMIT = 200;
 const UPLOAD_WINDOW_MS = 5 * 60 * 1000;
 
 const MIME_TO_EXTENSION = {

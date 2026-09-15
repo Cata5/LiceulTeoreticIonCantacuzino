@@ -106,6 +106,7 @@ export function formatFieldLabel(key: string) {
     link: "Link extern proiect (URL)",
     linkText: "Text afișat pentru link (ex: Vezi aici)",
     externalUrl: "Link extern (opțional)",
+    hasGallery: "Afișează galeria foto",
     sortOrder: "Ordine de afișare",
     tags: "Etichete",
     period: "Perioadă",
@@ -255,8 +256,21 @@ export function isLikelyUrlField(path: PathSegment[], label: string) {
     key.endsWith("slug") ||
     key === "id" ||
     key.endsWith("id") ||
+    key.endsWith("text") ||
+    key.endsWith("title") ||
+    key.endsWith("label") ||
+    key.endsWith("name") ||
+    key.endsWith("desc") ||
+    key.endsWith("description") ||
+    key === "linktext" ||
+    key === "buttontext" ||
     normalizedLabel.includes("slug") ||
-    normalizedLabel.includes("identificator")
+    normalizedLabel.includes("identificator") ||
+    normalizedLabel.includes("text afișat") ||
+    normalizedLabel.includes("text afisat") ||
+    normalizedLabel.includes("etichetă") ||
+    normalizedLabel.includes("eticheta") ||
+    normalizedLabel.includes("titlu")
   ) {
     return false;
   }
@@ -271,8 +285,19 @@ export function isLikelyImageField(path: PathSegment[], label: string) {
     key.endsWith("slug") ||
     key === "id" ||
     key.endsWith("id") ||
+    key.endsWith("text") ||
+    key.endsWith("title") ||
+    key.endsWith("label") ||
+    key.endsWith("name") ||
+    key.endsWith("alt") ||
+    key.endsWith("caption") ||
     normalizedLabel.includes("slug") ||
-    normalizedLabel.includes("identificator")
+    normalizedLabel.includes("identificator") ||
+    normalizedLabel.includes("text afișat") ||
+    normalizedLabel.includes("text afisat") ||
+    normalizedLabel.includes("etichetă") ||
+    normalizedLabel.includes("eticheta") ||
+    normalizedLabel.includes("titlu")
   ) {
     return false;
   }

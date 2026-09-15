@@ -310,6 +310,10 @@ export function getAllProjects() {
   return safeReadEntity<ProjectItem[]>("projects", []).map((item) => ({
     ...item,
     image: resolveRuntimeAssetPath(item.image),
+    hasGallery: Boolean(item.hasGallery ?? (Array.isArray(item.gallery) && item.gallery.length > 0)),
+    gallery: Array.isArray(item.gallery)
+      ? item.gallery.map((g) => resolveRuntimeAssetPath(g))
+      : [],
   }));
 }
 
@@ -662,7 +666,13 @@ export function getBacResults() {
   return getResultsData().bacResults;
 }
 
+/** Rezultate individuale (cu note pe elev) – pentru tabelul oficial al admiterii */
 export function getAdmitereResults() {
+  return getResultsData().admitereResults.filter((r) => r.admittedCount === undefined);
+}
+
+/** Toate intrările de admitere, inclusiv istoricul agregat – pentru pagina de medii pe ani */
+export function getAllAdmitereResults() {
   return getResultsData().admitereResults;
 }
 

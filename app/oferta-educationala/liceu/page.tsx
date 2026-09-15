@@ -114,6 +114,11 @@ export default function OfertaLiceuPage() {
                 <Button asChild variant="secondary">
                   <Link href="/contact">Contactați secretariatul</Link>
                 </Button>
+                <Button asChild variant="outline">
+                  <Link href="/oferta-educationala/liceu/medii-anteriori">
+                    Vezi medii ani anteriori
+                  </Link>
+                </Button>
               </div>
             </div>
           </div>

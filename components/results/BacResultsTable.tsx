@@ -229,7 +229,7 @@ export default function BacResultsTable({
               <tr className="border-b border-border/80 bg-muted/30">
                 <th
                   onClick={() => handleSort("id")}
-                  className="px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors select-none"
+                  className="px-3 py-3 sm:px-5 sm:py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors select-none"
                 >
                   <div className="flex items-center gap-1.5">
                     <span>ID Candidat</span>
@@ -238,45 +238,47 @@ export default function BacResultsTable({
                 </th>
                 <th
                   onClick={() => handleSort("romana")}
-                  className="px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground text-center cursor-pointer hover:text-foreground transition-colors select-none"
+                  className="px-2 py-3 sm:px-5 sm:py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground text-center cursor-pointer hover:text-foreground transition-colors select-none"
                 >
                   <div className="flex items-center justify-center gap-1.5">
-                    <span>Nota Română</span>
+                    <span className="sm:hidden">Rom</span>
+                    <span className="hidden sm:inline">Nota Română</span>
                     {renderSortIcon("romana")}
                   </div>
                 </th>
                 <th
                   onClick={() => handleSort("mate")}
-                  className="px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground text-center cursor-pointer hover:text-foreground transition-colors select-none"
+                  className="px-2 py-3 sm:px-5 sm:py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground text-center cursor-pointer hover:text-foreground transition-colors select-none"
                 >
                   <div className="flex items-center justify-center gap-1.5">
-                    <span>Nota Mate</span>
+                    <span className="sm:hidden">Mate</span>
+                    <span className="hidden sm:inline">Nota Mate</span>
                     {renderSortIcon("mate")}
                   </div>
                 </th>
                 <th
                   onClick={() => handleSort("proba3")}
-                  className="px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground text-center cursor-pointer hover:text-foreground transition-colors select-none"
+                  className="px-2 py-3 sm:px-5 sm:py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground text-center cursor-pointer hover:text-foreground transition-colors select-none"
                 >
                   <div className="flex items-center justify-center gap-1.5">
-                    <span>Proba 3</span>
+                    <span className="sm:hidden">P3</span>
+                    <span className="hidden sm:inline">Proba 3</span>
                     {renderSortIcon("proba3")}
                   </div>
                 </th>
                 <th
                   onClick={() => handleSort("medie")}
-                  className="px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-primary text-center cursor-pointer hover:text-primary-dark transition-colors select-none bg-primary/5"
+                  className="px-2 py-3 sm:px-5 sm:py-3.5 text-xs font-bold uppercase tracking-wider text-primary text-center cursor-pointer hover:text-primary-dark transition-colors select-none bg-primary/5"
                 >
                   <div className="flex items-center justify-center gap-1.5">
-                    <span>Medie BAC</span>
+                    <span className="sm:hidden">Medie</span>
+                    <span className="hidden sm:inline">Medie BAC</span>
                     {renderSortIcon("medie")}
                   </div>
                 </th>
-                <th className="px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Specializare
-                </th>
-                <th className="px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground text-right">
-                  Rezultat
+                <th className="px-3 py-3 sm:px-5 sm:py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <span className="hidden md:inline">Specializare</span>
+                  <span className="md:hidden">Profil</span>
                 </th>
               </tr>
             </thead>
@@ -293,39 +295,37 @@ export default function BacResultsTable({
                       className="transition-colors hover:bg-muted/30 group"
                     >
                       {/* ID CANDIDAT */}
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold bg-muted px-2.5 py-1 rounded-md text-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors">
-                            {item.id || `CANT-BAC-${String(index + 1).padStart(2, "0")}`}
-                          </span>
-                        </div>
+                      <td className="px-3 py-3 sm:px-5 sm:py-4 whitespace-nowrap">
+                        <span className="font-mono text-[11px] sm:text-xs font-bold bg-muted px-2 py-1 sm:px-2.5 rounded-md text-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                          {item.id || `CANT-BAC-${String(index + 1).padStart(2, "0")}`}
+                        </span>
                       </td>
 
                       {/* NOTA ROMANA */}
-                      <td className="px-5 py-4 text-center whitespace-nowrap">
-                        <span className="inline-flex items-center justify-center font-semibold text-sm font-mono px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100">
+                      <td className="px-2 py-3 sm:px-5 sm:py-4 text-center whitespace-nowrap">
+                        <span className="inline-flex items-center justify-center font-semibold text-xs sm:text-sm font-mono px-1.5 py-0.5 sm:px-2.5 rounded-md bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100">
                           {item.romana ? Number(item.romana).toFixed(2) : "—"}
                         </span>
                       </td>
 
                       {/* NOTA MATE */}
-                      <td className="px-5 py-4 text-center whitespace-nowrap">
-                        <span className="inline-flex items-center justify-center font-semibold text-sm font-mono px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100">
+                      <td className="px-2 py-3 sm:px-5 sm:py-4 text-center whitespace-nowrap">
+                        <span className="inline-flex items-center justify-center font-semibold text-xs sm:text-sm font-mono px-1.5 py-0.5 sm:px-2.5 rounded-md bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100">
                           {item.mate ? Number(item.mate).toFixed(2) : "—"}
                         </span>
                       </td>
 
                       {/* PROBA 3 */}
-                      <td className="px-5 py-4 text-center whitespace-nowrap">
-                        <span className="inline-flex items-center justify-center font-semibold text-sm font-mono px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100">
+                      <td className="px-2 py-3 sm:px-5 sm:py-4 text-center whitespace-nowrap">
+                        <span className="inline-flex items-center justify-center font-semibold text-xs sm:text-sm font-mono px-1.5 py-0.5 sm:px-2.5 rounded-md bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100">
                           {item.proba3 ? Number(item.proba3).toFixed(2) : "—"}
                         </span>
                       </td>
 
                       {/* MEDIE BAC */}
-                      <td className="px-5 py-4 text-center whitespace-nowrap bg-primary/5">
+                      <td className="px-2 py-3 sm:px-5 sm:py-4 text-center whitespace-nowrap bg-primary/5">
                         <span
-                          className={`inline-flex items-center justify-center font-bold text-sm font-mono px-3 py-1 rounded-lg ${
+                          className={`inline-flex items-center justify-center font-bold text-xs sm:text-sm font-mono px-2 py-1 sm:px-3 rounded-lg ${
                             isTopMedie
                               ? "bg-primary text-primary-foreground"
                               : "bg-primary/20 text-primary"
@@ -338,16 +338,9 @@ export default function BacResultsTable({
                       </td>
 
                       {/* SPECIALIZARE */}
-                      <td className="px-5 py-4 whitespace-nowrap">
-                        <span className="text-xs font-medium text-muted-foreground">
+                      <td className="px-3 py-3 sm:px-5 sm:py-4 whitespace-nowrap">
+                        <span className="text-[11px] sm:text-xs font-medium text-muted-foreground">
                           {item.specializare || "Științe ale Naturii"}
-                        </span>
-                      </td>
-
-                      {/* REZULTAT FINAL */}
-                      <td className="px-5 py-4 text-right whitespace-nowrap">
-                        <span className="inline-flex items-center rounded-md bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                          {item.details || "Reușit"}
                         </span>
                       </td>
                     </tr>
@@ -355,7 +348,7 @@ export default function BacResultsTable({
                 })
               ) : (
                 <tr>
-                  <td colSpan={7} className="px-5 py-12 text-center text-muted-foreground">
+                  <td colSpan={6} className="px-5 py-12 text-center text-muted-foreground">
                     <Search className="size-8 mx-auto text-muted-foreground/40 mb-2" />
                     <p className="font-semibold text-sm">Nu a fost găsit niciun candidat</p>
                     <p className="text-xs mt-1">Încercați un alt cod de candidat sau resetați filtrele.</p>

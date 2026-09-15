@@ -432,7 +432,23 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
   }, [isDropdownOpen]);
 
   const issuesForDisplay = useMemo(() => {
-    return magazineIssues.filter((issue) => issue.id.trim().length > 0);
+    return [...magazineIssues]
+      .filter((issue) => issue.id.trim().length > 0)
+      .sort((a, b) => {
+        const getYearOrOrder = (issue: MagazineIssue) => {
+          const combined = `${issue.schoolYear || ""} ${issue.title || ""}`;
+          const matches = combined.match(/\b(19\d\d|20\d\d)\b/g);
+          if (matches && matches.length > 0) {
+            return Math.max(...matches.map(Number));
+          }
+          const idMatch = issue.id.match(/\d{10,}/);
+          if (idMatch) {
+            return Number(idMatch[0].slice(0, 10));
+          }
+          return 0;
+        };
+        return getYearOrOrder(b) - getYearOrOrder(a);
+      });
   }, [magazineIssues]);
 
   const selected = useMemo(() => {
@@ -441,10 +457,12 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
     }
 
     const issueId = searchParams.get("issue") ?? "";
+    if (issueId) {
+      const matched = issuesForDisplay.find((item) => item.id === issueId);
+      if (matched) return matched;
+    }
 
-    return (
-      issuesForDisplay.find((item) => item.id === issueId) ?? issuesForDisplay[0]
-    );
+    return issuesForDisplay[0];
   }, [issuesForDisplay, searchParams]);
 
   const viewerIssue = useMemo(() => {
@@ -760,7 +778,7 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
   return (
     <div className="space-y-8">
       {/* Top Banner / Hero Card */}
-      <Card className="overflow-hidden border border-border bg-white p-5 text-foreground shadow-xs sm:p-7">
+      <Card className="relative z-30 overflow-visible border border-border bg-white p-5 text-foreground shadow-xs sm:p-7">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-800">
@@ -790,7 +808,7 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
           {/* Custom Edition Selector Dropdown */}
           <div
             ref={editionDropdownRef}
-            className="relative w-full sm:w-[320px] lg:w-[340px] shrink-0"
+            className="relative z-40 w-full sm:w-[320px] lg:w-[340px] shrink-0"
           >
             <div className="mb-1.5 flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
@@ -840,7 +858,7 @@ export default function RevistaClient({ magazineIssues }: RevistaClientProps) {
 
             {/* Dropdown Menu */}
             {isDropdownOpen && (
-              <div className="absolute right-0 top-[calc(100%+6px)] z-50 w-full rounded-xl border border-border bg-white p-1.5 shadow-xl ring-1 ring-black/5 animate-in fade-in-0 zoom-in-95">
+              <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-full rounded-xl border border-border bg-white p-1.5 shadow-2xl ring-1 ring-black/10 animate-in fade-in-0 zoom-in-95">
                 <div className="max-h-64 overflow-y-auto space-y-1">
                   {issuesForDisplay.map((issue) => {
                     const isSelected = issue.id === selected?.id;

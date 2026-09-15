@@ -19,6 +19,8 @@ const options = [
   {
     title: "Învățământ liceal",
     href: "/oferta-educationala/liceu",
+    secondaryLink: "/oferta-educationala/liceu/medii-anteriori",
+    secondaryText: "Vezi medii ani anteriori",
     description:
       "Specializări teoretice adaptate cerințelor actuale: științe ale naturii, filologie, științe sociale, matematică-informatică.",
     highlights: [
@@ -81,13 +83,18 @@ export default function OfertaEducationalaPage() {
                     ))}
                   </ul>
                 </div>
-                <div className="mt-auto border-t border-border/50 pt-6">
+                <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-border/50 pt-6">
                   <Button asChild className="w-full sm:w-auto">
                     <Link href={option.href}>
                       Descoperă detaliile
                       <ChevronRight className="size-4" />
                     </Link>
                   </Button>
+                  {option.secondaryLink && (
+                    <Button asChild variant="outline" className="w-full sm:w-auto">
+                      <Link href={option.secondaryLink}>{option.secondaryText}</Link>
+                    </Button>
+                  )}
                 </div>
               </div>
             </Card>

@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getAllProjects, getProjectBySlug } from "@/lib/content";
+import { ProjectGallery } from "@/components/projects/ProjectGallery";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -87,6 +88,12 @@ export default async function ProiectDetaliuPage({ params }: ProjectPageProps) {
     project.link &&
     project.link.trim().length > 0 &&
     project.link.trim() !== "#"
+  );
+
+  const hasGallery = Boolean(
+    project.hasGallery &&
+    Array.isArray(project.gallery) &&
+    project.gallery.length > 0
   );
 
   const quickInfoCard = (
@@ -187,6 +194,13 @@ export default async function ProiectDetaliuPage({ params }: ProjectPageProps) {
           </div>
         </div>
       </article>
+      {/* PROJECT IMAGE GALLERY (Rendered only if enabled per-project and contains images) */}
+      {hasGallery && (
+        <ProjectGallery
+          images={project.gallery!}
+          projectTitle={project.title}
+        />
+      )}
 
       {/* RELATED PROJECTS */}
       {related.length > 0 && (

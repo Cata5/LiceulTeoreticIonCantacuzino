@@ -91,6 +91,8 @@ const projectItemSchema = z
     link: safeUrl.or(z.literal("")).optional(),
     linkText: boundedString(120).optional(),
     externalUrl: safeUrl.or(z.literal("")).optional(),
+    hasGallery: z.boolean().optional(),
+    gallery: z.array(safeUrl).max(250).optional(),
   })
   .strict();
 
@@ -185,6 +187,13 @@ const resultEntrySchema = z
     proba3: z.union([z.string(), z.number()]).optional(),
     medie: z.union([z.string(), z.number()]).optional(),
     specializare: boundedString(200).optional(),
+    admittedCount: z.number().int().min(0).max(10000).optional(),
+    contestName: boundedString(300).optional(),
+    discipline: boundedString(200).optional(),
+    stage: boundedString(120).optional(),
+    award: boundedString(120).optional(),
+    student: boundedString(300).optional(),
+    mentor: boundedString(300).optional(),
   })
   .strict();
 

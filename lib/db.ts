@@ -74,6 +74,8 @@ function ensureSchema(db: Database.Database) {
       period TEXT NOT NULL,
       link TEXT DEFAULT '',
       link_text TEXT DEFAULT '',
+      has_gallery INTEGER DEFAULT 0,
+      gallery_json TEXT DEFAULT '[]',
       sort_order INTEGER NOT NULL
     );
 
@@ -171,6 +173,12 @@ function ensureSchema(db: Database.Database) {
       proba3 TEXT,
       medie TEXT,
       specializare TEXT,
+      contest_name TEXT,
+      discipline TEXT,
+      stage TEXT,
+      award TEXT,
+      student TEXT,
+      mentor TEXT,
       PRIMARY KEY (result_group, sort_order)
     );
 
@@ -356,6 +364,12 @@ function ensureSchema(db: Database.Database) {
   }
   if (!projectColNames.has("link_text")) {
     db.exec("ALTER TABLE projects ADD COLUMN link_text TEXT DEFAULT '';");
+  }
+  if (!projectColNames.has("has_gallery")) {
+    db.exec("ALTER TABLE projects ADD COLUMN has_gallery INTEGER DEFAULT 0;");
+  }
+  if (!projectColNames.has("gallery_json")) {
+    db.exec("ALTER TABLE projects ADD COLUMN gallery_json TEXT DEFAULT '[]';");
   }
 
   const magCount = (db.prepare("SELECT COUNT(*) as count FROM magazine_issues").get() as { count: number }).count;
@@ -611,6 +625,25 @@ function ensureSchema(db: Database.Database) {
       ALTER TABLE results_entries ADD COLUMN proba3 TEXT;
       ALTER TABLE results_entries ADD COLUMN medie TEXT;
       ALTER TABLE results_entries ADD COLUMN specializare TEXT;
+    `);
+  }
+
+  // Istoric agregat: numar de elevi admisi pe specializare/an (fara note individuale)
+  if (!resColNames.has("admitted_count")) {
+    db.exec(`
+      ALTER TABLE results_entries ADD COLUMN admitted_count INTEGER;
+    `);
+  }
+
+  // Câmpuri specifice Olimpiade & Concursuri Școlare
+  if (!resColNames.has("contest_name")) {
+    db.exec(`
+      ALTER TABLE results_entries ADD COLUMN contest_name TEXT;
+      ALTER TABLE results_entries ADD COLUMN discipline TEXT;
+      ALTER TABLE results_entries ADD COLUMN stage TEXT;
+      ALTER TABLE results_entries ADD COLUMN award TEXT;
+      ALTER TABLE results_entries ADD COLUMN student TEXT;
+      ALTER TABLE results_entries ADD COLUMN mentor TEXT;
     `);
   }
 

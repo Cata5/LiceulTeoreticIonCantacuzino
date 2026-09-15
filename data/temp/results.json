@@ -1,71 +1,448 @@
 {
   "bacResults": [
     {
-      "id": "bac-2025",
       "year": 2025,
-      "promoted": "91%",
-      "countyAverage": "84%",
-      "details": "Rezultate finale dupa contestatii."
+      "promoted": "9.86",
+      "countyAverage": "88.4%",
+      "details": "Reușit",
+      "romana": "9.70",
+      "mate": "9.90",
+      "proba3": "10.00",
+      "medie": "9.86",
+      "specializare": "Științe ale Naturii",
+      "id": "CANT-BAC-01"
     },
     {
-      "id": "bac-2024",
-      "year": 2024,
-      "promoted": "89%",
-      "countyAverage": "82%",
-      "details": "Crestere constanta a promovabilitatii in ultimii 3 ani."
+      "year": 2025,
+      "promoted": "9.80",
+      "countyAverage": "88.4%",
+      "details": "Reușit",
+      "romana": "9.55",
+      "mate": "10.00",
+      "proba3": "9.85",
+      "medie": "9.80",
+      "specializare": "Științe ale Naturii",
+      "id": "CANT-BAC-02"
     },
     {
-      "id": "bac-2023",
-      "year": 2023,
-      "promoted": "87%",
-      "countyAverage": "80%",
-      "details": "Rezultate bune la disciplinele de profil."
+      "year": 2025,
+      "promoted": "9.70",
+      "countyAverage": "88.4%",
+      "details": "Reușit",
+      "romana": "9.80",
+      "mate": "9.60",
+      "proba3": "9.70",
+      "medie": "9.70",
+      "specializare": "Filologie",
+      "id": "CANT-BAC-03"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.68",
+      "countyAverage": "88.4%",
+      "details": "Reușit",
+      "romana": "9.40",
+      "mate": "9.75",
+      "proba3": "9.90",
+      "medie": "9.68",
+      "specializare": "Științe ale Naturii",
+      "id": "CANT-BAC-04"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.63",
+      "countyAverage": "88.4%",
+      "details": "Reușit",
+      "romana": "9.60",
+      "mate": "9.50",
+      "proba3": "9.80",
+      "medie": "9.63",
+      "specializare": "Filologie",
+      "id": "CANT-BAC-05"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.58",
+      "countyAverage": "88.4%",
+      "details": "Reușit",
+      "romana": "9.25",
+      "mate": "9.80",
+      "proba3": "9.70",
+      "medie": "9.58",
+      "specializare": "Științe ale Naturii",
+      "id": "CANT-BAC-06"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.51",
+      "countyAverage": "88.4%",
+      "details": "Reușit",
+      "romana": "9.50",
+      "mate": "9.40",
+      "proba3": "9.65",
+      "medie": "9.51",
+      "specializare": "Științe ale Naturii",
+      "id": "CANT-BAC-07"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.48",
+      "countyAverage": "88.4%",
+      "details": "Reușit",
+      "romana": "9.30",
+      "mate": "9.55",
+      "proba3": "9.60",
+      "medie": "9.48",
+      "specializare": "Filologie",
+      "id": "CANT-BAC-08"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.41",
+      "countyAverage": "88.4%",
+      "details": "Reușit",
+      "romana": "9.15",
+      "mate": "9.60",
+      "proba3": "9.50",
+      "medie": "9.41",
+      "specializare": "Științe ale Naturii",
+      "id": "CANT-BAC-09"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.38",
+      "countyAverage": "88.4%",
+      "details": "Reușit",
+      "romana": "9.40",
+      "mate": "9.20",
+      "proba3": "9.55",
+      "medie": "9.38",
+      "specializare": "Filologie",
+      "id": "CANT-BAC-10"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.33",
+      "countyAverage": "88.4%",
+      "details": "Reușit",
+      "romana": "9.05",
+      "mate": "9.50",
+      "proba3": "9.45",
+      "medie": "9.33",
+      "specializare": "Științe ale Naturii",
+      "id": "CANT-BAC-11"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.26",
+      "countyAverage": "88.4%",
+      "details": "Reușit",
+      "romana": "9.10",
+      "mate": "9.30",
+      "proba3": "9.40",
+      "medie": "9.26",
+      "specializare": "Științe ale Naturii",
+      "id": "CANT-BAC-12"
     }
   ],
   "admitereResults": [
     {
-      "id": "admitere-2025",
       "year": 2025,
-      "promoted": "9.10",
+      "promoted": "9.90",
       "countyAverage": "8.45",
-      "details": "Ultima medie la stiinte ale naturii."
+      "details": "Admis",
+      "romana": "9.80",
+      "mate": "10.00",
+      "medie": "9.90",
+      "specializare": "Matematică-Informatică",
+      "id": "CANT-ADM-01"
     },
     {
-      "id": "admitere-2024",
-      "year": 2024,
-      "promoted": "8.95",
-      "countyAverage": "8.22",
-      "details": "Cerere ridicata pentru specializarile liceale."
+      "year": 2025,
+      "promoted": "9.77",
+      "countyAverage": "8.45",
+      "details": "Admis",
+      "romana": "9.65",
+      "mate": "9.90",
+      "medie": "9.77",
+      "specializare": "Științe ale Naturii",
+      "id": "CANT-ADM-02"
     },
     {
-      "id": "admitere-2023",
-      "year": 2023,
-      "promoted": "8.80",
-      "countyAverage": "8.10",
-      "details": "Trend pozitiv pentru admiterea la liceu."
+      "year": 2025,
+      "promoted": "9.72",
+      "countyAverage": "8.45",
+      "details": "Admis",
+      "romana": "9.80",
+      "mate": "9.65",
+      "medie": "9.72",
+      "specializare": "Filologie",
+      "id": "CANT-ADM-03"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.65",
+      "countyAverage": "8.45",
+      "details": "Admis",
+      "romana": "9.50",
+      "mate": "9.80",
+      "medie": "9.65",
+      "specializare": "Științe ale Naturii",
+      "id": "CANT-ADM-04"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.60",
+      "countyAverage": "8.45",
+      "details": "Admis",
+      "romana": "9.60",
+      "mate": "9.60",
+      "medie": "9.60",
+      "specializare": "Filologie",
+      "id": "CANT-ADM-05"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.55",
+      "countyAverage": "8.45",
+      "details": "Admis",
+      "romana": "9.40",
+      "mate": "9.70",
+      "medie": "9.55",
+      "specializare": "Științe ale Naturii",
+      "id": "CANT-ADM-06"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.47",
+      "countyAverage": "8.45",
+      "details": "Admis",
+      "romana": "9.35",
+      "mate": "9.60",
+      "medie": "9.47",
+      "specializare": "Științe ale Naturii",
+      "id": "CANT-ADM-07"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.42",
+      "countyAverage": "8.45",
+      "details": "Admis",
+      "romana": "9.50",
+      "mate": "9.35",
+      "medie": "9.42",
+      "specializare": "Filologie",
+      "id": "CANT-ADM-08"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.37",
+      "countyAverage": "8.45",
+      "details": "Admis",
+      "romana": "9.25",
+      "mate": "9.50",
+      "medie": "9.37",
+      "specializare": "Științe ale Naturii",
+      "id": "CANT-ADM-09"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.30",
+      "countyAverage": "8.45",
+      "details": "Admis",
+      "romana": "9.30",
+      "mate": "9.30",
+      "medie": "9.30",
+      "specializare": "Filologie",
+      "id": "CANT-ADM-10"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.25",
+      "countyAverage": "8.45",
+      "details": "Admis",
+      "romana": "9.10",
+      "mate": "9.40",
+      "medie": "9.25",
+      "specializare": "Științe ale Naturii",
+      "id": "CANT-ADM-11"
+    },
+    {
+      "year": 2025,
+      "promoted": "9.15",
+      "countyAverage": "8.45",
+      "details": "Admis",
+      "romana": "9.05",
+      "mate": "9.25",
+      "medie": "9.15",
+      "specializare": "Științe ale Naturii",
+      "id": "CANT-ADM-12"
     }
   ],
   "contestResults": [
     {
       "id": "contest-2026-1",
       "year": 2026,
-      "promoted": "Locul I",
-      "countyAverage": "Etapa judeteana",
-      "details": "Concurs judetean de prim ajutor."
+      "contestName": "Concursul Național de Prim Ajutor „Sanitarii Pricepuți”",
+      "discipline": "Sănătate & Asistență Medicală",
+      "stage": "Etapa Județeană",
+      "award": "Premiul I",
+      "student": "Echipa Liceului (clasele X - XI)",
+      "mentor": "Prof. Dr. Elena Marinescu",
+      "details": "Calificare la etapa națională cu punctaj maxim la proba practică de resuscitare și intervenție rapidă.",
+      "promoted": "Premiul I",
+      "countyAverage": "Etapa Județeană",
+      "specializare": "Sănătate & Asistență Medicală"
+    },
+    {
+      "id": "contest-2026-2",
+      "year": 2026,
+      "contestName": "Olimpiada de Informatică Aplicată (AcadNet)",
+      "discipline": "Informatică & TIC",
+      "stage": "Etapa Județeană",
+      "award": "Premiul II",
+      "student": "Radu Alexandru (clasa a XI-a A)",
+      "mentor": "Prof. Cristian Popa",
+      "details": "Secțiunea Rețele de Calculatoare și Tehnologii Web.",
+      "promoted": "Premiul II",
+      "countyAverage": "Etapa Județeană",
+      "specializare": "Informatică & TIC"
     },
     {
       "id": "contest-2025-1",
       "year": 2025,
-      "promoted": "Locul II",
-      "countyAverage": "Etapa regionala",
-      "details": "Olimpiada de stiinte socio-umane."
+      "contestName": "Olimpiada Națională de Biologie",
+      "discipline": "Biologie",
+      "stage": "Etapa Națională",
+      "award": "Mențiune",
+      "student": "Andreea Stoica (clasa a XII-a B)",
+      "mentor": "Prof. Carmen Ionescu",
+      "details": "Rezultat meritoriu la proba teoretică și practică de laborator.",
+      "promoted": "Mențiune",
+      "countyAverage": "Etapa Națională",
+      "specializare": "Biologie"
     },
     {
       "id": "contest-2025-2",
       "year": 2025,
-      "promoted": "Mentiune",
-      "countyAverage": "Etapa nationala",
-      "details": "Concurs national de educatie pentru sanatate."
+      "contestName": "Concursul Național STEM Meet and Code",
+      "discipline": "Robotică & STEM",
+      "stage": "Etapa Națională",
+      "award": "Premiul I",
+      "student": "Echipa 3R Code Cantacuzino",
+      "mentor": "Prof. Mihaela Dumitrescu",
+      "details": "Proiect interdisciplinar de robotică educațională și reciclare inteligentă cu microcontrolere Micro:bit și senzori IoT.",
+      "promoted": "Premiul I",
+      "countyAverage": "Etapa Națională",
+      "specializare": "Robotică & STEM"
+    },
+    {
+      "id": "contest-2025-3",
+      "year": 2025,
+      "contestName": "Olimpiada de Științe Socio-Umane (Psihologie)",
+      "discipline": "Științe Socio-Umane",
+      "stage": "Etapa Județeană",
+      "award": "Premiul II",
+      "student": "Maria Dobre & Ioana Vasile (clasa a XI-a C)",
+      "mentor": "Prof. Simona Teodorescu",
+      "details": "Eseu de cercetare privind inteligența emoțională în mediul școlar preuniversitar.",
+      "promoted": "Premiul II",
+      "countyAverage": "Etapa Județeană",
+      "specializare": "Științe Socio-Umane"
+    },
+    {
+      "id": "contest-2024-1",
+      "year": 2024,
+      "contestName": "Olimpiada Națională de Limba și Literatura Română",
+      "discipline": "Limba și Literatura Română",
+      "stage": "Etapa Județeană",
+      "award": "Premiul III",
+      "student": "Teodora Enache (clasa a X-a B)",
+      "mentor": "Prof. Anca Mihăilescu",
+      "details": "Analiză comparativă și creativitate lingvistică.",
+      "promoted": "Premiul III",
+      "countyAverage": "Etapa Județeană",
+      "specializare": "Limba și Literatura Română"
+    },
+    {
+      "id": "contest-2024-2",
+      "year": 2024,
+      "contestName": "Campionatul Județean Școlar de Volei Licee",
+      "discipline": "Educație Fizică și Sport",
+      "stage": "Etapa Județeană",
+      "award": "Locul I",
+      "student": "Echipa de Volei Fete Cantacuzino",
+      "mentor": "Prof. Gabriel Stanciu",
+      "details": "Locul I pe județul Argeș și calificare la faza regională.",
+      "promoted": "Locul I",
+      "countyAverage": "Etapa Județeană",
+      "specializare": "Educație Fizică și Sport"
+    }
+  ],
+  "specializari": [
+    "Matematică-Informatică",
+    "Științe ale Naturii",
+    "Filologie",
+    "Științe Sociale"
+  ],
+  "customSections": [
+    {
+      "id": "simulare-bac",
+      "slug": "simulare-bac",
+      "title": "Simulare Examen Bacalaureat",
+      "description": "Rezultatele înregistrate la simularea județeană a probelor scrise ale Examenului de Bacalaureat.",
+      "year": 2025,
+      "type": "bac",
+      "entries": [
+        {
+          "year": 2025,
+          "promoted": "9.63",
+          "countyAverage": "84.2%",
+          "details": "Reușit",
+          "romana": "9.40",
+          "mate": "9.80",
+          "proba3": "9.70",
+          "medie": "9.63",
+          "specializare": "Matematică-Informatică",
+          "id": "SIM-BAC-01"
+        },
+        {
+          "year": 2025,
+          "promoted": "9.43",
+          "countyAverage": "84.2%",
+          "details": "Reușit",
+          "romana": "9.20",
+          "mate": "9.60",
+          "proba3": "9.50",
+          "medie": "9.43",
+          "specializare": "Științe ale Naturii",
+          "id": "SIM-BAC-02"
+        },
+        {
+          "year": 2025,
+          "promoted": "9.33",
+          "countyAverage": "84.2%",
+          "details": "Reușit",
+          "romana": "9.60",
+          "mate": "9.10",
+          "proba3": "9.30",
+          "medie": "9.33",
+          "specializare": "Filologie",
+          "id": "SIM-BAC-03"
+        },
+        {
+          "year": 2025,
+          "promoted": "9.20",
+          "countyAverage": "84.2%",
+          "details": "Reușit",
+          "romana": "9.10",
+          "mate": "9.30",
+          "proba3": "9.20",
+          "medie": "9.20",
+          "specializare": "Științe Sociale",
+          "id": "SIM-BAC-04"
+        }
+      ]
     }
   ]
 }

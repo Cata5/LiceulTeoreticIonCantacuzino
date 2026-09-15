@@ -3,13 +3,21 @@
 import { useMemo, useState } from "react";
 import {
   Award,
+  BookOpen,
+  Calendar,
+  ChevronDown,
+  ClipboardCheck,
+  Copy,
+  ExternalLink,
   GraduationCap,
+  History,
   Plus,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
   Trash2,
   Trophy,
-  SlidersHorizontal,
-  ClipboardCheck,
-  ExternalLink,
+  UserCheck,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -24,7 +32,7 @@ interface ResultsSectionEditorProps {
   onValueChange: (path: PathSegment[], value: JsonValue) => void;
 }
 
-type TabKey = "bac" | "admitere" | "sectiuni-noi" | "simulari" | "specializari" | "contest";
+type TabKey = "bac" | "admitere" | "istoric" | "sectiuni-noi" | "simulari" | "specializari" | "contest";
 
 export function ResultsSectionEditor({
   data,
@@ -32,6 +40,8 @@ export function ResultsSectionEditor({
 }: ResultsSectionEditorProps) {
   const [activeTab, setActiveTab] = useState<TabKey>("bac");
   const [newSpecName, setNewSpecName] = useState("");
+  const [contestSearchQuery, setContestSearchQuery] = useState("");
+  const [contestYearFilter, setContestYearFilter] = useState("all");
 
   const rootObj = useMemo(() => (isJsonObject(data) ? data : {}), [data]);
 
@@ -46,6 +56,24 @@ export function ResultsSectionEditor({
       ? (rootObj.admitereResults as unknown as ResultEntry[])
       : [];
   }, [rootObj]);
+
+  /** Rânduri admitere fără număr de admiși (elevi individuali, cu note) */
+  const admIndividual = useMemo(
+    () =>
+      admitereResults
+        .map((row, idx) => ({ row, idx }))
+        .filter(({ row }) => row.admittedCount === undefined),
+    [admitereResults]
+  );
+
+  /** Rânduri istoric agregat (an + specializare + ultimă medie + elevi admiși) */
+  const admIstoric = useMemo(
+    () =>
+      admitereResults
+        .map((row, idx) => ({ row, idx }))
+        .filter(({ row }) => row.admittedCount !== undefined),
+    [admitereResults]
+  );
 
   const contestResults = useMemo<ResultEntry[]>(() => {
     return Array.isArray(rootObj.contestResults)
@@ -80,6 +108,8 @@ export function ResultsSectionEditor({
   const [newSecDesc, setNewSecDesc] = useState("");
   const [newSecType, setNewSecType] = useState<"bac" | "admitere">("bac");
   const [newSecYear, setNewSecYear] = useState(2025);
+  const [newIstoricYear, setNewIstoricYear] = useState<number>(new Date().getFullYear() - 1);
+  const [collapsedYears, setCollapsedYears] = useState<Set<number>>(new Set());
 
   const activeSection = useMemo(() => {
     return (
@@ -180,7 +210,7 @@ export function ResultsSectionEditor({
       medie: "9.00",
       specializare: specializari[0] || "Matematică-Informatică",
       details: "Admis",
-      year: 2025,
+      year: new Date().getFullYear(),
     };
     updateGroup("admitereResults", [...admitereResults, next]);
   };
@@ -200,6 +230,99 @@ export function ResultsSectionEditor({
   };
 
   const deleteAdmitereRow = (idx: number) => {
+    updateGroup("admitereResults", admitereResults.filter((_, i) => i !== idx));
+  };
+
+  // Istoric medii (rânduri agregate pe an/specializare)
+  const istoricByYear = useMemo(() => {
+    const map = new Map<number, { row: ResultEntry; idx: number }[]>();
+    admIstoric.forEach(({ row, idx }) => {
+      const y = Number(row.year) || new Date().getFullYear();
+      if (!map.has(y)) map.set(y, []);
+      map.get(y)!.push({ row, idx });
+    });
+    return [...map.entries()]
+      .sort((a, b) => b[0] - a[0])
+      .map(([year, rows]) => ({
+        year,
+        rows: rows.sort(
+          (a, b) =>
+            specializari.indexOf(a.row.specializare || "") -
+            specializari.indexOf(b.row.specializare || "")
+        ),
+      }));
+  }, [admIstoric, specializari]);
+
+  const makeIstoricRow = (year: number, spec: string): ResultEntry => ({
+    id: `IST-ADM-${year}-${spec.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+    medie: "",
+    specializare: spec,
+    details: "Admis",
+    year,
+    admittedCount: 0,
+  });
+
+  /** Adaugă un an complet: câte un rând pentru fiecare profil existent */
+  const addIstoricYear = () => {
+    const year = Number(newIstoricYear);
+    if (Number.isNaN(year) || year < 1900 || year > 2100) return;
+
+    const exists = (spec: string) =>
+      admitereResults.some(
+        (r) => r.admittedCount !== undefined && Number(r.year) === year && r.specializare === spec
+      );
+
+    const newRows = specializari
+      .filter((spec) => !exists(spec))
+      .map((spec) => makeIstoricRow(year, spec));
+
+    if (!newRows.length) return;
+    updateGroup("admitereResults", [...admitereResults, ...newRows]);
+  };
+
+  /** Completează în anul dat profilurile care nu au încă rând */
+  const addMissingIstoricForYear = (year: number) => {
+    const exists = (spec: string) =>
+      admitereResults.some(
+        (r) => r.admittedCount !== undefined && Number(r.year) === year && r.specializare === spec
+      );
+
+    const newRows = specializari
+      .filter((spec) => !exists(spec))
+      .map((spec) => makeIstoricRow(year, spec));
+
+    if (!newRows.length) return;
+    updateGroup("admitereResults", [...admitereResults, ...newRows]);
+  };
+
+  const deleteIstoricYear = (year: number) => {
+    updateGroup(
+      "admitereResults",
+      admitereResults.filter(
+        (r) => !(r.admittedCount !== undefined && Number(r.year) === year)
+      )
+    );
+  };
+
+  const toggleIstoricYear = (year: number) => {
+    setCollapsedYears((prev) => {
+      const next = new Set(prev);
+      if (next.has(year)) {
+        next.delete(year);
+      } else {
+        next.add(year);
+      }
+      return next;
+    });
+  };
+
+  const updateIstoricRow = (idx: number, patch: Partial<ResultEntry>) => {
+    const next = [...admitereResults];
+    next[idx] = { ...next[idx], ...patch };
+    updateGroup("admitereResults", next);
+  };
+
+  const deleteIstoricRow = (idx: number) => {
     updateGroup("admitereResults", admitereResults.filter((_, i) => i !== idx));
   };
 
@@ -317,20 +440,69 @@ export function ResultsSectionEditor({
   };
 
   // Concursuri Handlers
+  const uniqueContestDisciplines = useMemo(() => {
+    const set = new Set<string>();
+    contestResults.forEach((c) => {
+      const d = c.discipline || c.specializare;
+      if (d && d.trim()) set.add(d.trim());
+    });
+    return Array.from(set).sort();
+  }, [contestResults]);
+
+  const uniqueContestYears = useMemo(() => {
+    const set = new Set<number>();
+    contestResults.forEach((c) => {
+      if (typeof c.year === "number" && c.year > 1900) set.add(c.year);
+    });
+    return Array.from(set).sort((a, b) => b - a);
+  }, [contestResults]);
+
   const addContestRow = () => {
     const next: ResultEntry = {
       id: `contest-${Date.now()}`,
-      year: 2026,
+      year: new Date().getFullYear(),
+      contestName: "Olimpiadă / Concurs Nou",
+      discipline: uniqueContestDisciplines[0] || "General",
+      stage: "Etapa Județeană",
+      award: "Premiul I",
+      student: "",
+      mentor: "",
+      details: "",
       promoted: "Premiul I",
       countyAverage: "Etapa Județeană",
-      details: "Concurs / Olimpiadă...",
+      specializare: uniqueContestDisciplines[0] || "General",
     };
-    updateGroup("contestResults", [...contestResults, next]);
+    updateGroup("contestResults", [next, ...contestResults]);
   };
 
   const updateContestRow = (idx: number, patch: Partial<ResultEntry>) => {
     const next = [...contestResults];
-    next[idx] = { ...next[idx], ...patch };
+    const current = next[idx];
+    const updated = { ...current, ...patch };
+
+    // Synchronize legacy fields
+    if (patch.award !== undefined) updated.promoted = patch.award;
+    if (patch.stage !== undefined) updated.countyAverage = patch.stage;
+    if (patch.discipline !== undefined) updated.specializare = patch.discipline;
+    if (patch.contestName !== undefined) {
+      if (!updated.details || updated.details === current.contestName) {
+        updated.details = patch.contestName;
+      }
+    }
+
+    next[idx] = updated;
+    updateGroup("contestResults", next);
+  };
+
+  const duplicateContestRow = (idx: number) => {
+    const item = contestResults[idx];
+    const duplicated: ResultEntry = {
+      ...item,
+      id: `contest-${Date.now()}`,
+      student: item.student ? `${item.student} (Copie)` : "",
+    };
+    const next = [...contestResults];
+    next.splice(idx + 1, 0, duplicated);
     updateGroup("contestResults", next);
   };
 
@@ -362,7 +534,18 @@ export function ResultsSectionEditor({
             className="rounded-xl font-semibold shadow-xs"
           >
             <Award className="mr-2 size-4" />
-            Rezultate Admitere ({admitereResults.length})
+            Rezultate Admitere ({admIndividual.length})
+          </Button>
+
+          <Button
+            type="button"
+            variant={activeTab === "istoric" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setActiveTab("istoric")}
+            className="rounded-xl font-semibold shadow-xs"
+          >
+            <History className="mr-2 size-4" />
+            Istoric medii ({admIstoric.length})
           </Button>
 
           <Button
@@ -520,7 +703,7 @@ export function ResultsSectionEditor({
                 Tabel Rezultate Admitere Clasa a IX-a
               </h4>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Editați ID-ul elevului, nota la Română, Matematică și media de admitere se calculează automat.
+                Editați ID-ul elevului, nota la Română, Matematică, anul sesiunii (An) — media de admitere se calculează automat.
               </p>
             </div>
             <Button type="button" size="sm" onClick={addAdmitereRow} className="rounded-xl">
@@ -540,11 +723,12 @@ export function ResultsSectionEditor({
                     <th className="px-4 py-3">Nota Mate (EN)</th>
                     <th className="px-4 py-3 font-bold text-primary">Medie Admitere</th>
                     <th className="px-4 py-3">Profil Repartizat</th>
+                    <th className="px-4 py-3">An</th>
                     <th className="px-4 py-3 text-right">Acțiuni</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
-                  {admitereResults.map((item, idx) => (
+                  {admIndividual.map(({ row: item, idx }) => (
                     <tr key={idx} className="hover:bg-muted/20">
                       <td className="px-4 py-2 font-mono text-muted-foreground">{idx + 1}</td>
                       <td className="px-4 py-2">
@@ -594,6 +778,15 @@ export function ResultsSectionEditor({
                           )}
                         </select>
                       </td>
+                      <td className="px-4 py-2">
+                        <Input
+                          type="number"
+                          value={String(item.year || "")}
+                          onChange={(e) => updateAdmitereRow(idx, { year: Number(e.target.value) })}
+                          className="h-8 text-xs font-mono w-20 text-center rounded-lg"
+                          placeholder={String(new Date().getFullYear())}
+                        />
+                      </td>
                       <td className="px-4 py-2 text-right">
                         <button
                           type="button"
@@ -610,6 +803,174 @@ export function ResultsSectionEditor({
               </table>
             </div>
           </Card>
+        </div>
+      )}
+
+      {/* 2b. ISTORIC MEDII TAB */}
+      {activeTab === "istoric" && (
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-muted/30 p-4 rounded-xl border border-border">
+            <div>
+              <h4 className="text-base font-bold text-foreground">Istoric medii de admitere (ani anteriori)</h4>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Introduceți un an și se generează automat câte un rând pentru fiecare profil existent. Completați pentru fiecare profil: ultima medie de intrare și numărul de elevi admiși. Apare doar pe pagina „Medii ani anteriori”, nu în tabelul oficial.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Input
+                type="number"
+                value={String(newIstoricYear || "")}
+                onChange={(e) => setNewIstoricYear(Number(e.target.value))}
+                className="h-9 text-xs font-mono w-24 text-center rounded-xl"
+                placeholder="2024"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addIstoricYear();
+                  }
+                }}
+              />
+              <Button type="button" size="sm" onClick={addIstoricYear} className="rounded-xl">
+                <Plus className="size-4 mr-1.5" />
+                Adaugă anul cu toate profilele
+              </Button>
+            </div>
+          </div>
+
+          {istoricByYear.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-border p-12 text-center text-muted-foreground">
+              <History className="size-10 mx-auto text-muted-foreground/40 mb-3" />
+              <p className="font-semibold text-sm text-foreground">Nu există încă ani în istoric</p>
+              <p className="text-xs mt-1">
+                Introduceți anul (ex. 2024) mai sus și apăsați „Adaugă anul cu toate profilele”.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {istoricByYear.map(({ year, rows }) => {
+                const missing = specializari.filter(
+                  (spec) => !rows.some(({ row }) => row.specializare === spec)
+                );
+
+                return (
+                  <Card key={year} className="p-0 overflow-hidden rounded-2xl border border-border">
+                    <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/30 px-4 py-3">
+                      <button
+                        type="button"
+                        onClick={() => toggleIstoricYear(year)}
+                        className="flex items-center gap-3 text-left transition-colors hover:text-primary"
+                        title={collapsedYears.has(year) ? "Extinde anul" : "Restrânge anul"}
+                      >
+                        <ChevronDown
+                          className={`size-4 shrink-0 text-muted-foreground transition-transform ${
+                            collapsedYears.has(year) ? "-rotate-90" : ""
+                          }`}
+                        />
+                        <span className="inline-flex items-center rounded-lg bg-primary/10 px-3 py-1 text-sm font-bold font-mono text-primary">
+                          {year}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {rows.length} {rows.length === 1 ? "profil" : "profiluri"}
+                        </span>
+                      </button>
+                      <div className="flex items-center gap-2">
+                        {missing.length > 0 && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => addMissingIstoricForYear(year)}
+                            className="h-8 rounded-lg text-xs"
+                          >
+                            <Plus className="size-3.5 mr-1" />
+                            Adaugă profiluri lipsă ({missing.length})
+                          </Button>
+                        )}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => deleteIstoricYear(year)}
+                          className="h-8 rounded-lg text-xs text-destructive hover:text-destructive hover:bg-destructive/10"
+                        >
+                          <Trash2 className="size-3.5 mr-1" />
+                          Șterge anul
+                        </Button>
+                      </div>
+                    </div>
+
+                    {!collapsedYears.has(year) && (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-muted/20 border-b border-border text-muted-foreground uppercase font-bold">
+                          <tr>
+                            <th className="px-4 py-2.5">Profil / Specializare</th>
+                            <th className="px-4 py-2.5">Ultima medie</th>
+                            <th className="px-4 py-2.5">Elevi admiși</th>
+                            <th className="px-4 py-2.5 text-right">Acțiuni</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-border/60">
+                          {rows.map(({ row, idx }) => (
+                            <tr key={idx} className="hover:bg-muted/10">
+                              <td className="px-4 py-2">
+                                <select
+                                  value={row.specializare || specializari[0] || ""}
+                                  onChange={(e) => updateIstoricRow(idx, { specializare: e.target.value })}
+                                  className="h-8 text-xs w-48 rounded-lg border border-input bg-background px-2.5 font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                                >
+                                  {specializari.map((spec) => (
+                                    <option key={spec} value={spec}>
+                                      {spec}
+                                    </option>
+                                  ))}
+                                  {row.specializare && !specializari.includes(row.specializare) && (
+                                    <option value={row.specializare}>{row.specializare}</option>
+                                  )}
+                                </select>
+                              </td>
+                              <td className="px-4 py-2">
+                                <Input
+                                  value={String(row.medie || "")}
+                                  onChange={(e) => updateIstoricRow(idx, { medie: e.target.value })}
+                                  className="h-8 text-xs font-mono font-bold w-24 text-center bg-primary/10 text-primary border-primary/30 rounded-lg"
+                                  placeholder="7.50"
+                                />
+                              </td>
+                              <td className="px-4 py-2">
+                                <Input
+                                  type="number"
+                                  value={String(row.admittedCount ?? "")}
+                                  onChange={(e) =>
+                                    updateIstoricRow(idx, {
+                                      admittedCount: e.target.value === "" ? 0 : Number(e.target.value),
+                                    })
+                                  }
+                                  className="h-8 text-xs font-mono w-20 text-center rounded-lg"
+                                  placeholder="28"
+                                />
+                              </td>
+                              <td className="px-4 py-2 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => deleteIstoricRow(idx)}
+                                  className="p-1.5 text-destructive hover:bg-destructive/10 rounded-lg"
+                                  title="Șterge rândul"
+                                >
+                                  <Trash2 className="size-4" />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    )}
+                  </Card>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -993,61 +1354,285 @@ export function ResultsSectionEditor({
       {/* 5. CONTESTS TAB */}
       {activeTab === "contest" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between bg-muted/30 p-4 rounded-xl border border-border">
+          {/* Header Bar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-muted/30 p-4 rounded-2xl border border-border">
             <div>
-              <h4 className="text-base font-bold text-foreground">
-                Olimpiade & Concursuri Școlare
+              <h4 className="text-base font-bold text-foreground flex items-center gap-2">
+                <Trophy className="size-5 text-primary" />
+                Olimpiade &amp; Concursuri Școlare ({contestResults.length})
               </h4>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Premii, distincții și faze competiționale.
+                Gestionați rezultatele pe ani, discipline deschise, etape, premii, elevi și profesori îndrumători.
               </p>
             </div>
-            <Button type="button" size="sm" onClick={addContestRow} className="rounded-xl">
+            <Button type="button" size="sm" onClick={addContestRow} className="rounded-xl shrink-0">
               <Plus className="size-4 mr-1.5" />
-              Adaugă rezultat
+              Adaugă rezultat concurs
             </Button>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {contestResults.map((item, idx) => (
-              <Card key={idx} className="p-4 rounded-xl border border-border space-y-2">
-                <div className="flex items-center justify-between">
-                  <Input
-                    value={item.year || 2026}
-                    onChange={(e) => updateContestRow(idx, { year: Number(e.target.value) })}
-                    className="h-7 text-xs font-bold w-20"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => deleteContestRow(idx)}
-                    className="text-destructive hover:opacity-80 p-1"
-                  >
-                    <Trash2 className="size-3.5" />
-                  </button>
-                </div>
-                <Input
-                  value={item.promoted || ""}
-                  onChange={(e) => updateContestRow(idx, { promoted: e.target.value })}
-                  placeholder="Distincție (ex: Locul I, Mențiune)"
-                  className="h-8 text-xs font-semibold"
-                />
-                <Input
-                  value={item.countyAverage || ""}
-                  onChange={(e) => updateContestRow(idx, { countyAverage: e.target.value })}
-                  placeholder="Etapă (ex: Etapa Județeană)"
-                  className="h-8 text-xs"
-                />
-                <Input
-                  value={item.details || ""}
-                  onChange={(e) => updateContestRow(idx, { details: e.target.value })}
-                  placeholder="Detalii concurs / probă"
-                  className="h-8 text-xs"
-                />
-              </Card>
+          {/* Datalists for Autocomplete Suggestions */}
+          <datalist id="disciplines-datalist">
+            {uniqueContestDisciplines.map((d) => (
+              <option key={d} value={d} />
             ))}
+            <option value="Matematică" />
+            <option value="Informatică &amp; TIC" />
+            <option value="Biologie" />
+            <option value="Fizică" />
+            <option value="Chimie" />
+            <option value="Limba și Literatura Română" />
+            <option value="Limba Engleză" />
+            <option value="Limba Franceză" />
+            <option value="Istorie" />
+            <option value="Geografie" />
+            <option value="Științe Socio-Umane" />
+            <option value="Sănătate &amp; Asistență Medicală" />
+            <option value="Robotică &amp; STEM" />
+            <option value="Educație Fizică și Sport" />
+          </datalist>
+
+          <datalist id="stages-datalist">
+            <option value="Etapa Județeană" />
+            <option value="Etapa Națională" />
+            <option value="Etapa Regională" />
+            <option value="Etapa Locală" />
+            <option value="Etapa Internațională" />
+          </datalist>
+
+          <datalist id="awards-datalist">
+            <option value="Premiul I" />
+            <option value="Premiul II" />
+            <option value="Premiul III" />
+            <option value="Locul I" />
+            <option value="Locul II" />
+            <option value="Locul III" />
+            <option value="Mențiune" />
+            <option value="Premiu Special" />
+            <option value="Calificare etapa națională" />
+            <option value="Diplomă de participare" />
+          </datalist>
+
+          {/* Filter & Search Bar within Admin */}
+          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-3 rounded-xl border border-border bg-card">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+              <Input
+                value={contestSearchQuery}
+                onChange={(e) => setContestSearchQuery(e.target.value)}
+                placeholder="Filtrează în admin după concurs, disciplină, elev, profesor..."
+                className="pl-9 h-9 rounded-xl text-xs"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground font-semibold flex items-center gap-1">
+                <Calendar className="size-3" /> An:
+              </span>
+              <select
+                value={contestYearFilter}
+                onChange={(e) => setContestYearFilter(e.target.value)}
+                className="h-9 rounded-xl border border-border bg-background px-3 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <option value="all">Toți anii</option>
+                {uniqueContestYears.map((yr) => (
+                  <option key={yr} value={String(yr)}>
+                    {yr}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Cards Grid */}
+          <div className="grid gap-4 md:grid-cols-2">
+            {contestResults
+              .map((item, originalIdx) => ({ item, originalIdx }))
+              .filter(({ item }) => {
+                if (contestYearFilter !== "all" && String(item.year) !== contestYearFilter) {
+                  return false;
+                }
+                const q = contestSearchQuery.toLowerCase().trim();
+                if (q.length > 0) {
+                  const text = [
+                    item.contestName || item.details || "",
+                    item.discipline || item.specializare || "",
+                    item.stage || item.countyAverage || "",
+                    item.award || item.promoted || "",
+                    item.student || "",
+                    item.mentor || "",
+                    item.details || "",
+                  ].join(" ").toLowerCase();
+                  return text.includes(q);
+                }
+                return true;
+              })
+              .map(({ item, originalIdx: idx }) => {
+                const awardVal = item.award || item.promoted || "";
+                const isAward1 = /^(premiul|locul)\s+i\b/i.test(awardVal);
+                const isAward2 = /^(premiul|locul)\s+ii\b/i.test(awardVal);
+                const isAward3 = /^(premiul|locul)\s+iii\b/i.test(awardVal);
+
+                const badgeColor = isAward1
+                  ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                  : isAward2
+                  ? "border-slate-400/40 bg-slate-400/10 text-slate-700 dark:text-slate-300"
+                  : isAward3
+                  ? "border-orange-500/40 bg-orange-500/10 text-orange-700 dark:text-orange-400"
+                  : "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
+
+                return (
+                  <Card
+                    key={item.id || idx}
+                    className="p-4 rounded-2xl border border-border bg-card space-y-3 shadow-xs hover:border-primary/40 transition-colors"
+                  >
+                    {/* Header Row: Year, Distinction Preview, Actions */}
+                    <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2.5">
+                      <div className="flex items-center gap-2">
+                        <div>
+                          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                            An
+                          </label>
+                          <Input
+                            type="number"
+                            value={item.year || new Date().getFullYear()}
+                            onChange={(e) =>
+                              updateContestRow(idx, { year: Number(e.target.value) || 2026 })
+                            }
+                            className="h-7 text-xs font-bold w-20 rounded-lg"
+                          />
+                        </div>
+                        {awardVal && (
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-bold mt-3 ${badgeColor}`}
+                          >
+                            <Award className="size-3" />
+                            {awardVal}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1 mt-3">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => duplicateContestRow(idx)}
+                          className="h-7 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground"
+                          title="Duplică acest rezultat"
+                        >
+                          <Copy className="size-3" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => deleteContestRow(idx)}
+                          className="h-7 px-2 text-xs text-red-500 hover:text-red-700"
+                          title="Șterge rezultat"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Field 1: Denumire Concurs / Olimpiadă */}
+                    <div>
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-0.5">
+                        Denumire Concurs / Olimpiadă
+                      </label>
+                      <Input
+                        value={item.contestName || item.details || ""}
+                        onChange={(e) => updateContestRow(idx, { contestName: e.target.value })}
+                        placeholder="ex: Olimpiada Națională de Matematică"
+                        className="h-8 text-xs font-semibold rounded-xl"
+                      />
+                    </div>
+
+                    {/* Field 2 & 3: Disciplină & Etapă & Premiu */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div>
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-0.5">
+                          Disciplină / Domeniu
+                        </label>
+                        <Input
+                          list="disciplines-datalist"
+                          value={item.discipline || item.specializare || ""}
+                          onChange={(e) => updateContestRow(idx, { discipline: e.target.value })}
+                          placeholder="ex: Matematică"
+                          className="h-8 text-xs rounded-xl"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-0.5">
+                          Etapă / Fază
+                        </label>
+                        <Input
+                          list="stages-datalist"
+                          value={item.stage || item.countyAverage || ""}
+                          onChange={(e) => updateContestRow(idx, { stage: e.target.value })}
+                          placeholder="ex: Etapa Județeană"
+                          className="h-8 text-xs rounded-xl"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-0.5">
+                          Premiu / Distincție
+                        </label>
+                        <Input
+                          list="awards-datalist"
+                          value={item.award || item.promoted || ""}
+                          onChange={(e) => updateContestRow(idx, { award: e.target.value })}
+                          placeholder="ex: Premiul I"
+                          className="h-8 text-xs font-semibold rounded-xl"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Field 4 & 5: Elev & Profesor îndrumător */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-0.5">
+                          Elev(i) &amp; Clasă
+                        </label>
+                        <Input
+                          value={item.student || ""}
+                          onChange={(e) => updateContestRow(idx, { student: e.target.value })}
+                          placeholder="ex: Popescu Andrei (clasa a XI-a B)"
+                          className="h-8 text-xs rounded-xl"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-0.5">
+                          Profesor îndrumător / Coordonator
+                        </label>
+                        <Input
+                          value={item.mentor || ""}
+                          onChange={(e) => updateContestRow(idx, { mentor: e.target.value })}
+                          placeholder="ex: Prof. Ionescu Carmen"
+                          className="h-8 text-xs rounded-xl"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Field 6: Detalii suplimentare */}
+                    <div>
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-0.5">
+                        Observații / Detalii probă (opțional)
+                      </label>
+                      <Input
+                        value={item.details && item.details !== item.contestName ? item.details : ""}
+                        onChange={(e) => updateContestRow(idx, { details: e.target.value })}
+                        placeholder="ex: Calificare faza națională, probă de laborator..."
+                        className="h-8 text-xs rounded-xl"
+                      />
+                    </div>
+                  </Card>
+                );
+              })}
           </div>
         </div>
       )}
+
     </div>
   );
 }

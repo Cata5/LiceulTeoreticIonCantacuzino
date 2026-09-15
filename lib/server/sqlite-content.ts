@@ -568,6 +568,8 @@ type ProjectRow = {
   period: string;
   link?: string;
   link_text?: string;
+  has_gallery?: number;
+  gallery_json?: string;
 };
 
 function readProjects(db: Database.Database): ProjectItem[] {
@@ -585,7 +587,9 @@ function readProjects(db: Database.Database): ProjectItem[] {
         tags_json,
         period,
         link,
-        link_text
+        link_text,
+        has_gallery,
+        gallery_json
       FROM projects
       ORDER BY sort_order ASC
     `
@@ -602,6 +606,8 @@ function readProjects(db: Database.Database): ProjectItem[] {
     period: row.period,
     link: row.link ?? "",
     linkText: row.link_text ?? "",
+    hasGallery: row.has_gallery === 1,
+    gallery: parseStringArray(row.gallery_json ?? "[]"),
   }));
 }
 
@@ -624,9 +630,11 @@ function writeProjects(db: Database.Database, data: unknown) {
         period,
         link,
         link_text,
+        has_gallery,
+        gallery_json,
         sort_order
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `
   );
 
@@ -651,6 +659,14 @@ function writeProjects(db: Database.Database, data: unknown) {
         .map((entry) => toString(entry))
         .filter((entry) => entry.length > 0);
 
+      const gallery = toArray<unknown>(value.gallery)
+        .map((entry) => toString(entry))
+        .filter((entry) => entry.length > 0);
+
+      const hasGallery =
+        value.hasGallery === true ||
+        (value.hasGallery === undefined && gallery.length > 0);
+
       const rawLink = toString(value.link ?? value.externalUrl);
       const rawLinkText = toString(value.linkText ?? value.link_text);
 
@@ -665,6 +681,8 @@ function writeProjects(db: Database.Database, data: unknown) {
         toString(value.period),
         rawLink,
         rawLinkText,
+        hasGallery ? 1 : 0,
+        JSON.stringify(gallery),
         index
       );
     });
@@ -1250,6 +1268,13 @@ type ResultEntryRow = {
   proba3: string | null;
   medie: string | null;
   specializare: string | null;
+  admitted_count: number | null;
+  contest_name: string | null;
+  discipline: string | null;
+  stage: string | null;
+  award: string | null;
+  student: string | null;
+  mentor: string | null;
 };
 
 function readResults(db: Database.Database): ResultsData {
@@ -1268,7 +1293,14 @@ function readResults(db: Database.Database): ResultsData {
         mate,
         proba3,
         medie,
-        specializare
+        specializare,
+        admitted_count,
+        contest_name,
+        discipline,
+        stage,
+        award,
+        student,
+        mentor
       FROM results_entries
       ORDER BY result_group ASC, sort_order ASC
     `
@@ -1312,14 +1344,14 @@ function readResults(db: Database.Database): ResultsData {
   }
 
   const customSectionsMap = new Map<string, CustomResultSection>();
-  customSecRows.forEach((sec) => {
-    customSectionsMap.set(`custom_${sec.id}`, {
-      id: sec.id,
-      slug: sec.slug,
-      title: sec.title,
-      description: sec.description || undefined,
-      year: sec.year,
-      type: sec.type,
+  customSecRows.forEach((row) => {
+    customSectionsMap.set(`custom_${row.id}`, {
+      id: row.id,
+      slug: row.slug,
+      title: row.title,
+      description: row.description || undefined,
+      year: row.year,
+      type: row.type,
       entries: [],
     });
   });
@@ -1333,6 +1365,11 @@ function readResults(db: Database.Database): ResultsData {
   };
 
   rows.forEach((row) => {
+    const contestName = row.contest_name || (row.result_group === "contest" ? row.details : undefined);
+    const discipline = row.discipline || (row.result_group === "contest" ? row.specializare : undefined);
+    const stage = row.stage || (row.result_group === "contest" ? row.county_average : undefined);
+    const award = row.award || (row.result_group === "contest" ? row.promoted : undefined);
+
     const baseEntry: ResultEntry = {
       year: row.year,
       promoted: row.promoted,
@@ -1343,6 +1380,13 @@ function readResults(db: Database.Database): ResultsData {
       proba3: row.proba3 || undefined,
       medie: row.medie || undefined,
       specializare: row.specializare || undefined,
+      admittedCount: row.admitted_count ?? undefined,
+      contestName: contestName || undefined,
+      discipline: discipline || undefined,
+      stage: stage || undefined,
+      award: award || undefined,
+      student: row.student || undefined,
+      mentor: row.mentor || undefined,
     };
 
     if (row.id) {
@@ -1398,9 +1442,16 @@ function writeResults(db: Database.Database, data: unknown) {
         mate,
         proba3,
         medie,
-        specializare
+        specializare,
+        admitted_count,
+        contest_name,
+        discipline,
+        stage,
+        award,
+        student,
+        mentor
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `
   );
 
@@ -1437,18 +1488,11 @@ function writeResults(db: Database.Database, data: unknown) {
     deleteSpecializari.run();
     deleteCustomSections.run();
 
-    const specializariToInsert =
-      rawSpecializari.length > 0
-        ? rawSpecializari.map((item) => String(item).trim()).filter(Boolean)
-        : [
-            "Matematică-Informatică",
-            "Științe ale Naturii",
-            "Filologie",
-            "Științe Sociale",
-          ];
-
-    specializariToInsert.forEach((name, index) => {
-      insertSpecializare.run(`spec-${index + 1}`, name, index);
+    rawSpecializari.forEach((name, sIdx) => {
+      const specName = toString(name).trim();
+      if (specName) {
+        insertSpecializare.run(`spec-${sIdx + 1}`, specName, sIdx);
+      }
     });
 
     const insertGroup = (
@@ -1458,20 +1502,35 @@ function writeResults(db: Database.Database, data: unknown) {
     ) => {
       items.forEach((item, index) => {
         const value = toObject(item);
+        const admitted = toInteger(value.admittedCount, -1);
+
+        const cName = toOptionalString(value.contestName) ?? toOptionalString(value.details) ?? null;
+        const cDiscipline = toOptionalString(value.discipline) ?? toOptionalString(value.specializare) ?? null;
+        const cStage = toOptionalString(value.stage) ?? toOptionalString(value.countyAverage) ?? null;
+        const cAward = toOptionalString(value.award) ?? toOptionalString(value.promoted) ?? null;
+        const cStudent = toOptionalString(value.student) ?? null;
+        const cMentor = toOptionalString(value.mentor) ?? null;
 
         insertStatement.run(
           resultGroup,
           index,
           toOptionalString(value.id) ?? null,
           toInteger(value.year, defaultYear),
-          toString(value.promoted, toString(value.medie, "100%")),
-          toString(value.countyAverage),
-          toString(value.details, "Reușit"),
+          cAward ?? toString(value.promoted, toString(value.medie, "100%")),
+          cStage ?? toString(value.countyAverage),
+          cName ?? toString(value.details, "Reușit"),
           toOptionalString(value.romana) ?? null,
           toOptionalString(value.mate) ?? null,
           toOptionalString(value.proba3) ?? null,
           toOptionalString(value.medie) ?? null,
-          toOptionalString(value.specializare) ?? null
+          cDiscipline ?? toOptionalString(value.specializare) ?? null,
+          admitted >= 0 ? admitted : null,
+          cName,
+          cDiscipline,
+          cStage,
+          cAward,
+          cStudent,
+          cMentor
         );
       });
     };

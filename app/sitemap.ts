@@ -9,6 +9,7 @@ const staticRoutes = [
   "/istoric-liceu",
   "/oferta-educationala",
   "/oferta-educationala/liceu",
+  "/oferta-educationala/liceu/medii-anteriori",
   "/oferta-educationala/postliceala",
   "/smartlab",
   "/proiecte",
