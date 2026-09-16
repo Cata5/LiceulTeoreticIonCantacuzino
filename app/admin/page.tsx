@@ -375,8 +375,9 @@ export default function AdminPage() {
     // 2. Fallback: on static hosting (GitHub Pages), load pre-exported JSON snapshot
     if (rawData === null) {
       try {
-        const staticUrl = getStaticAdminDataUrl(targetEntity);
-        const staticRes = await fetch(staticUrl, { cache: "no-cache" });
+        const staticBaseUrl = getStaticAdminDataUrl(targetEntity);
+        const staticUrl = `${staticBaseUrl}${staticBaseUrl.includes("?") ? "&" : "?"}t=${Date.now()}`;
+        const staticRes = await fetch(staticUrl, { cache: "no-store" });
         if (staticRes.ok) {
           rawData = await staticRes.json();
           isStaticMode = true;

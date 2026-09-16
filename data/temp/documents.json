@@ -4,34 +4,67 @@
       "id": "doc-1",
       "title": "Regulament intern 2025-2026",
       "href": "#",
-      "type": "PDF"
+      "type": "PDF",
+      "category": "Tipizate – Şabloane"
     },
     {
       "id": "doc-2",
       "title": "Calendar școlar 2025-2026",
       "href": "#",
-      "type": "PDF"
+      "type": "PDF",
+      "category": "Examene"
     },
     {
       "id": "doc-3",
       "title": "Cerere bursă socială",
       "href": "#",
-      "type": "DOCX"
+      "type": "DOCX",
+      "category": "Tipizate – Şabloane"
     },
     {
       "id": "doc-4",
       "title": "Cerere transfer elev",
       "href": "#",
-      "type": "DOCX"
+      "type": "DOCX",
+      "category": "Tipizate – Şabloane"
     },
     {
       "id": "doc-5",
       "title": "Metodologie evaluare internă",
       "href": "#",
-      "type": "PDF"
+      "type": "PDF",
+      "category": "Examene"
+    },
+    {
+      "id": "doc-6",
+      "title": "Calendar activități extrașcolare și cercuri 2025-2026",
+      "href": "#",
+      "type": "PDF",
+      "category": "Activitati extrascolare"
+    },
+    {
+      "id": "doc-7",
+      "title": "Ghid de participare voluntariat și cluburi elevi",
+      "href": "#",
+      "type": "PDF",
+      "category": "Activitati extrascolare"
     }
   ],
-  "magazineIssues": [],
+  "documentCategories": [
+    "Examene",
+    "Activitati extrascolare",
+    "Tipizate – Şabloane"
+  ],
+  "magazineIssues": [
+    {
+      "id": "revista-1789043617890",
+      "title": "Revista Cantacuzino - Glasul Nostru",
+      "schoolYear": "2018",
+      "editorialTeam": "Coordonatori: Prof. Elena Popescu, Prof. Radu Ionescu • Redactor-șef: Andrei Ionescu (clasa a XII-a A) • Redacție: Maria Radu, David Stan, Teodora Enache • Grafică și Tehnoredactare: Matei Dumitrescu",
+      "pdfUrl": "/documents/1789042153971-caa8b5cb-38b3-4ea6-b53e-a334dbb3cf50.pdf",
+      "cover": "/images/transparent.svg"
+    }
+  ],
   "scheduleBlocks": [],
   "schedulePdfUrl": "/documents/1776094812671-c2be8a07-45de-41fc-8ea1-f45113833f6b.pdf",
   "timetableRows": [

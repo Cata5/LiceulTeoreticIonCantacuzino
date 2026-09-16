@@ -3,306 +3,408 @@
     "id": "teacher-001",
     "name": "Andreescu Ancuța-Corina",
     "subject": "LIMBA ENGLEZĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-002",
     "name": "Angelescu Miralia",
     "subject": "LIMBA FRANCEZĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-003",
     "name": "Anghel Manuela Ionela",
     "subject": "ISTORIE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-004",
     "name": "Barbu Mihai Marius",
     "subject": "GEOGRAFIE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-005",
     "name": "Bădulescu Ștefania-Iuliana",
     "subject": "EDUCAȚIE FIZICĂ ȘI SPORT",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-006",
     "name": "Bărăbancia-Romete Vasile-Ovidiu",
     "subject": "ȘTIINȚE SOCIO-UMANE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-007",
     "name": "Bragă Roxana Marilena",
     "subject": "LIMBA ȘI LITERATURA ROMÂNĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-008",
     "name": "Coman Ion",
     "subject": "RELIGIE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-009",
     "name": "Comănescu Petruța-Ionela",
     "subject": "MATEMATICĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-010",
     "name": "Constantin Marius",
     "subject": "ISTORIE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-011",
     "name": "Costache Adina",
     "subject": "MATEMATICĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-012",
     "name": "Damaschin Dorina",
     "subject": "BIOLOGIE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-013",
     "name": "Dascălu Georgeta Neli",
     "subject": "BIOLOGIE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-014",
     "name": "Diaconescu Constantin Cristian",
     "subject": "LIMBA LATINĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-015",
     "name": "Dumitrașcu Mădălina",
     "subject": "LIMBA FRANCEZĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-016",
     "name": "Enescu Viorica-Cătălina",
     "subject": "INFORMATICĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-017",
     "name": "Filip Alina-Diana",
     "subject": "LIMBA ȘI LITERATURA ROMÂNĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-018",
     "name": "Fugaru Roxana Mariana",
     "subject": "FIZICĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-019",
     "name": "Ghiță Mihaela Claudia",
     "subject": "LIMBA ENGLEZĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-020",
     "name": "Iancu Maria Cristina",
     "subject": "LIMBA ȘI LITERATURA ROMÂNĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-021",
     "name": "Ilie Alexandra Maria",
     "subject": "EDUCAȚIE PLASTICĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-022",
     "name": "Ionică Daniela",
     "subject": "INFORMATICĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-023",
     "name": "Iordache Florin Adrian",
     "subject": "SOCIO-UMANE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-024",
     "name": "Marinescu Gabriel Antonel",
     "subject": "EDUCAȚIE FIZICĂ ȘI SPORT",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-025",
     "name": "Mateescu Oana",
     "subject": "EDUCAȚIE ARTISTICĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-026",
     "name": "Merișanu Florentina Alina",
     "subject": "LIMBA ȘI LITERATURA ROMÂNĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-027",
     "name": "Miezu Florina Camelia",
     "subject": "GEOGRAFIE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-028",
     "name": "Militaru Laura Elena",
     "subject": "CHIMIE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-029",
     "name": "Mincă Eduard",
     "subject": "INFORMATICĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-030",
     "name": "Mincă Magdalena Octavia",
     "subject": "RELIGIE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-031",
     "name": "Mincă Gina",
     "subject": "CHIMIE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-032",
     "name": "Minescu Ileana Florentina",
     "subject": "MATEMATICĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-033",
     "name": "Mitucă Daniela-Nicoleta",
     "subject": "ECONOMIE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-034",
     "name": "Nania Maria",
     "subject": "MATEMATICĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-035",
     "name": "Năstase Valentin",
     "subject": "MATEMATICĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-036",
     "name": "Nițu Carmen Mihaela",
     "subject": "LIMBA ȘI LITERATURA ROMÂNĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-037",
     "name": "Oprea Rodica",
     "subject": "FIZICĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-038",
     "name": "Oprescu Mihaela Veronica",
     "subject": "LIMBA ENGLEZĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-039",
     "name": "Oproiu Adriana Bianca",
     "subject": "ISTORIE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-040",
     "name": "Panaitescu Maria Costina",
     "subject": "EDUCAȚIE FIZICĂ ȘI SPORT",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-041",
     "name": "Paul Dorel",
     "subject": "ȘTIINȚE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-042",
     "name": "Safta Ileana Georgeta",
     "subject": "LIMBA FRANCEZĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-043",
     "name": "Sămăreanu Ionela-Mihaela",
     "subject": "ISTORIE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-044",
     "name": "Săndulescu Gabriela",
     "subject": "EDUCAȚIE MUZICALĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-045",
     "name": "Sotiriu Florina",
     "subject": "LIMBA GERMANĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-046",
     "name": "Teodoreci Mihail Zorin",
     "subject": "GEOGRAFIE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-047",
     "name": "Ticuța Elena Roxana",
     "subject": "LIMBA ENGLEZĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-048",
     "name": "Topliceanu Amalia Livia",
     "subject": "ECONOMIE - EDUCAȚIE ANTREPRENORIALĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-049",
     "name": "Trană Marian Sebastian",
     "subject": "EDUCAȚIE MUZICALĂ",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-050",
     "name": "Tudor Magdalena",
     "subject": "ISTORIE",
+    "role": null,
+    "email": null,
     "image": ""
   },
   {
     "id": "teacher-051",
     "name": "Zanfira Ancuița",
     "subject": "PSIHOLOGIE",
+    "role": null,
+    "email": null,
     "image": ""
   }
 ]

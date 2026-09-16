@@ -1,7 +1,7 @@
 {
   "home": {
     "hero": {
-      "badge": "Învățământ liceal și postliceal",
+      "badge": "✦ Învățământ liceal și postliceal · Pitești, Argeș",
       "title": "Liceul Teoretic Ion Cantacuzino",
       "tagline": "„Fii precum o stea, având propria ta lege și propria ta traiectorie” – Ion Cantacuzino",
       "description": "Învățământ liceal și postliceal de sănătate și asistență pedagogică (AMG și AMF), cu tradiție și rezultate în comunitatea din Pitești.",
@@ -25,5 +25,173 @@
     "description": "Alege traseul educațional potrivit: liceu sau postliceală.",
     "image": "/images/liceu1_1.jpg",
     "alt": "Clădirea Liceului Teoretic Ion Cantacuzino"
+  },
+  "customPages": [
+    {
+      "id": "page-parteneriate",
+      "slug": "parteneriate",
+      "title": "Parteneriate & Comunitate",
+      "description": "Colaborările Liceului Teoretic „Ion Cantacuzino” cu universități, mediul economic, ONG-uri și comunitatea locală.",
+      "heroType": "banner",
+      "heroImage": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1600&q=80",
+      "badge": "Comunitate & Cooperare",
+      "blocks": [
+        {
+          "id": "block-part-1",
+          "type": "split_media",
+          "data": {
+            "title": "Conexiuni reale pentru viitorul elevilor",
+            "description": "Liceul Teoretic „Ion Cantacuzino” dezvoltă parteneriate strategice cu universități de prestigiu, companii de tehnologie, spitale și asociații non-guvernamentale, oferind elevilor acces la ateliere practice, vizite de studiu și orientare profesională aplicată.",
+            "mediaUrl": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80",
+            "mediaAlt": "Elevi și profesori în activități de colaborare",
+            "mediaPosition": "right",
+            "buttonText": "Vezi oferta educațională",
+            "buttonLink": "/oferta-educationala"
+          }
+        },
+        {
+          "id": "block-part-2",
+          "type": "cards_grid",
+          "data": {
+            "title": "Direcțiile noastre de parteneriat",
+            "columns": 3,
+            "cards": [
+              {
+                "id": "card-1",
+                "title": "Parteneriate Academice",
+                "description": "Colaborări cu centre universitare pentru acces la laboratoare moderne, cursuri introductive și conferințe științifice.",
+                "icon": "GraduationCap",
+                "link": "/orientare",
+                "linkText": "Află detalii"
+              },
+              {
+                "id": "card-2",
+                "title": "Mediul Economic & Tehnologie",
+                "description": "Stagii de observare, vizite în companii IT și industriale, ateliere practice STEM și robotică.",
+                "icon": "Sparkles",
+                "link": "/smartlab",
+                "linkText": "Descoperă SmartLab"
+              },
+              {
+                "id": "card-3",
+                "title": "Comunitate & Voluntariat",
+                "description": "Proiecte ecologice, campanii umanitare și activități de protejare a sănătății publice în Pitești și județul Argeș.",
+                "icon": "HeartHandshake",
+                "link": "/extrascolare",
+                "linkText": "Vezi activitățile"
+              }
+            ]
+          }
+        },
+        {
+          "id": "block-part-3",
+          "type": "callout",
+          "data": {
+            "type": "info",
+            "title": "Doriți să deveniți partener educațional?",
+            "message": "Instituțiile de învățământ superior, companiile și organizațiile civice interesate de acorduri de colaborare sunt invitate să ne contacteze direct la secretariatul liceului sau prin formularul de contact."
+          }
+        },
+        {
+          "id": "block-part-4",
+          "type": "cta",
+          "data": {
+            "title": "Construim împreună viitorul elevilor noștri",
+            "description": "Fiecare parteneriat adaugă valoare experienței educaționale oferite elevilor de la Liceul Teoretic „Ion Cantacuzino”.",
+            "primaryButtonText": "Inițiază un parteneriat",
+            "primaryButtonLink": "/contact",
+            "secondaryButtonText": "Explorează proiectele liceului",
+            "secondaryButtonLink": "/proiecte"
+          }
+        }
+      ],
+      "isPublished": true,
+      "sortOrder": 0
+    },
+    {
+      "id": "page-regulamente",
+      "slug": "regulamente",
+      "title": "Regulamente Școlare & Proceduri",
+      "description": "Documentele de organizare internă, drepturile și îndatoririle elevilor, codul de conduită și procedurile specifice ale liceului.",
+      "heroType": "standard",
+      "badge": "Cadru Legal & Organizare",
+      "blocks": [
+        {
+          "id": "block-reg-1",
+          "type": "callout",
+          "data": {
+            "type": "tip",
+            "title": "Cadru normativ oficial",
+            "message": "Regulamentele prezentate sunt aprobate de Consiliul de Administrație al Liceului Teoretic „Ion Cantacuzino” și sunt obligatorii pentru toți elevii, cadrele didactice și personalul auxiliar."
+          }
+        },
+        {
+          "id": "block-reg-2",
+          "type": "accordion",
+          "data": {
+            "title": "Norme principale de conduită și organizare",
+            "items": [
+              {
+                "id": "acc-1",
+                "title": "1. Drepturile și libertățile elevilor",
+                "content": "Elevii beneficiază de dreptul la educație gratuită, respectarea demnității umane, libertatea de exprimare în limite legale, acces la biblioteca școlară, consiliere psihopedagogică și participare activă în consiliul elevilor."
+              },
+              {
+                "id": "acc-2",
+                "title": "2. Îndatoriri și norme de disciplină școlară",
+                "content": "Frecventarea cursurilor conform orarului, ținută decentă și curată, păstrarea integrității bunurilor școlii, respect reciproc față de colegi și profesori și respectarea regulilor de igienă și securitate."
+              },
+              {
+                "id": "acc-3",
+                "title": "3. Procedura de motivare a absențelor",
+                "content": "Motivarea absențelor se realizează în termen de maxim 7 zile de la reluarea activității școlare, pe baza adeverinței medicale eliberate de medicul de familie sau a cererii scrise din partea părintelui/tutorelui legal (în limita a 40 de ore pe an școlar)."
+              }
+            ]
+          }
+        },
+        {
+          "id": "block-reg-3",
+          "type": "documents",
+          "data": {
+            "title": "Documente și proceduri oficiale descărcabile",
+            "documents": [
+              {
+                "id": "doc-reg-1",
+                "title": "Regulamentul de Ordine Interioară (ROI) – An școlar 2025-2026",
+                "fileUrl": "/documents/cerere-inscriere.pdf",
+                "fileType": "PDF",
+                "fileSize": "1.8 MB"
+              },
+              {
+                "id": "doc-reg-2",
+                "title": "Regulamentul de Organizare și Funcționare (ROFUIP)",
+                "fileUrl": "/documents/cerere-inscriere.pdf",
+                "fileType": "PDF",
+                "fileSize": "2.4 MB"
+              },
+              {
+                "id": "doc-reg-3",
+                "title": "Procedură operațională privind siguranța elevilor în incinta școlii",
+                "fileUrl": "/documents/cerere-inscriere.pdf",
+                "fileType": "PDF",
+                "fileSize": "680 KB"
+              }
+            ]
+          }
+        }
+      ],
+      "isPublished": true,
+      "sortOrder": 1
+    }
+  ],
+  "termeniSiConditii": {
+    "title": "Termeni și Condiții de Utilizare",
+    "description": "Condițiile generale de utilizare a platformei web oficiale a Liceului Teoretic „Ion Cantacuzino” din Pitești.",
+    "dispozitiiGenerale": "Prezentul document stabilește termenii și condițiile de utilizare a site-ului oficial al unității de învățământ preuniversitar de stat Liceul Teoretic „Ion Cantacuzino” Pitești. Prin navigarea pe acest site, acceptați necondiționat termenii prezentați mai jos.",
+    "scopulPlatformei": "Site-ul este creat și administrat cu scop educațional, civic și de utilitate publică, pentru a facilita informarea elevilor, părinților și publicului privind oferta educațională, orarul cursurilor, calendarele examenelor și proiectele liceului.",
+    "proprietateIntelectuala": "Toate materialele publicate pe acest site (sigla, elementele de identitate vizuală ale liceului, articolele de presă școlară, revista liceului, fotografiile și documentele) sunt protejate de legislația privind dreptul de autor (Legea nr. 8/1996). Preluarea este permisă doar în scop educațional și non-comercial cu citarea sursei.",
+    "acurateteInformatii": "Conducerea și colectivul liceului depun toate eforturile pentru ca datele publicate să fie actuale și corecte. În cazul oricăror neconcordanțe, documentele aprobate oficial de Consiliul de Administrație și afișate la avizierul fizic al liceului prevalează din punct de vedere juridic.",
+    "utilizareAcceptabila": "Utilizatorii se obligă să nu utilizeze formularele de contact pentru mesaje nesolicitate (spam), conținut calomnios sau tentative de compromitere a securității platformei. Orice tentativă de acces neautorizat va fi sesizată autorităților competente.",
+    "contactLitigii": "Pentru orice întrebări sau sesizări privind termenii de utilizare, vă rugăm să vă adresați secretariatului liceului la telefon (+40 248) 282 250 sau prin email la liceulteoreticioncantacuzino@yahoo.com."
   }
 }

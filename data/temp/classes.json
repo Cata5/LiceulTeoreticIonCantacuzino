@@ -5,7 +5,7 @@
     "name": "IX A",
     "grade": "IX",
     "profile": "Teoretic",
-    "specialization": "Stiinte ale naturii",
+    "specialization": "Matematica-Informatica",
     "teacher": "Prof. Elena Ionescu",
     "room": "Sala 12",
     "students": 28
@@ -16,7 +16,7 @@
     "name": "IX B",
     "grade": "IX",
     "profile": "Teoretic",
-    "specialization": "Filologie",
+    "specialization": "Stiinte ale naturii",
     "teacher": "Prof. Adrian Stan",
     "room": "Sala 14",
     "students": 27
@@ -27,7 +27,7 @@
     "name": "X A",
     "grade": "X",
     "profile": "Teoretic",
-    "specialization": "Stiinte sociale",
+    "specialization": "Matematica-Informatica",
     "teacher": "Prof. Laura Munteanu",
     "room": "Sala 18",
     "students": 29
@@ -49,7 +49,7 @@
     "name": "XII A",
     "grade": "XII",
     "profile": "Teoretic",
-    "specialization": "Stiinte ale naturii",
+    "specialization": "Matematica-Informatica",
     "teacher": "Prof. Mihaela Georgescu",
     "room": "Sala 24",
     "students": 26

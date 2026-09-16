@@ -2,7 +2,7 @@ name: Deploy Next.js site to Pages
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["main", "master", "SqliteImplementation"]
   workflow_dispatch:
 
 permissions:
@@ -58,8 +58,11 @@ jobs:
           NEXT_DEPLOY_TARGET: gh-pages
         run: npm run build
 
-      - name: Ensure static export exists
-        run: test -d out
+      - name: Ensure static export and admin data exist
+        run: |
+          test -d out
+          mkdir -p out/admin-data
+          cp -r public/admin-data/* out/admin-data/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
